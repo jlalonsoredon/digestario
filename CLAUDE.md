@@ -39,11 +39,13 @@ Si una tarea exige saltarse alguna regla, parar y preguntar.
 
 Orden previsto:
 
-1. Registro manual de comidas y síntomas (con almacenamiento cifrado).
+1. Registro manual de comidas y síntomas (con almacenamiento cifrado) y borrado completo de todos los datos.
 2. Escaneo de códigos de barras.
 3. Recetas con ingredientes.
 4. Análisis de posibles asociaciones.
-5. Informe PDF, exportación y borrado.
+5. Informe PDF y exportación.
+
+Cada función nueva que guarde datos debe quedar cubierta por el borrado completo en la misma entrega.
 
 ## Reglas de dominio
 
@@ -72,6 +74,12 @@ Orden previsto:
 
 ## Pruebas
 
+- **TDD obligatorio:** escribir las pruebas antes que el código, a partir de los criterios de
+  aceptación; ejecutarlas y comprobar que fallan; después, el código mínimo para que pasen, y
+  refactorizar en verde.
+- **No alterar las pruebas para que pasen:** prohibido debilitar aserciones, cambiar valores
+  esperados, saltar, desactivar o borrar pruebas, o simular la unidad probada. Si una prueba
+  parece incorrecta, parar y preguntar; si el fallo viene de la especificación, actualizarla primero.
 - Obligatorias para cálculos de nutrientes y raciones, análisis, migraciones, cifrado, exportación y borrado.
 - Antes de dar una tarea por terminada: tipos, lint y pruebas en verde.
 - Cámara y cifrado se verifican además en un dispositivo o emulador Android.
@@ -82,7 +90,7 @@ Revisar las condiciones vigentes en ese momento:
 
 - Declaración de apps de salud y formulario de seguridad de los datos.
 - Política de privacidad y requisitos del RGPD.
-- Si la finalidad declarada la convierte en producto sanitario (MDCG 2019-11).
+- Si la finalidad declarada o el análisis de asociaciones la convierten en producto sanitario (MDCG 2019-11). Cuidar los textos no basta por sí solo.
 - Prueba cerrada exigida a cuentas personales de desarrollador.
 - Marca y dominio del nombre "Digestario".
 
@@ -91,3 +99,10 @@ Revisar las condiciones vigentes en ese momento:
 - Identificador del paquete Android (no se puede cambiar tras publicar).
 - Licencia del repositorio y si será público.
 - Versión mínima de Android.
+
+## Memoria del proyecto
+
+Al empezar, tener en cuenta el estado y las decisiones. Al cerrar una fase o decidir algo,
+actualizar `docs/MEMORIA.md`.
+
+@docs/MEMORIA.md
