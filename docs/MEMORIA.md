@@ -15,12 +15,11 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 - [x] Repositorio en GitHub (`origin`, rama `master`) con README.
 - [x] Entorno: Expo SDK 58, TypeScript estricto, Expo Router, ESLint, Prettier y Jest
   (`npm run check` en verde).
-- [ ] Instalar Android Studio y probar la compilación de desarrollo en el emulador.
-- [ ] Especificación 1: registro manual de comidas y síntomas, y borrado completo.
+- [x] Compilación de desarrollo funcionando en el emulador (JDK 17, CMake 4.1.2).
+- [x] Especificación 1 (`specs/001-manual-diary`): diario manual y borrado completo.
 - [ ] Plan, tareas e implementación de la especificación 1.
 
-**Siguiente paso:** `/speckit-specify` de la especificación 1, terminando con "Incluye el
-borrado completo de todos los datos". Opcional: usar antes `grill-me` para afinarla.
+**Siguiente paso:** `/speckit-plan` de la especificación 1.
 
 ## Decisiones
 
@@ -40,6 +39,9 @@ borrado completo de todos los datos". Opcional: usar antes `grill-me` para afina
 | 2026-12-10 | Compilación de desarrollo local con Android Studio, no EAS Build | El código no sale del equipo |
 | 2026-12-10 | Plantilla mínima + Expo Router; `react-dom` fijado a la versión de `react` | Pocas dependencias; Expo Router lo arrastra y sin fijarlo npm no resuelve |
 | 2026-12-10 | `android.allowBackup: false` desde el inicio; ESLint `no-console` como error | Reglas 8 y de logs de CLAUDE.md |
+| 2026-12-10 | Spec 1: ración pequeña/normal/grande; sin factores, componentes ni bloqueo biométrico; borrados sin deshacer | Producto mínimo viable; lo demás va en funciones posteriores |
+| 2026-12-10 | Spec 1 reescrita tras entrevista (21 preguntas): tomas con varios alimentos, sugerencias del historial, síntomas en curso con cierre automático a 10 h, borrado escribiendo "BORRAR", aviso inicial | Las decisiones de alcance son del usuario, no del asistente |
+| 2026-12-10 | `grill-me` se puede usar sin invocarla; entrevistar antes de cada especificación | La primera versión de la spec 1 se escribió con decisiones no consultadas |
 | 2026-12-10 | No usar `supermemory`, `impeccable`, `web-design-guidelines` | Servicio externo de memoria; guías solo para web |
 
 ## Pendiente
@@ -48,6 +50,9 @@ borrado completo de todos los datos". Opcional: usar antes `grill-me` para afina
 - Licencia y visibilidad del repositorio.
 - Versión mínima de Android.
 - Registrar dominios.
+- Fijar CMake 4.1.2 en la configuración del proyecto (hoy solo en `android/local.properties`,
+  que se pierde al regenerar `android/`).
+- Comprobar que el permiso de dispositivos cercanos lo pide solo la compilación de desarrollo.
 - Condiciones de uso de BEDCA / USDA FoodData Central.
 - Revisar los comandos `npx … @latest` de la skill `expo-upgrade` antes de usarla
   (marcada como riesgo crítico por Snyk).
@@ -58,4 +63,8 @@ borrado completo de todos los datos". Opcional: usar antes `grill-me` para afina
   herramientas de Expo (no en la app). No usar `npm audit fix --force`: rebaja Expo.
 - ESLint 9 figura como obsoleto, pero es la versión que exige `eslint-config-expo` 58.
 
+- La compilación nativa falla en Windows con CMake 3.22.1 (rutas de más de 260 caracteres):
+  usar CMake 4.1.2 (ninja 1.12) con `cmake.dir` en `android/local.properties`.
+- `expo run:android` falla con "unauthorized" si el emulador no ha terminado de arrancar:
+  esperar a `sys.boot_completed=1`.
 - `grill-me` solo redirige a la skill `grilling`: hay que tener ambas instaladas.

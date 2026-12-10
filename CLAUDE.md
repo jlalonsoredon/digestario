@@ -34,6 +34,8 @@ Si una tarea exige saltarse alguna regla, parar y preguntar.
 
 - Principios → especificar → planificar → tareas → implementar.
 - Una especificación por función. No programar una función sin especificación aprobada.
+- Antes de escribir o rehacer una especificación, entrevistar al usuario con `grill-me`
+  (preguntas por rondas con respuesta recomendada). No decidir por él el alcance ni las reglas.
 - La especificación manda: si cambia el comportamiento, se actualiza primero.
 - Cada criterio de aceptación debe poder comprobarse.
 
