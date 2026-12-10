@@ -1,20 +1,19 @@
-import Constants from 'expo-constants';
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-// Placeholder until spec 1. Shows the name from app.json so no UI text
-// lives outside the translation files.
-export default function HomeScreen() {
+import type { TimelineEntry } from '@/components/timeline';
+import { localDateOf } from '@/domain/time';
+import { deviceRecordedTime } from '@/platform/device-time';
+import { DiaryScreen } from '@/screens/diary';
+
+// Meals and symptoms are wired in with their repositories (tasks T027 and T034).
+const loadDay = async (): Promise<TimelineEntry[]> => [];
+
+export default function DiaryRoute() {
+  const [today] = useState(() => localDateOf(deviceRecordedTime()));
   return (
-    <View style={styles.container}>
-      <Text testID="app-name">{Constants.expoConfig?.name}</Text>
-    </View>
+    <SafeAreaView style={{ flex: 1 }}>
+      <DiaryScreen today={today} loadDay={loadDay} />
+    </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

@@ -17,9 +17,12 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
   (`npm run check` en verde).
 - [x] Compilación de desarrollo funcionando en el emulador (JDK 17, CMake 4.1.2).
 - [x] Especificación 1 (`specs/001-manual-diary`): diario manual y borrado completo.
-- [ ] Plan, tareas e implementación de la especificación 1.
+- [x] Plan y tareas de la especificación 1 (63 tareas, TDD).
+- [x] Fases 1 y 2 de la spec 1 (T001-T019): base de datos cifrada verificada en el emulador
+  (cabecera del fichero ilegible) y diario vacío.
+- [ ] Fases 3-9 de la spec 1 (tomas, síntomas, borrado, aviso, día sin molestias, edición).
 
-**Siguiente paso:** `/speckit-plan` de la especificación 1.
+**Siguiente paso:** fase 3 de la spec 1 (US1, tomas: T020-T027).
 
 ## Decisiones
 

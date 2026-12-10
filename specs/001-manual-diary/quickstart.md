@@ -47,7 +47,7 @@ Esperado: la app se instala en el emulador y muestra el aviso inicial.
 adb shell run-as io.github.jlalonsoredon.digestario ls databases
 ```
 ```powershell
-adb shell run-as io.github.jlalonsoredon.digestario head -c 16 databases/digestario.db
+adb shell run-as io.github.jlalonsoredon.digestario head -c 16 files/SQLite/digestario.db
 ```
 
 Esperado: el fichero existe y su cabecera **no** es `SQLite format 3` (está cifrado).

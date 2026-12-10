@@ -45,24 +45,24 @@ de prueba en `test/`. Ver la estructura en plan.md.
 
 ### Tests (escribir primero y ver que fallan)
 
-- [ ] T005 [P] Pruebas de `src/domain/time.test.ts`: instante UTC + desfase → hora y día local (`local_date` de data-model.md "Valores de tiempo comunes"), medianoche, cambio de hora (verano/invierno), rechazo de instantes futuros
-- [ ] T006 [P] Pruebas de `src/domain/food-name.test.ts`: normalización de research R7 (minúsculas, espacios, á é í ó ú ü, ñ conservada) para `meal_item.name_normalized` de data-model.md
-- [ ] T007 [P] Pruebas de `src/i18n/index.test.ts`: `t()` devuelve el texto de `es.ts`, sustituye parámetros y falla en tipos con una clave inexistente
-- [ ] T008 [P] Pruebas de `src/storage/migrations.test.ts` contra `test/node-sqlite-driver.ts`: la migración 1 crea las tablas e índices de data-model.md (`meal`, `meal_item`, `symptom`, `symptom_free_day`, `hidden_food_suggestion`, `app_state`), fija `user_version = 1`, es idempotente y borra en cascada `meal_item` al borrar su `meal`
-- [ ] T009 [P] Pruebas de `src/storage/sql-driver.test.ts` (sobre node:sqlite): `transaction` serializa operaciones, hace ROLLBACK si falla y no deja entrar otras operaciones (contracts/storage.md "Garantías")
-- [ ] T010 [P] Pruebas de `src/storage/lifecycle.test.ts` con dobles de `KeyStore` y de la apertura de BD: genera clave de 32 bytes la primera vez, la reutiliza después, aplica `PRAGMA key`, **lanza error y no abre si `cipher_version` no devuelve fila**, y aplica migraciones
+- [x] T005 [P] Pruebas de `src/domain/time.test.ts`: instante UTC + desfase → hora y día local (`local_date` de data-model.md "Valores de tiempo comunes"), medianoche, cambio de hora (verano/invierno), rechazo de instantes futuros
+- [x] T006 [P] Pruebas de `src/domain/food-name.test.ts`: normalización de research R7 (minúsculas, espacios, á é í ó ú ü, ñ conservada) para `meal_item.name_normalized` de data-model.md
+- [x] T007 [P] Pruebas de `src/i18n/index.test.ts`: `t()` devuelve el texto de `es.ts`, sustituye parámetros y falla en tipos con una clave inexistente
+- [x] T008 [P] Pruebas de `src/storage/migrations.test.ts` contra `test/node-sqlite-driver.ts`: la migración 1 crea las tablas e índices de data-model.md (`meal`, `meal_item`, `symptom`, `symptom_free_day`, `hidden_food_suggestion`, `app_state`), fija `user_version = 1`, es idempotente y borra en cascada `meal_item` al borrar su `meal`
+- [x] T009 [P] Pruebas de `src/storage/sql-driver.test.ts` (sobre node:sqlite): `transaction` serializa operaciones, hace ROLLBACK si falla y no deja entrar otras operaciones (contracts/storage.md "Garantías")
+- [x] T010 [P] Pruebas de `src/storage/lifecycle.test.ts` con dobles de `KeyStore` y de la apertura de BD: genera clave de 32 bytes la primera vez, la reutiliza después, aplica `PRAGMA key`, **lanza error y no abre si `cipher_version` no devuelve fila**, y aplica migraciones
 
 ### Implementation
 
-- [ ] T011 [P] Implementar `src/domain/time.ts` (tipos `Instant`, `LocalDate`, `RecordedTime` con utc/tz/offset de data-model.md) y `src/domain/errors.ts` (códigos estables de contracts/storage.md "Errores")
-- [ ] T012 [P] Implementar `src/domain/food-name.ts`
-- [ ] T013 [P] Implementar `src/i18n/es.ts` y `src/i18n/index.ts` (research R9) con los textos comunes (navegación del diario, estados del día, errores)
-- [ ] T014 Implementar `src/storage/sql-driver.ts` (interfaz y cola de serialización con `BEGIN IMMEDIATE`, research R3) y `src/storage/expo-driver.ts` sobre `expo-sqlite`
-- [ ] T015 Implementar `src/storage/migrations.ts` (migración 1 según data-model.md)
-- [ ] T016 Implementar `src/storage/key-store.ts` (interfaz y versión con `expo-secure-store` + `expo-crypto` `getRandomBytesAsync(32)`, research R2) y `src/storage/lifecycle.ts` (`open`, research R1)
-- [ ] T017 Implementar `src/storage/database-context.tsx`: proveedor React que abre la BD una vez y expone los repositorios; pantalla de error en castellano si `open` falla, sin mostrar detalles técnicos ni datos
-- [ ] T018 Pruebas de `src/screens/diary/index.test.tsx` (RNTL, repositorios en memoria): muestra hoy, navega al día anterior y al siguiente sin pasar de hoy, y lista los elementos de una línea de tiempo ordenados por hora (FR-023, parte de navegación)
-- [ ] T019 Implementar `src/screens/diary/index.tsx` y `src/components/timeline.tsx` (línea de tiempo única con tomas y síntomas) y conectar `src/app/index.tsx` y `src/app/_layout.tsx` con `database-context`
+- [x] T011 [P] Implementar `src/domain/time.ts` (tipos `Instant`, `LocalDate`, `RecordedTime` con utc/tz/offset de data-model.md) y `src/domain/errors.ts` (códigos estables de contracts/storage.md "Errores")
+- [x] T012 [P] Implementar `src/domain/food-name.ts`
+- [x] T013 [P] Implementar `src/i18n/es.ts` y `src/i18n/index.ts` (research R9) con los textos comunes (navegación del diario, estados del día, errores)
+- [x] T014 Implementar `src/storage/sql-driver.ts` (interfaz y cola de serialización con `BEGIN IMMEDIATE`, research R3) y `src/storage/expo-driver.ts` sobre `expo-sqlite`
+- [x] T015 Implementar `src/storage/migrations.ts` (migración 1 según data-model.md)
+- [x] T016 Implementar `src/storage/key-store.ts` (interfaz y versión con `expo-secure-store` + `expo-crypto` `getRandomBytesAsync(32)`, research R2) y `src/storage/lifecycle.ts` (`open`, research R1)
+- [x] T017 Implementar `src/storage/database-context.tsx`: proveedor React que abre la BD una vez y expone los repositorios; pantalla de error en castellano si `open` falla, sin mostrar detalles técnicos ni datos
+- [x] T018 Pruebas de `src/screens/diary/index.test.tsx` (RNTL, repositorios en memoria): muestra hoy, navega al día anterior y al siguiente sin pasar de hoy, y lista los elementos de una línea de tiempo ordenados por hora (FR-023, parte de navegación)
+- [x] T019 Implementar `src/screens/diary/index.tsx` y `src/components/timeline.tsx` (línea de tiempo única con tomas y síntomas) y conectar `src/app/index.tsx` y `src/app/_layout.tsx` con `database-context`
 
 **Checkpoint**: la app abre una BD cifrada vacía y muestra el diario de hoy sin datos.
 
