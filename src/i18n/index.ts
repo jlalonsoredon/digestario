@@ -1,3 +1,4 @@
+import type { DomainErrorCode } from '@/domain/errors';
 import { dayOfWeek, type LocalDate, addDays } from '@/domain/time';
 
 import { es, type TextKey } from './es';
@@ -25,6 +26,11 @@ export function formatLocalDate(date: LocalDate, today: LocalDate): string {
     month: t(`date.month.${month}` as TextKey),
     year: year ?? '',
   });
+}
+
+/** Spanish message for a domain validation error. */
+export function errorText(code: DomainErrorCode): string {
+  return t(`error.${code}`);
 }
 
 /** "08:05". */

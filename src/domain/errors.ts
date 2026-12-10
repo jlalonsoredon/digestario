@@ -2,19 +2,22 @@
  * Stable codes for domain validation errors. The UI translates them with src/i18n.
  * Messages never include user data (FR-034).
  */
-export type DomainErrorCode =
-  | 'time.inFuture'
-  | 'meal.noItems'
-  | 'meal.itemNameEmpty'
-  | 'meal.itemNameTooLong'
-  | 'meal.notesTooLong'
-  | 'symptom.otherDescriptionRequired'
-  | 'symptom.otherDescriptionTooLong'
-  | 'symptom.intensityOutOfRange'
-  | 'symptom.endNotAfterStart'
-  | 'symptom.durationTooLong'
-  | 'symptom.notesTooLong'
-  | 'day.hasSymptoms';
+export const DOMAIN_ERROR_CODES = [
+  'time.inFuture',
+  'meal.noItems',
+  'meal.itemNameEmpty',
+  'meal.itemNameTooLong',
+  'meal.notesTooLong',
+  'symptom.otherDescriptionRequired',
+  'symptom.otherDescriptionTooLong',
+  'symptom.intensityOutOfRange',
+  'symptom.endNotAfterStart',
+  'symptom.durationTooLong',
+  'symptom.notesTooLong',
+  'day.hasSymptoms',
+] as const;
+
+export type DomainErrorCode = (typeof DOMAIN_ERROR_CODES)[number];
 
 export class DomainError extends Error {
   readonly code: DomainErrorCode;

@@ -20,9 +20,11 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 - [x] Plan y tareas de la especificación 1 (63 tareas, TDD).
 - [x] Fases 1 y 2 de la spec 1 (T001-T019): base de datos cifrada verificada en el emulador
   (cabecera del fichero ilegible) y diario vacío.
-- [ ] Fases 3-9 de la spec 1 (tomas, síntomas, borrado, aviso, día sin molestias, edición).
+- [x] Fase 3 (US1, T020-T027): anotar tomas con alimentos, raciones, tipo propuesto y
+  sugerencias; verificado en el emulador (persiste tras cerrar la app).
+- [ ] Fases 4-9 de la spec 1 (síntomas, borrado, aviso, día sin molestias, edición, cierre).
 
-**Siguiente paso:** fase 3 de la spec 1 (US1, tomas: T020-T027).
+**Siguiente paso:** fase 4 de la spec 1 (US2, síntomas: T028-T034).
 
 ## Decisiones
 
@@ -60,6 +62,9 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 
 ## Problemas conocidos y soluciones
 
+- Las rutas tipadas de Expo Router (`.expo/types`) solo se regeneran al arrancar Metro: tras
+  crear una ruta, `npm run typecheck` falla hasta ejecutar `npx expo start` una vez.
+- Jest en Windows: filtrar con `--testPathPatterns "carpeta"`; una ruta con `/` no coincide.
 - `npm audit` avisa de vulnerabilidades moderadas en `glob`/`minimatch` dentro de las
   herramientas de Expo (no en la app). No usar `npm audit fix --force`: rebaja Expo.
 - ESLint 9 figura como obsoleto, pero es la versión que exige `eslint-config-expo` 58.

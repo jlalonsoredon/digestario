@@ -77,17 +77,17 @@ sus datos; escribir "yog" sugiere un alimento ya usado.
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T020 [P] [US1] Pruebas de `src/domain/meal.test.ts`: franjas de tipo (FR-005, todos los límites: 04:59, 05:00, 10:59, 11:00…), validación de `meal.notes`, `meal_item.name`, `meal_item.portion`, `meal.meal_type` y "al menos un alimento" según data-model.md, y rechazo de `meal.eaten_at_utc` futuro
-- [ ] T021 [P] [US1] Pruebas de `src/storage/repositories/meal-repository.test.ts` (node:sqlite): `create` guarda toma y alimentos en una transacción con `meal.local_date` y `meal_item.position`; `listByLocalDate` devuelve las tomas del día ordenadas
-- [ ] T022 [P] [US1] Pruebas de `src/storage/repositories/suggestion-repository.test.ts` (node:sqlite): `search` por subcadena normalizada sobre `meal_item.name_normalized`, grafía más reciente, límite, excluye `hidden_food_suggestion`
-- [ ] T023 [P] [US1] Pruebas de `src/screens/meal-form/index.test.tsx` (RNTL): propone hora actual y tipo según franja, recalcula el tipo al cambiar la hora salvo elección manual, añade alimentos, muestra sugerencias, impide guardar sin alimentos o con hora futura y conserva lo escrito si falla el guardado
+- [x] T020 [P] [US1] Pruebas de `src/domain/meal.test.ts`: franjas de tipo (FR-005, todos los límites: 04:59, 05:00, 10:59, 11:00…), validación de `meal.notes`, `meal_item.name`, `meal_item.portion`, `meal.meal_type` y "al menos un alimento" según data-model.md, y rechazo de `meal.eaten_at_utc` futuro
+- [x] T021 [P] [US1] Pruebas de `src/storage/repositories/meal-repository.test.ts` (node:sqlite): `create` guarda toma y alimentos en una transacción con `meal.local_date` y `meal_item.position`; `listByLocalDate` devuelve las tomas del día ordenadas
+- [x] T022 [P] [US1] Pruebas de `src/storage/repositories/suggestion-repository.test.ts` (node:sqlite): `search` por subcadena normalizada sobre `meal_item.name_normalized`, grafía más reciente, límite, excluye `hidden_food_suggestion`
+- [x] T023 [P] [US1] Pruebas de `src/screens/meal-form/index.test.tsx` (RNTL): propone hora actual y tipo según franja, recalcula el tipo al cambiar la hora salvo elección manual, añade alimentos, muestra sugerencias, impide guardar sin alimentos o con hora futura y conserva lo escrito si falla el guardado
 
 ### Implementation for User Story 1
 
-- [ ] T024 [P] [US1] Implementar `src/domain/meal.ts`
-- [ ] T025 [US1] Implementar `src/storage/repositories/meal-repository.ts` (`create`, `listByLocalDate`) y `suggestion-repository.ts` (`search`)
-- [ ] T026 [US1] Implementar `src/screens/meal-form/index.tsx` y `src/components/food-item-input.tsx` (con sugerencias), usando `@expo/ui` para fecha/hora y desplegable de tipo (research R8); textos en `src/i18n/es.ts`
-- [ ] T027 [US1] Crear la ruta `src/app/meal/new.tsx` y el acceso "Añadir toma" en el diario; mostrar las tomas en `src/components/timeline.tsx`
+- [x] T024 [P] [US1] Implementar `src/domain/meal.ts`
+- [x] T025 [US1] Implementar `src/storage/repositories/meal-repository.ts` (`create`, `listByLocalDate`) y `suggestion-repository.ts` (`search`)
+- [x] T026 [US1] Implementar `src/screens/meal-form/index.tsx` y `src/components/food-item-input.tsx` (con sugerencias), usando `@expo/ui` para fecha/hora y desplegable de tipo (research R8); textos en `src/i18n/es.ts`
+- [x] T027 [US1] Crear la ruta `src/app/meal/new.tsx` y el acceso "Añadir toma" en el diario; mostrar las tomas en `src/components/timeline.tsx`
 
 **Checkpoint**: US1 funciona por sí sola en el emulador.
 

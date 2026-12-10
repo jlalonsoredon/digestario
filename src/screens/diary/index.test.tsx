@@ -78,6 +78,13 @@ describe('DiaryScreen', () => {
     expect(screen.queryByText(t('diary.empty'))).toBeNull();
   });
 
+  it('offers to add a meal', async () => {
+    const onAddMeal = jest.fn();
+    await render(<DiaryScreen today={TODAY} loadDay={loader()} onAddMeal={onAddMeal} />);
+    await fireEvent.press(screen.getByRole('button', { name: t('diary.addMeal') }));
+    expect(onAddMeal).toHaveBeenCalledTimes(1);
+  });
+
   it('shows a message when the day cannot be loaded', async () => {
     const loadDay = jest.fn(async () => {
       throw new Error('read failed');

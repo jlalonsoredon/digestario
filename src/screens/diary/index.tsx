@@ -8,6 +8,7 @@ import { formatLocalDate, t } from '@/i18n';
 interface Props {
   today: LocalDate;
   loadDay: (date: LocalDate) => Promise<TimelineEntry[]>;
+  onAddMeal?: () => void;
 }
 
 /** Result of loading one day; while it belongs to another day, the current one is loading. */
@@ -15,7 +16,7 @@ type DayResult =
   | { date: LocalDate; status: 'loaded'; entries: TimelineEntry[] }
   | { date: LocalDate; status: 'failed' };
 
-export function DiaryScreen({ today, loadDay }: Props) {
+export function DiaryScreen({ today, loadDay, onAddMeal }: Props) {
   const [date, setDate] = useState<LocalDate>(today);
   const [result, setResult] = useState<DayResult | null>(null);
   const day = result?.date === date ? result : { status: 'loading' as const };
@@ -64,6 +65,18 @@ export function DiaryScreen({ today, loadDay }: Props) {
         )}
         {day.status === 'loaded' && day.entries.length > 0 && <Timeline entries={day.entries} />}
       </ScrollView>
+      {onAddMeal && (
+        <View style={styles.actions}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('diary.addMeal')}
+            onPress={onAddMeal}
+            style={styles.addButton}
+          >
+            <Text style={styles.addText}>{t('diary.addMeal')}</Text>
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 }
@@ -83,4 +96,13 @@ const styles = StyleSheet.create({
   navText: { fontSize: 28 },
   content: { padding: 16 },
   message: { fontSize: 16, textAlign: 'center', marginTop: 32 },
+  actions: { flexDirection: 'row', justifyContent: 'center', padding: 16, gap: 12 },
+  addButton: {
+    minHeight: 48,
+    paddingHorizontal: 24,
+    justifyContent: 'center',
+    borderRadius: 24,
+    backgroundColor: '#1F5F8B',
+  },
+  addText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
 });

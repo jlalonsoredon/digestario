@@ -1,4 +1,13 @@
-import { formatLocalDate, t } from './index';
+import { DOMAIN_ERROR_CODES } from '@/domain/errors';
+
+import { errorText, formatLocalDate, t } from './index';
+
+describe('errorText', () => {
+  it.each(DOMAIN_ERROR_CODES)('has a Spanish text for %s', (code) => {
+    expect(errorText(code)).toBe(t(`error.${code}`));
+    expect(errorText(code)).not.toContain(code);
+  });
+});
 
 describe('t', () => {
   it('returns the Spanish text for a key', () => {
