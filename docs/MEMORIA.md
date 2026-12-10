@@ -50,8 +50,6 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 - Licencia y visibilidad del repositorio.
 - Versión mínima de Android.
 - Registrar dominios.
-- Fijar CMake 4.1.2 en la configuración del proyecto (hoy solo en `android/local.properties`,
-  que se pierde al regenerar `android/`).
 - Comprobar que el permiso de dispositivos cercanos lo pide solo la compilación de desarrollo.
 - Condiciones de uso de BEDCA / USDA FoodData Central.
 - Revisar los comandos `npx … @latest` de la skill `expo-upgrade` antes de usarla
@@ -64,7 +62,11 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 - ESLint 9 figura como obsoleto, pero es la versión que exige `eslint-config-expo` 58.
 
 - La compilación nativa falla en Windows con CMake 3.22.1 (rutas de más de 260 caracteres):
-  usar CMake 4.1.2 (ninja 1.12) con `cmake.dir` en `android/local.properties`.
+  usar CMake 4.1.2 (ninja 1.12). El plugin `plugins/with-android-cmake.js` escribe `cmake.dir`
+  en `android/local.properties` al generar `android/` (o `ANDROID_CMAKE_DIR`). También añade
+  `-DCMAKE_POLICY_VERSION_MINIMUM=3.5`, porque CMake 4 rechaza el mínimo 3.4.1 de `expo-sqlite`.
+- Tras cambiar plugins en `app.json`, regenerar `android/` (`npx expo prebuild --clean`):
+  `expo run:android` no lo hace si la carpeta ya existe.
 - `expo run:android` falla con "unauthorized" si el emulador no ha terminado de arrancar:
   esperar a `sys.boot_completed=1`.
 - `grill-me` solo redirige a la skill `grilling`: hay que tener ambas instaladas.

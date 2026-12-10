@@ -58,6 +58,11 @@ hay ninguna función implementada.
   - `ANDROID_HOME` = `%LOCALAPPDATA%\Android\Sdk`
   - `JAVA_HOME` = carpeta de instalación del JDK 17
   - Añadir `%ANDROID_HOME%\platform-tools` al `PATH`.
+- **CMake 4.1.2** desde el SDK Manager de Android Studio (pestaña *SDK Tools*, marcando
+  *Show Package Details*). El CMake por defecto (3.22.1) no admite rutas de más de 260
+  caracteres en Windows y la compilación nativa falla. El plugin
+  `plugins/with-android-cmake.js` lo configura solo al generar `android/`; si está en otra
+  carpeta, indícala en la variable `ANDROID_CMAKE_DIR`.
 
 La app usa SQLCipher, que **no funciona en Expo Go**: hace falta una compilación de desarrollo
 propia, que se genera en local.

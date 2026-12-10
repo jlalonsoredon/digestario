@@ -15,4 +15,21 @@ module.exports = defineConfig([
       'no-console': 'error',
     },
   },
+  {
+    // Domain logic is pure TypeScript, separate from UI and storage (constitution VIII).
+    files: ['src/domain/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['react', 'react-*', 'expo', 'expo-*', '@expo/*', '@/storage/*', '@/app/*'],
+              message: 'src/domain must stay pure TypeScript (no React, Expo or storage).',
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);

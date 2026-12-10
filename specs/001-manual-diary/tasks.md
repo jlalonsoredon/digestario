@@ -28,10 +28,10 @@ de prueba en `test/`. Ver la estructura en plan.md.
 
 **Purpose**: dejar el proyecto listo para código nativo nuevo y las dependencias del plan.
 
-- [ ] T001 Crear el config plugin local `plugins/with-android-cmake.js` que escriba `cmake.dir` en `android/local.properties` a partir de la variable de entorno `ANDROID_CMAKE_DIR` (o, si no está, de la versión 4.1.2 dentro de `ANDROID_HOME`), registrarlo en `app.json` y documentarlo en `README.md` (puesta en marcha); verificar con `npx expo prebuild --clean --platform android` que `android/local.properties` lo contiene
-- [ ] T002 Instalar con `npx expo install` las dependencias de app `expo-sqlite`, `expo-secure-store`, `expo-crypto`, `expo-localization` y `@expo/ui`, y como desarrollo `@testing-library/react-native`; añadir a `app.json` el plugin `["expo-sqlite", { "useSQLCipher": true }]` (research R1)
-- [ ] T003 [P] Crear `test/node-sqlite-driver.ts`, implementación de `SqlDriver` (contracts/storage.md) sobre `node:sqlite` para pruebas, y comprobar que Jest la carga con una prueba de humo en `test/node-sqlite-driver.test.ts`
-- [ ] T004 [P] Añadir a `eslint.config.js` una regla `no-restricted-imports` que impida importar `react`, `react-native`, `expo*` y `@expo/*` desde `src/domain/**` (dominio puro, principio VIII)
+- [x] T001 Crear el config plugin local `plugins/with-android-cmake.js` que escriba `cmake.dir` en `android/local.properties` a partir de la variable de entorno `ANDROID_CMAKE_DIR` (o, si no está, de la versión 4.1.2 dentro de `ANDROID_HOME`), registrarlo en `app.json` y documentarlo en `README.md` (puesta en marcha); verificar con `npx expo prebuild --clean --platform android` que `android/local.properties` lo contiene
+- [x] T002 Instalar con `npx expo install` las dependencias de app `expo-sqlite`, `expo-secure-store`, `expo-crypto`, `expo-localization` y `@expo/ui`, y como desarrollo `@testing-library/react-native`; añadir a `app.json` el plugin `["expo-sqlite", { "useSQLCipher": true }]` (research R1)
+- [x] T003 [P] Crear `test/node-sqlite-driver.ts`, implementación de `SqlDriver` (contracts/storage.md) sobre `node:sqlite` para pruebas, y comprobar que Jest la carga con una prueba de humo en `test/node-sqlite-driver.test.ts`
+- [x] T004 [P] Añadir a `eslint.config.js` una regla `no-restricted-imports` que impida importar `react`, `react-native`, `expo*` y `@expo/*` desde `src/domain/**` (dominio puro, principio VIII)
 
 **Checkpoint**: `npm run check` en verde y `npm run android` compila con SQLCipher.
 
