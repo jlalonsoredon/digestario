@@ -50,11 +50,13 @@ hay ninguna función implementada.
 ### Requisitos
 
 - Node.js (LTS reciente) y npm.
-- [Android Studio](https://developer.android.com/studio), que incluye el JDK, el SDK de Android
-  y el emulador. Desde su asistente, instala el SDK y crea un dispositivo virtual.
+- **JDK 17** (por ejemplo, Microsoft Build of OpenJDK 17). Es la versión que usan Expo SDK 58
+  y React Native; el Java que trae Android Studio es más reciente y no sirve como `JAVA_HOME`.
+- [Android Studio](https://developer.android.com/studio), que incluye el SDK de Android y el
+  emulador. Desde su asistente, instala el SDK y crea un dispositivo virtual.
 - Variables de entorno en Windows:
   - `ANDROID_HOME` = `%LOCALAPPDATA%\Android\Sdk`
-  - `JAVA_HOME` = `C:\Program Files\Android\Android Studio\jbr`
+  - `JAVA_HOME` = carpeta de instalación del JDK 17
   - Añadir `%ANDROID_HOME%\platform-tools` al `PATH`.
 
 La app usa SQLCipher, que **no funciona en Expo Go**: hace falta una compilación de desarrollo
