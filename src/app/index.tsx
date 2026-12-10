@@ -1,32 +1,57 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { TimelineEntry } from '@/components/timeline';
 import { localDateOf, type LocalDate } from '@/domain/time';
 import { deviceRecordedTime } from '@/platform/device-time';
 import { DiaryScreen } from '@/screens/diary';
-import { mealToTimelineEntry } from '@/screens/diary/entries';
+import { mealToTimelineEntry, symptomToTimelineEntry } from '@/screens/diary/entries';
+import { useDatabaseRevision } from '@/storage/database-context';
 import { useRepositories } from '@/storage/repositories';
 
 export default function DiaryRoute() {
-  const { meals } = useRepositories();
-  const [today] = useState(() => localDateOf(deviceRecordedTime()));
-  // A new loader each time the diary regains focus, so it reloads after adding a meal.
+  const { meals, symptoms } = useRepositories();
+  const revision = useDatabaseRevision();
+  // A new loader each time the diary regains focus, so it reloads after adding a record.
   const [visits, setVisits] = useState(0);
   useFocusEffect(useCallback(() => setVisits((n) => n + 1), []));
+  // "Today" is recomputed on focus and on each return to the foreground (past midnight).
+  const today = useMemo(() => {
+    void visits;
+    void revision;
+    return localDateOf(deviceRecordedTime());
+  }, [visits, revision]);
 
   const loadDay = useCallback(
     async (date: LocalDate): Promise<TimelineEntry[]> => {
       void visits;
-      return (await meals.listByLocalDate(date)).map(mealToTimelineEntry);
+      const [dayMeals, daySymptoms] = await Promise.all([
+        meals.listByLocalDate(date),
+        symptoms.listByLocalDate(date),
+      ]);
+      return [...dayMeals.map(mealToTimelineEntry), ...daySymptoms.map(symptomToTimelineEntry)];
     },
-    [meals, visits],
+    [meals, symptoms, visits],
   );
+
+  const openEntry = useCallback((entry: TimelineEntry) => {
+    // Editing meals arrives with US6; symptoms open now so they can be closed (FR-015, FR-017).
+    if (entry.kind === 'symptom') {
+      router.push({ pathname: '/symptom/[id]', params: { id: entry.id } });
+    }
+  }, []);
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <DiaryScreen today={today} loadDay={loadDay} onAddMeal={() => router.push('/meal/new')} />
+      <DiaryScreen
+        today={today}
+        loadDay={loadDay}
+        revision={revision}
+        onAddMeal={() => router.push('/meal/new')}
+        onAddSymptom={() => router.push('/symptom/new')}
+        onOpenEntry={openEntry}
+      />
     </SafeAreaView>
   );
 }

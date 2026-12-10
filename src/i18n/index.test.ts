@@ -1,6 +1,16 @@
 import { DOMAIN_ERROR_CODES } from '@/domain/errors';
 
-import { errorText, formatLocalDate, t } from './index';
+import { errorText, formatDuration, formatLocalDate, t } from './index';
+
+describe('formatDuration', () => {
+  const MIN = 60_000;
+  it('writes hours and minutes, leaving out zero parts', () => {
+    expect(formatDuration(150 * MIN)).toBe('2 h 30 min');
+    expect(formatDuration(45 * MIN)).toBe('45 min');
+    expect(formatDuration(3 * 60 * MIN)).toBe('3 h');
+    expect(formatDuration(72 * 60 * MIN)).toBe('72 h');
+  });
+});
 
 describe('errorText', () => {
   it.each(DOMAIN_ERROR_CODES)('has a Spanish text for %s', (code) => {

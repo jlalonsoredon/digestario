@@ -85,6 +85,35 @@ describe('DiaryScreen', () => {
     expect(onAddMeal).toHaveBeenCalledTimes(1);
   });
 
+  it('offers to add a symptom', async () => {
+    const onAddSymptom = jest.fn();
+    await render(<DiaryScreen today={TODAY} loadDay={loader()} onAddSymptom={onAddSymptom} />);
+    await fireEvent.press(screen.getByRole('button', { name: t('diary.addSymptom') }));
+    expect(onAddSymptom).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens an entry when it is pressed', async () => {
+    const onOpenEntry = jest.fn();
+    const symptom = entry('s-1', '2026-12-10T13:00:00Z', 'Hinchazón · en curso', 'symptom');
+    await render(
+      <DiaryScreen
+        today={TODAY}
+        loadDay={loader({ [TODAY]: [symptom] })}
+        onOpenEntry={onOpenEntry}
+      />,
+    );
+    await fireEvent.press(await screen.findByRole('button', { name: /Hinchazón · en curso/ }));
+    expect(onOpenEntry).toHaveBeenCalledWith(symptom);
+  });
+
+  it('reloads the day when the data revision changes', async () => {
+    const loadDay = loader();
+    const { rerender } = await render(<DiaryScreen today={TODAY} loadDay={loadDay} revision={0} />);
+    await screen.findByText(t('diary.empty'));
+    await rerender(<DiaryScreen today={TODAY} loadDay={loadDay} revision={1} />);
+    expect(loadDay).toHaveBeenCalledTimes(2);
+  });
+
   it('shows a message when the day cannot be loaded', async () => {
     const loadDay = jest.fn(async () => {
       throw new Error('read failed');

@@ -22,9 +22,11 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
   (cabecera del fichero ilegible) y diario vacío.
 - [x] Fase 3 (US1, T020-T027): anotar tomas con alimentos, raciones, tipo propuesto y
   sugerencias; verificado en el emulador (persiste tras cerrar la app).
-- [ ] Fases 4-9 de la spec 1 (síntomas, borrado, aviso, día sin molestias, edición, cierre).
+- [x] Fase 4 (US2, T028-T034): síntomas con fin por hora o duración, en curso y cierre
+  automático a las 10 h (al abrir y al volver a primer plano); verificado en el emulador.
+- [ ] Fases 5-9 de la spec 1 (borrado, aviso, día sin molestias, edición, cierre).
 
-**Siguiente paso:** fase 4 de la spec 1 (US2, síntomas: T028-T034).
+**Siguiente paso:** fase 5 de la spec 1 (US3, borrado completo: T035-T038).
 
 ## Decisiones
 

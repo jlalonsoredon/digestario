@@ -102,16 +102,16 @@ síntoma en curso aparece "cerrado automáticamente" y su fin se puede corregir.
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T028 [P] [US2] Pruebas de `src/domain/symptom.test.ts`: validación de `symptom.type`, `symptom.other_description`, `symptom.started_at_utc` (no futuro), `symptom.intensity`, `symptom.notes` y de la duración (`symptom.ended_at_utc`: > 0 y ≤ 72 h) según data-model.md; fin como hora o como duración; cierre automático (inicio + 10 h, `symptom.auto_closed`) y corrección que lo pone a 0
-- [ ] T029 [P] [US2] Pruebas de `src/storage/repositories/symptom-repository.test.ts` (node:sqlite): `create`, `listByLocalDate` por `symptom.local_date` del inicio (FR-018), `autoCloseOverdue(now)` cierra solo los de más de 10 h y devuelve cuántos
-- [ ] T030 [P] [US2] Pruebas de `src/screens/symptom-form/index.test.tsx` (RNTL): exige descripción si el tipo es "otro", intensidad 0-10, guardar en curso, cerrar después con hora de fin o duración, aviso de "cerrado automáticamente"
+- [x] T028 [P] [US2] Pruebas de `src/domain/symptom.test.ts`: validación de `symptom.type`, `symptom.other_description`, `symptom.started_at_utc` (no futuro), `symptom.intensity`, `symptom.notes` y de la duración (`symptom.ended_at_utc`: > 0 y ≤ 72 h) según data-model.md; fin como hora o como duración; cierre automático (inicio + 10 h, `symptom.auto_closed`) y corrección que lo pone a 0
+- [x] T029 [P] [US2] Pruebas de `src/storage/repositories/symptom-repository.test.ts` (node:sqlite): `create`, `listByLocalDate` por `symptom.local_date` del inicio (FR-018), `autoCloseOverdue(now)` cierra solo los de más de 10 h y devuelve cuántos
+- [x] T030 [P] [US2] Pruebas de `src/screens/symptom-form/index.test.tsx` (RNTL): exige descripción si el tipo es "otro", intensidad 0-10, guardar en curso, cerrar después con hora de fin o duración, aviso de "cerrado automáticamente"
 
 ### Implementation for User Story 2
 
-- [ ] T031 [P] [US2] Implementar `src/domain/symptom.ts`
-- [ ] T032 [US2] Implementar `src/storage/repositories/symptom-repository.ts` (`create`, `update`, `listByLocalDate`, `autoCloseOverdue`)
-- [ ] T033 [US2] Ejecutar `autoCloseOverdue` al abrir la app y al volver a primer plano (`AppState`) en `src/storage/database-context.tsx`, con prueba en `src/storage/database-context.test.tsx`
-- [ ] T034 [US2] Implementar `src/screens/symptom-form/index.tsx` (con `@expo/ui` para fecha/hora e intensidad) y la ruta `src/app/symptom/new.tsx`; mostrar síntomas, "en curso" y "cerrado automáticamente" en `src/components/timeline.tsx`
+- [x] T031 [P] [US2] Implementar `src/domain/symptom.ts`
+- [x] T032 [US2] Implementar `src/storage/repositories/symptom-repository.ts` (`create`, `update`, `listByLocalDate`, `autoCloseOverdue`)
+- [x] T033 [US2] Ejecutar `autoCloseOverdue` al abrir la app y al volver a primer plano (`AppState`) en `src/storage/database-context.tsx`, con prueba en `src/storage/database-context.test.tsx`
+- [x] T034 [US2] Implementar `src/screens/symptom-form/index.tsx` (con `@expo/ui` para fecha/hora e intensidad) y la ruta `src/app/symptom/new.tsx`; mostrar síntomas, "en curso" y "cerrado automáticamente" en `src/components/timeline.tsx`
 
 **Checkpoint**: US1 y US2 funcionan por separado.
 

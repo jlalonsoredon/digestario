@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { PrimaryButton } from '@/components/buttons';
 import { Timeline, type TimelineEntry } from '@/components/timeline';
 import { addDays, compareLocalDates, type LocalDate } from '@/domain/time';
 import { formatLocalDate, t } from '@/i18n';
@@ -9,6 +10,10 @@ interface Props {
   today: LocalDate;
   loadDay: (date: LocalDate) => Promise<TimelineEntry[]>;
   onAddMeal?: () => void;
+  onAddSymptom?: () => void;
+  onOpenEntry?: (entry: TimelineEntry) => void;
+  /** Bumped when data may have changed in the background (e.g. symptoms closed automatically). */
+  revision?: number;
 }
 
 /** Result of loading one day; while it belongs to another day, the current one is loading. */
@@ -16,13 +21,21 @@ type DayResult =
   | { date: LocalDate; status: 'loaded'; entries: TimelineEntry[] }
   | { date: LocalDate; status: 'failed' };
 
-export function DiaryScreen({ today, loadDay, onAddMeal }: Props) {
+export function DiaryScreen({
+  today,
+  loadDay,
+  onAddMeal,
+  onAddSymptom,
+  onOpenEntry,
+  revision = 0,
+}: Props) {
   const [date, setDate] = useState<LocalDate>(today);
   const [result, setResult] = useState<DayResult | null>(null);
   const day = result?.date === date ? result : { status: 'loading' as const };
   const isToday = compareLocalDates(date, today) >= 0;
 
   useEffect(() => {
+    void revision;
     let current = true; // ignore answers for a day the user already left
     loadDay(date).then(
       (entries) => current && setResult({ date, status: 'loaded', entries }),
@@ -31,7 +44,7 @@ export function DiaryScreen({ today, loadDay, onAddMeal }: Props) {
     return () => {
       current = false;
     };
-  }, [date, loadDay]);
+  }, [date, loadDay, revision]);
 
   return (
     <View style={styles.screen}>
@@ -63,20 +76,14 @@ export function DiaryScreen({ today, loadDay, onAddMeal }: Props) {
         {day.status === 'loaded' && day.entries.length === 0 && (
           <Text style={styles.message}>{t('diary.empty')}</Text>
         )}
-        {day.status === 'loaded' && day.entries.length > 0 && <Timeline entries={day.entries} />}
+        {day.status === 'loaded' && day.entries.length > 0 && (
+          <Timeline entries={day.entries} onOpen={onOpenEntry} />
+        )}
       </ScrollView>
-      {onAddMeal && (
-        <View style={styles.actions}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('diary.addMeal')}
-            onPress={onAddMeal}
-            style={styles.addButton}
-          >
-            <Text style={styles.addText}>{t('diary.addMeal')}</Text>
-          </Pressable>
-        </View>
-      )}
+      <View style={styles.actions}>
+        {onAddMeal && <PrimaryButton label={t('diary.addMeal')} onPress={onAddMeal} />}
+        {onAddSymptom && <PrimaryButton label={t('diary.addSymptom')} onPress={onAddSymptom} />}
+      </View>
     </View>
   );
 }
@@ -97,12 +104,4 @@ const styles = StyleSheet.create({
   content: { padding: 16 },
   message: { fontSize: 16, textAlign: 'center', marginTop: 32 },
   actions: { flexDirection: 'row', justifyContent: 'center', padding: 16, gap: 12 },
-  addButton: {
-    minHeight: 48,
-    paddingHorizontal: 24,
-    justifyContent: 'center',
-    borderRadius: 24,
-    backgroundColor: '#1F5F8B',
-  },
-  addText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
 });

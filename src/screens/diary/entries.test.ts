@@ -1,6 +1,7 @@
 import type { Meal } from '@/storage/repositories/meal-repository';
+import type { Symptom } from '@/storage/repositories/symptom-repository';
 
-import { mealToTimelineEntry } from './entries';
+import { mealToTimelineEntry, symptomToTimelineEntry } from './entries';
 
 const base: Meal = {
   id: 'meal-1',
@@ -31,5 +32,45 @@ describe('mealToTimelineEntry', () => {
       items: [{ id: 'i1', name: 'Agua', portion: null }],
     });
     expect(entry.title).toBe('Agua');
+  });
+});
+
+describe('symptomToTimelineEntry', () => {
+  const start = Date.parse('2026-12-10T13:00:00Z');
+  const symptom: Symptom = {
+    id: 's-1',
+    type: 'bloating',
+    otherDescription: null,
+    startedAt: { utc: start, tz: 'Europe/Madrid', offsetMin: 60 },
+    localDate: '2026-12-10',
+    intensity: 6,
+    endedAtUtc: start + 150 * 60_000,
+    autoClosed: false,
+    notes: null,
+  };
+
+  it('shows type, intensity and duration at the start time', () => {
+    expect(symptomToTimelineEntry(symptom)).toEqual({
+      id: 's-1',
+      kind: 'symptom',
+      time: { utc: start, offsetMin: 60 },
+      title: 'Hinchazón · intensidad 6 · 2 h 30 min',
+    });
+  });
+
+  it('says when it is ongoing or was closed automatically', () => {
+    expect(symptomToTimelineEntry({ ...symptom, endedAtUtc: null }).title).toBe(
+      'Hinchazón · intensidad 6 · en curso',
+    );
+    expect(
+      symptomToTimelineEntry({ ...symptom, endedAtUtc: start + 10 * 3_600_000, autoClosed: true })
+        .title,
+    ).toBe('Hinchazón · intensidad 6 · 10 h · cerrado automáticamente');
+  });
+
+  it('uses the description for "other"', () => {
+    expect(
+      symptomToTimelineEntry({ ...symptom, type: 'other', otherDescription: 'Pesadez' }).title,
+    ).toBe('Pesadez · intensidad 6 · 2 h 30 min');
   });
 });

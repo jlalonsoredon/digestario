@@ -8,6 +8,8 @@ export const DOMAIN_ERROR_CODES = [
   'meal.itemNameEmpty',
   'meal.itemNameTooLong',
   'meal.notesTooLong',
+  'symptom.typeRequired',
+  'symptom.intensityRequired',
   'symptom.otherDescriptionRequired',
   'symptom.otherDescriptionTooLong',
   'symptom.intensityOutOfRange',

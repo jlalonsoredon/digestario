@@ -33,6 +33,16 @@ export function errorText(code: DomainErrorCode): string {
   return t(`error.${code}`);
 }
 
+/** "2 h 30 min", "45 min" or "3 h". */
+export function formatDuration(ms: number): string {
+  const total = Math.round(ms / 60_000);
+  const hours = Math.floor(total / 60);
+  const minutes = total % 60;
+  if (hours === 0) return t('duration.minutes', { minutes });
+  if (minutes === 0) return t('duration.hours', { hours });
+  return t('duration.hoursMinutes', { hours, minutes });
+}
+
 /** "08:05". */
 export function formatHourMinute(time: { hour: number; minute: number }): string {
   const pad = (n: number) => String(n).padStart(2, '0');
