@@ -1,0 +1,11 @@
+node_modules/
+coverage/
+dist/
+android/
+ios/
+.expo/
+.claude/
+.specify/
+package-lock.json
+skills-lock.json
+*.md

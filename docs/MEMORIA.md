@@ -13,6 +13,9 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 - [x] Constitución 1.2.0.
 - [x] Skills del proyecto instaladas (Spec Kit, Expo, depuración y entrevista de diseño).
 - [x] Repositorio en GitHub (`origin`, rama `master`) con README.
+- [x] Entorno: Expo SDK 58, TypeScript estricto, Expo Router, ESLint, Prettier y Jest
+  (`npm run check` en verde).
+- [ ] Instalar Android Studio y probar la compilación de desarrollo en el emulador.
 - [ ] Especificación 1: registro manual de comidas y síntomas, y borrado completo.
 - [ ] Plan, tareas e implementación de la especificación 1.
 
@@ -33,11 +36,15 @@ borrado completo de todos los datos". Opcional: usar antes `grill-me` para afina
 | 2026-12-05 | Cuidar los textos no basta para no ser producto sanitario (1.2.0) | El análisis de asociaciones puede bastar; revisar MDCG 2019-11 antes de publicar |
 | 2026-12-05 | Skills de Expo: quitadas las de métricas, OTA, nube, web e iOS | `eas-observe`, `eas-update(-insights)` y `eas-simulator` envían datos o la app fuera |
 | 2026-12-10 | Añadidas `systematic-debugging` y `grill-me` (+ `grilling`) | Depurar por causa raíz; afinar planes antes de especificar |
+| 2026-12-10 | Paquete Android `io.github.jlalonsoredon.digestario` | Basado en el usuario de GitHub; confirmar antes de publicar |
+| 2026-12-10 | Compilación de desarrollo local con Android Studio, no EAS Build | El código no sale del equipo |
+| 2026-12-10 | Plantilla mínima + Expo Router; `react-dom` fijado a la versión de `react` | Pocas dependencias; Expo Router lo arrastra y sin fijarlo npm no resuelve |
+| 2026-12-10 | `android.allowBackup: false` desde el inicio; ESLint `no-console` como error | Reglas 8 y de logs de CLAUDE.md |
 | 2026-12-10 | No usar `supermemory`, `impeccable`, `web-design-guidelines` | Servicio externo de memoria; guías solo para web |
 
 ## Pendiente
 
-- Identificador del paquete Android.
+- Confirmar el identificador del paquete Android antes de publicar.
 - Licencia y visibilidad del repositorio.
 - Versión mínima de Android.
 - Registrar dominios.
@@ -46,5 +53,9 @@ borrado completo de todos los datos". Opcional: usar antes `grill-me` para afina
   (marcada como riesgo crítico por Snyk).
 
 ## Problemas conocidos y soluciones
+
+- `npm audit` avisa de vulnerabilidades moderadas en `glob`/`minimatch` dentro de las
+  herramientas de Expo (no en la app). No usar `npm audit fix --force`: rebaja Expo.
+- ESLint 9 figura como obsoleto, pero es la versión que exige `eslint-config-expo` 58.
 
 - `grill-me` solo redirige a la skill `grilling`: hay que tener ambas instaladas.

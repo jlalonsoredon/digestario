@@ -9,7 +9,8 @@ entre lo que se come y el malestar, para comentarlas con un médico o dietista.
 
 ## Estado
 
-En fase de especificación. Todavía no hay código de la app.
+En fase de especificación. El entorno de desarrollo y pruebas está preparado, pero todavía no
+hay ninguna función implementada.
 
 - **Fase actual:** uso personal y portfolio.
 - **Objetivo posterior:** publicación en Google Play.
@@ -43,6 +44,33 @@ En fase de especificación. Todavía no hay código de la app.
 - `expo-sqlite` con SQLCipher, `expo-secure-store`, `expo-camera` y, de forma opcional,
   `expo-local-authentication`.
 - Requiere una compilación de desarrollo propia: SQLCipher no funciona en Expo Go.
+
+## Puesta en marcha
+
+### Requisitos
+
+- Node.js (LTS reciente) y npm.
+- [Android Studio](https://developer.android.com/studio), que incluye el JDK, el SDK de Android
+  y el emulador. Desde su asistente, instala el SDK y crea un dispositivo virtual.
+- Variables de entorno en Windows:
+  - `ANDROID_HOME` = `%LOCALAPPDATA%\Android\Sdk`
+  - `JAVA_HOME` = `C:\Program Files\Android\Android Studio\jbr`
+  - Añadir `%ANDROID_HOME%\platform-tools` al `PATH`.
+
+La app usa SQLCipher, que **no funciona en Expo Go**: hace falta una compilación de desarrollo
+propia, que se genera en local.
+
+### Comandos
+
+```powershell
+npm install
+npm run android    # compila e instala la compilación de desarrollo en el emulador
+npm start          # arranca el servidor de desarrollo para la compilación ya instalada
+npm run check      # tipos, lint, formato y pruebas
+npm test           # solo las pruebas (Jest con el preset de Android)
+```
+
+Para no enviar telemetría de las herramientas de Expo, define `EXPO_NO_TELEMETRY=1`.
 
 ## Desarrollo
 

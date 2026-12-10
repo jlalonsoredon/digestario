@@ -96,7 +96,8 @@ Revisar las condiciones vigentes en ese momento:
 
 ## Pendiente de decidir
 
-- Identificador del paquete Android (no se puede cambiar tras publicar).
+- Identificador del paquete Android (no se puede cambiar tras publicar): en uso
+  `io.github.jlalonsoredon.digestario`; confirmarlo antes de la primera publicación.
 - Licencia del repositorio y si será público.
 - Versión mínima de Android.
 
