@@ -81,6 +81,18 @@ export const es = {
   'settings.title': 'Ajustes',
   'settings.deleteAll': 'Borrar todos mis datos',
   'settings.back': 'Volver',
+  'settings.notice': 'Ver el aviso inicial',
+
+  'notice.title': 'Antes de empezar',
+  'notice.diary':
+    'Digestario es un diario personal para anotar lo que comes y bebes y las molestias digestivas que notas. Te ayuda a ordenar esa información para comentarla con tu médico o dietista.',
+  'notice.noDiagnosis':
+    'Digestario no diagnostica, no trata ninguna enfermedad ni recomienda dietas. No sustituye la consulta con un profesional sanitario.',
+  'notice.privacy':
+    'Tus datos se guardan solo en este móvil y cifrados. No se envían a ningún servidor ni se comparten con nadie. Puedes borrarlos todos cuando quieras desde los ajustes.',
+  'notice.accept': 'Entendido, empezar',
+  'notice.back': 'Volver',
+  'notice.acceptError': 'No se ha podido guardar. Inténtalo de nuevo.',
 
   'deleteAll.title': 'Borrar todos mis datos',
   'deleteAll.explanation':

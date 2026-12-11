@@ -3,11 +3,13 @@ import { useMemo } from 'react';
 
 import { useDatabase } from '../database-context';
 import type { SqlDriver } from '../sql-driver';
+import { type AppStateRepository, createAppStateRepository } from './app-state-repository';
 import { createMealRepository, type MealRepository, type RepositoryDeps } from './meal-repository';
 import { createSuggestionRepository, type SuggestionRepository } from './suggestion-repository';
 import { createSymptomRepository, type SymptomRepository } from './symptom-repository';
 
 export interface Repositories {
+  appState: AppStateRepository;
   meals: MealRepository;
   suggestions: SuggestionRepository;
   symptoms: SymptomRepository;
@@ -15,6 +17,7 @@ export interface Repositories {
 
 export function createRepositories(db: SqlDriver, deps: RepositoryDeps): Repositories {
   return {
+    appState: createAppStateRepository(db, deps),
     meals: createMealRepository(db, deps),
     suggestions: createSuggestionRepository(db),
     symptoms: createSymptomRepository(db, deps),

@@ -147,13 +147,13 @@ tras aceptarlo no vuelve a salir y se puede leer en los ajustes.
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T039 [P] [US4] Pruebas de `src/storage/repositories/app-state-repository.test.ts` (node:sqlite): `noticeAcceptedAt` nulo al principio y `acceptNotice` guarda `app_state.notice_accepted_at_utc`
-- [ ] T040 [P] [US4] Pruebas de `src/screens/notice/index.test.tsx` (RNTL): muestra el texto del aviso (sin diagnósticos, datos solo en el móvil y cifrados), aceptar lleva al diario, y la puerta de `_layout` redirige al aviso si no está aceptado
+- [x] T039 [P] [US4] Pruebas de `src/storage/repositories/app-state-repository.test.ts` (node:sqlite): `noticeAcceptedAt` nulo al principio y `acceptNotice` guarda `app_state.notice_accepted_at_utc`
+- [x] T040 [P] [US4] Pruebas de `src/screens/notice/index.test.tsx` (RNTL): muestra el texto del aviso (sin diagnósticos, datos solo en el móvil y cifrados), aceptar lleva al diario, y la puerta de `_layout` redirige al aviso si no está aceptado
 
 ### Implementation for User Story 4
 
-- [ ] T041 [US4] Implementar `src/storage/repositories/app-state-repository.ts`
-- [ ] T042 [US4] Implementar `src/screens/notice/index.tsx`, las rutas `src/app/notice.tsx` y `src/app/settings/notice.tsx` (solo lectura) y la redirección en `src/app/_layout.tsx`; texto del aviso en `src/i18n/es.ts`
+- [x] T041 [US4] Implementar `src/storage/repositories/app-state-repository.ts`
+- [x] T042 [US4] Implementar `src/screens/notice/index.tsx`, las rutas `src/app/notice.tsx` y `src/app/settings/notice.tsx` (solo lectura) y la redirección en `src/app/_layout.tsx`; texto del aviso en `src/i18n/es.ts`
 
 **Checkpoint**: las cuatro historias P1 completas: producto mínimo usable.
 

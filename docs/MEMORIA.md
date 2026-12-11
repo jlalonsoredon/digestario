@@ -26,9 +26,11 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
   automático a las 10 h (al abrir y al volver a primer plano); verificado en el emulador.
 - [x] Fase 5 (US3, T035-T038): borrado completo criptográfico (clave primero, luego fichero),
   con recuperación si se interrumpe; verificado en el emulador.
-- [ ] Fases 6-9 de la spec 1 (aviso, día sin molestias, edición, cierre).
+- [x] Fase 6 (US4, T039-T042): aviso inicial obligatorio (también tras un borrado) y
+  consultable en ajustes. Las cuatro historias P1 están completas.
+- [ ] Fases 7-9 de la spec 1 (día sin molestias, edición y eliminación, cierre).
 
-**Siguiente paso:** fase 6 de la spec 1 (US4, aviso inicial: T039-T042).
+**Siguiente paso:** fase 7 de la spec 1 (US5, días sin molestias: T043-T048).
 
 ## Decisiones
 
@@ -82,4 +84,7 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
   `expo run:android` no lo hace si la carpeta ya existe.
 - `expo run:android` falla con "unauthorized" si el emulador no ha terminado de arrancar:
   esperar a `sys.boot_completed=1`.
+- Una vez (2026-12-11), tras arrancar el emulador desde una instantánea, el diario apareció
+  sin aceptar el aviso después de pulsar Atrás y reabrir; no se ha reproducido en 5 intentos.
+  Volver a probarlo con el emulador recién arrancado.
 - `grill-me` solo redirige a la skill `grilling`: hay que tener ambas instaladas.

@@ -10,8 +10,8 @@ export default function DeleteAllRoute() {
     <SafeAreaView style={{ flex: 1 }}>
       <DeleteAllScreen
         wipe={wipeAll}
-        // After a wipe the provider reopens the database and remounts the app on the diary.
-        // The initial notice (US4) will be shown from there once it exists.
+        // After a wipe the provider reopens the database and remounts the app, which shows
+        // the initial notice again (FR-001).
         onDone={() => undefined}
         onCancel={() => router.back()}
       />

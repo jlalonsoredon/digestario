@@ -7,6 +7,7 @@ export default function SettingsRoute() {
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <SettingsScreen
+        onShowNotice={() => router.push('/settings/notice')}
         onDeleteAll={() => router.push('/settings/delete-all')}
         onBack={() => router.back()}
       />
