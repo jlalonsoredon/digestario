@@ -85,6 +85,13 @@ describe('DiaryScreen', () => {
     expect(onAddMeal).toHaveBeenCalledTimes(1);
   });
 
+  it('opens the settings', async () => {
+    const onOpenSettings = jest.fn();
+    await render(<DiaryScreen today={TODAY} loadDay={loader()} onOpenSettings={onOpenSettings} />);
+    await fireEvent.press(screen.getByRole('button', { name: t('diary.settings') }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+  });
+
   it('offers to add a symptom', async () => {
     const onAddSymptom = jest.fn();
     await render(<DiaryScreen today={TODAY} loadDay={loader()} onAddSymptom={onAddSymptom} />);

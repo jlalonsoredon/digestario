@@ -1,4 +1,12 @@
-import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { ActivityIndicator, AppState, StyleSheet, Text, View } from 'react-native';
 
 import { t } from '@/i18n';
@@ -7,6 +15,7 @@ import type { SqlDriver } from './sql-driver';
 
 const DatabaseContext = createContext<SqlDriver | null>(null);
 const RevisionContext = createContext(0);
+const WipeContext = createContext<(() => Promise<void>) | null>(null);
 
 type State = { status: 'opening' } | { status: 'ready'; db: SqlDriver } | { status: 'failed' };
 
@@ -14,6 +23,8 @@ interface Props {
   open: () => Promise<SqlDriver>;
   /** Housekeeping run after opening and each time the app returns to the foreground. */
   maintain?: (db: SqlDriver) => Promise<void>;
+  /** Deletes all data for good (research R4); a fresh database is opened afterwards. */
+  wipe?: (db: SqlDriver) => Promise<void>;
   children: ReactNode;
 }
 
@@ -23,13 +34,17 @@ async function runMaintenance(maintain: Props['maintain'], db: SqlDriver): Promi
 }
 
 /** Opens the encrypted database once and makes it available to the screens below. */
-export function DatabaseProvider({ open, maintain, children }: Props) {
+export function DatabaseProvider({ open, maintain, wipe, children }: Props) {
   const [state, setState] = useState<State>({ status: 'opening' });
   const [revision, setRevision] = useState(0);
   const openRef = useRef(open);
   const maintainRef = useRef(maintain);
+  const wipeRef = useRef(wipe);
+  // Each generation opens the database once; a wipe starts a new one.
+  const [generation, setGeneration] = useState(0);
 
   useEffect(() => {
+    void generation;
     let active = true;
     openRef
       .current()
@@ -45,9 +60,23 @@ export function DatabaseProvider({ open, maintain, children }: Props) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [generation]);
 
   const readyDb = state.status === 'ready' ? state.db : null;
+
+  const wipeAll = useCallback(async () => {
+    if (readyDb === null || wipeRef.current === undefined) return;
+    try {
+      await wipeRef.current(readyDb);
+    } finally {
+      // Reopen even after a failure: the database may already be closed, and opening finishes
+      // any wipe that was marked as pending (research R4).
+      setState({ status: 'opening' });
+      setRevision(0);
+      setGeneration((g) => g + 1);
+    }
+  }, [readyDb]);
+
   useEffect(() => {
     if (readyDb === null) return;
     const subscription = AppState.addEventListener('change', (next) => {
@@ -76,7 +105,9 @@ export function DatabaseProvider({ open, maintain, children }: Props) {
   }
   return (
     <DatabaseContext.Provider value={state.db}>
-      <RevisionContext.Provider value={revision}>{children}</RevisionContext.Provider>
+      <RevisionContext.Provider value={revision}>
+        <WipeContext.Provider value={wipeAll}>{children}</WipeContext.Provider>
+      </RevisionContext.Provider>
     </DatabaseContext.Provider>
   );
 }
@@ -84,6 +115,13 @@ export function DatabaseProvider({ open, maintain, children }: Props) {
 /** Changes each time background maintenance may have altered data: screens reload on it. */
 export function useDatabaseRevision(): number {
   return useContext(RevisionContext);
+}
+
+/** Deletes all of the user's data and reopens an empty database (FR-028 to FR-030). */
+export function useWipeAll(): () => Promise<void> {
+  const wipeAll = useContext(WipeContext);
+  if (wipeAll === null) throw new Error('useWipeAll must be used inside DatabaseProvider');
+  return wipeAll;
 }
 
 export function useDatabase(): SqlDriver {

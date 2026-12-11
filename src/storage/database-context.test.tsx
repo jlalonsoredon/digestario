@@ -1,10 +1,10 @@
-import { act, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AppState, type AppStateStatus, Text } from 'react-native';
 
 import { t } from '@/i18n';
 
 import { openNodeSqlite } from '../../test/node-sqlite-driver';
-import { DatabaseProvider, useDatabase, useDatabaseRevision } from './database-context';
+import { DatabaseProvider, useDatabase, useDatabaseRevision, useWipeAll } from './database-context';
 import { createSqlDriver, type SqlDriver } from './sql-driver';
 import { StorageError } from './storage-error';
 
@@ -119,5 +119,34 @@ describe('DatabaseProvider maintenance (T033)', () => {
       </DatabaseProvider>,
     );
     expect(await screen.findByText('database ready')).toBeOnTheScreen();
+  });
+});
+
+describe('DatabaseProvider wipe (FR-029)', () => {
+  it('wipes the open database and reopens a fresh one', async () => {
+    const first = createSqlDriver(openNodeSqlite());
+    const second = createSqlDriver(openNodeSqlite());
+    const open = jest.fn().mockResolvedValueOnce(first).mockResolvedValueOnce(second);
+    const wipe = jest.fn(async (_db: SqlDriver) => {});
+    function Wiper() {
+      const db = useDatabase();
+      const wipeAll = useWipeAll();
+      return (
+        <Text accessibilityRole="button" onPress={() => void wipeAll()}>
+          {db === first ? 'first' : 'second'}
+        </Text>
+      );
+    }
+    await render(
+      <DatabaseProvider open={open} wipe={wipe}>
+        <Wiper />
+      </DatabaseProvider>,
+    );
+    expect(await screen.findByText('first')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'first' }));
+
+    expect(wipe).toHaveBeenCalledWith(first);
+    expect(await screen.findByText('second')).toBeOnTheScreen();
   });
 });

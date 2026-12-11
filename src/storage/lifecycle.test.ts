@@ -69,6 +69,12 @@ function fixedRandom() {
   };
 }
 
+/** No database file yet: a first install. */
+const noDatabaseFile = {
+  databaseExists: async () => false,
+  deleteDatabase: async () => {},
+};
+
 const EXPECTED_HEX = Array.from({ length: 32 }, (_, i) => i.toString(16).padStart(2, '0')).join('');
 
 describe('DatabaseLifecycle.open', () => {
@@ -81,6 +87,7 @@ describe('DatabaseLifecycle.open', () => {
       keyStore,
       randomBytes: random.randomBytes,
       openConnection: connection.open,
+      ...noDatabaseFile,
     }).open();
 
     expect(random.calls).toEqual([32]);
@@ -93,6 +100,7 @@ describe('DatabaseLifecycle.open', () => {
       keyStore: createMemoryKeyStore(),
       randomBytes: fixedRandom().randomBytes,
       openConnection: connection.open,
+      ...noDatabaseFile,
     }).open();
 
     expect(connection.statements[0]).toBe(`PRAGMA key = "x'${EXPECTED_HEX}'"`);
@@ -109,6 +117,7 @@ describe('DatabaseLifecycle.open', () => {
       keyStore,
       randomBytes: random.randomBytes,
       openConnection: connection.open,
+      ...noDatabaseFile,
     }).open();
 
     expect(random.calls).toEqual([]);
@@ -121,6 +130,7 @@ describe('DatabaseLifecycle.open', () => {
       keyStore: createMemoryKeyStore(),
       randomBytes: fixedRandom().randomBytes,
       openConnection: fakeConnection({ withCipher: true }).open,
+      ...noDatabaseFile,
     }).open();
 
     const version = await db.get<{ user_version: number }>('PRAGMA user_version');
@@ -135,6 +145,7 @@ describe('DatabaseLifecycle.open', () => {
       keyStore: createMemoryKeyStore(),
       randomBytes: fixedRandom().randomBytes,
       openConnection: connection.open,
+      ...noDatabaseFile,
     }).open();
 
     await expect(opening).rejects.toBeInstanceOf(StorageError);
@@ -149,6 +160,7 @@ describe('DatabaseLifecycle.open', () => {
       keyStore: createMemoryKeyStore({ [DATABASE_KEY_NAME]: `abc"; DROP TABLE meal; --` }),
       randomBytes: fixedRandom().randomBytes,
       openConnection: connection.open,
+      ...noDatabaseFile,
     }).open();
 
     await expect(opening).rejects.toMatchObject({ code: 'storage.invalidKey' });

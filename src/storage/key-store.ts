@@ -19,3 +19,6 @@ export function isValidKeyHex(value: string): boolean {
 export function bytesToHex(bytes: Uint8Array): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
+
+/** Present while a full wipe is in progress (research R4). */
+export const WIPE_PENDING_NAME = 'digestario.wipe_pending';

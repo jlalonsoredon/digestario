@@ -4,6 +4,7 @@ import {
   DATABASE_KEY_NAME,
   isValidKeyHex,
   type KeyStore,
+  WIPE_PENDING_NAME,
 } from './key-store';
 import { prepareDatabase } from './migrations';
 import { createSqlDriver, type RawSqlConnection, type SqlDriver } from './sql-driver';
@@ -15,10 +16,14 @@ export interface LifecycleDeps {
   randomBytes(count: number): Promise<Uint8Array>;
   /** Opens the database file; the key is applied afterwards. */
   openConnection(): Promise<RawSqlConnection>;
+  databaseExists(): Promise<boolean>;
+  deleteDatabase(): Promise<void>;
 }
 
 export interface DatabaseLifecycle {
   open(): Promise<SqlDriver>;
+  /** Crypto-shreds everything (research R4): the key goes first, then the file. */
+  wipeAll(db: SqlDriver): Promise<void>;
 }
 
 export function createDatabaseLifecycle(deps: LifecycleDeps): DatabaseLifecycle {
@@ -35,8 +40,28 @@ export function createDatabaseLifecycle(deps: LifecycleDeps): DatabaseLifecycle 
     return key;
   }
 
+  async function finishWipe(): Promise<void> {
+    await deps.keyStore.delete(DATABASE_KEY_NAME);
+    if (await deps.databaseExists()) await deps.deleteDatabase();
+    await deps.keyStore.delete(WIPE_PENDING_NAME);
+  }
+
+  async function recoverPendingWipe(): Promise<void> {
+    const pending = (await deps.keyStore.get(WIPE_PENDING_NAME)) !== null;
+    const orphanFile =
+      (await deps.keyStore.get(DATABASE_KEY_NAME)) === null && (await deps.databaseExists());
+    if (pending || orphanFile) await finishWipe();
+  }
+
   return {
+    async wipeAll(db) {
+      await deps.keyStore.set(WIPE_PENDING_NAME, '1');
+      await db.close();
+      await finishWipe();
+    },
+
     async open() {
+      await recoverPendingWipe();
       const key = await databaseKey();
       const raw = await deps.openConnection();
       try {

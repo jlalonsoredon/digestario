@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/buttons';
+import { PrimaryButton, SecondaryButton } from '@/components/buttons';
 import { Timeline, type TimelineEntry } from '@/components/timeline';
 import { addDays, compareLocalDates, type LocalDate } from '@/domain/time';
 import { formatLocalDate, t } from '@/i18n';
@@ -12,6 +12,7 @@ interface Props {
   onAddMeal?: () => void;
   onAddSymptom?: () => void;
   onOpenEntry?: (entry: TimelineEntry) => void;
+  onOpenSettings?: () => void;
   /** Bumped when data may have changed in the background (e.g. symptoms closed automatically). */
   revision?: number;
 }
@@ -27,6 +28,7 @@ export function DiaryScreen({
   onAddMeal,
   onAddSymptom,
   onOpenEntry,
+  onOpenSettings,
   revision = 0,
 }: Props) {
   const [date, setDate] = useState<LocalDate>(today);
@@ -84,6 +86,11 @@ export function DiaryScreen({
         {onAddMeal && <PrimaryButton label={t('diary.addMeal')} onPress={onAddMeal} />}
         {onAddSymptom && <PrimaryButton label={t('diary.addSymptom')} onPress={onAddSymptom} />}
       </View>
+      {onOpenSettings && (
+        <View style={styles.footer}>
+          <SecondaryButton label={t('diary.settings')} onPress={onOpenSettings} />
+        </View>
+      )}
     </View>
   );
 }
@@ -103,5 +110,6 @@ const styles = StyleSheet.create({
   navText: { fontSize: 28 },
   content: { padding: 16 },
   message: { fontSize: 16, textAlign: 'center', marginTop: 32 },
+  footer: { alignItems: 'center', paddingBottom: 8 },
   actions: { flexDirection: 'row', justifyContent: 'center', padding: 16, gap: 12 },
 });

@@ -51,6 +51,7 @@ export default function DiaryRoute() {
         onAddMeal={() => router.push('/meal/new')}
         onAddSymptom={() => router.push('/symptom/new')}
         onOpenEntry={openEntry}
+        onOpenSettings={() => router.push('/settings')}
       />
     </SafeAreaView>
   );

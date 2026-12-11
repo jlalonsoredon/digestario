@@ -76,6 +76,22 @@ export const es = {
   'diary.symptom.ongoing': 'en curso',
   'diary.symptom.autoClosed': 'cerrado automáticamente',
 
+  'diary.settings': 'Ajustes',
+
+  'settings.title': 'Ajustes',
+  'settings.deleteAll': 'Borrar todos mis datos',
+  'settings.back': 'Volver',
+
+  'deleteAll.title': 'Borrar todos mis datos',
+  'deleteAll.explanation':
+    'Se borrarán para siempre todas tus tomas, síntomas, días sin molestias y sugerencias de alimentos. No se puede deshacer ni recuperar.',
+  'deleteAll.instruction': 'Para confirmar, escribe BORRAR en mayúsculas.',
+  'deleteAll.inputLabel': 'Palabra de confirmación',
+  'deleteAll.confirm': 'Borrar todo',
+  'deleteAll.cancel': 'Cancelar',
+  'deleteAll.inProgress': 'Borrando…',
+  'deleteAll.error': 'No se ha podido terminar el borrado. Inténtalo de nuevo.',
+
   'symptomForm.title': 'Nuevo síntoma',
   'symptomForm.editTitle': 'Editar síntoma',
   'symptomForm.type': 'Tipo de síntoma',

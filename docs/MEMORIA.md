@@ -24,9 +24,11 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
   sugerencias; verificado en el emulador (persiste tras cerrar la app).
 - [x] Fase 4 (US2, T028-T034): síntomas con fin por hora o duración, en curso y cierre
   automático a las 10 h (al abrir y al volver a primer plano); verificado en el emulador.
-- [ ] Fases 5-9 de la spec 1 (borrado, aviso, día sin molestias, edición, cierre).
+- [x] Fase 5 (US3, T035-T038): borrado completo criptográfico (clave primero, luego fichero),
+  con recuperación si se interrumpe; verificado en el emulador.
+- [ ] Fases 6-9 de la spec 1 (aviso, día sin molestias, edición, cierre).
 
-**Siguiente paso:** fase 5 de la spec 1 (US3, borrado completo: T035-T038).
+**Siguiente paso:** fase 6 de la spec 1 (US4, aviso inicial: T039-T042).
 
 ## Decisiones
 
@@ -49,6 +51,7 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 | 2026-12-10 | Spec 1: ración pequeña/normal/grande; sin factores, componentes ni bloqueo biométrico; borrados sin deshacer | Producto mínimo viable; lo demás va en funciones posteriores |
 | 2026-12-10 | Spec 1 reescrita tras entrevista (21 preguntas): tomas con varios alimentos, sugerencias del historial, síntomas en curso con cierre automático a 10 h, borrado escribiendo "BORRAR", aviso inicial | Las decisiones de alcance son del usuario, no del asistente |
 | 2026-12-10 | `grill-me` se puede usar sin invocarla; entrevistar antes de cada especificación | La primera versión de la spec 1 se escribió con decisiones no consultadas |
+| 2026-12-11 | `expo-file-system` como dependencia directa | Saber si existe el fichero de la BD al recuperar un borrado; módulo oficial, sus APIs de red no se usan |
 | 2026-12-10 | No usar `supermemory`, `impeccable`, `web-design-guidelines` | Servicio externo de memoria; guías solo para web |
 
 ## Pendiente

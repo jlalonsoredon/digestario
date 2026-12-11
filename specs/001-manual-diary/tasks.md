@@ -126,13 +126,13 @@ instalación nueva. Interrumpir el borrado a mitad deja "todo borrado" al reabri
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T035 [P] [US3] Pruebas de `src/storage/lifecycle.test.ts` (ampliación) con dobles: `wipeAll` sigue el orden de research R4; al simular una interrupción en cada paso, el siguiente `open` termina el borrado y abre una BD nueva vacía con clave nueva; tras `wipeAll` no queda `app_state.notice_accepted_at_utc` ni sugerencias
-- [ ] T036 [P] [US3] Pruebas de `src/screens/delete-all/index.test.tsx` (RNTL): el botón solo se activa con "BORRAR" exacto, cancelar no borra, al terminar se navega al aviso inicial
+- [x] T035 [P] [US3] Pruebas de `src/storage/lifecycle.test.ts` (ampliación) con dobles: `wipeAll` sigue el orden de research R4; al simular una interrupción en cada paso, el siguiente `open` termina el borrado y abre una BD nueva vacía con clave nueva; tras `wipeAll` no queda `app_state.notice_accepted_at_utc` ni sugerencias
+- [x] T036 [P] [US3] Pruebas de `src/screens/delete-all/index.test.tsx` (RNTL): el botón solo se activa con "BORRAR" exacto, cancelar no borra, al terminar se navega al aviso inicial
 
 ### Implementation for User Story 3
 
-- [ ] T037 [US3] Implementar `wipeAll` y la recuperación de borrado pendiente en `src/storage/lifecycle.ts`
-- [ ] T038 [US3] Implementar `src/screens/delete-all/index.tsx`, `src/screens/settings/index.tsx` y las rutas `src/app/settings/index.tsx` y `src/app/settings/delete-all.tsx`, con acceso a ajustes desde el diario
+- [x] T037 [US3] Implementar `wipeAll` y la recuperación de borrado pendiente en `src/storage/lifecycle.ts`
+- [x] T038 [US3] Implementar `src/screens/delete-all/index.tsx`, `src/screens/settings/index.tsx` y las rutas `src/app/settings/index.tsx` y `src/app/settings/delete-all.tsx`, con acceso a ajustes desde el diario
 
 **Checkpoint**: borrado completo verificable en el emulador (quickstart paso 3.8).
 
