@@ -18,6 +18,12 @@ documentación de Open Food Facts. Lo que se dedujo sin probar se marca como tal
 - **Versión**: **3.1.1** (camera-core 1.5.2, Kotlin 2.3). La 3.2.x se compiló con metadatos de
   Kotlin 2.4 y el proyecto usa Kotlin 2.2 (React Native 0.88): probablemente no compila
   (deducido, no probado). **Confirmado (T001, 2026-12-12)**: 3.1.1 compila con Kotlin 2.2 y el módulo queda en el APK.
+- **Confirmar la lectura (2026-12-12)**: en el móvil, un mismo producto devolvió a veces
+  códigos EAN-13 distintos del real con dígito de control válido (de 2 a 13 cifras distintas),
+  y Open Food Facts respondía "no encontrado". Se acepta un código solo cuando sale igual en
+  dos lecturas válidas seguidas. Quitar `tryHarder` hacía la lectura más lenta y aun así se
+  coló un error repetido en dos imágenes seguidas (se parecen demasiado): se mantiene
+  `tryHarder` y se sube `minLineCount` de 2 a 4 (líneas de la misma imagen que deben coincidir).
 - **Alternativas descartadas**: `com.google.zxing:core` 3.5.4 (Java puro, en mantenimiento,
   peor con códigos girados o borrosos y obliga a convertir YUV a mano); ML Kit en cualquier
   forma.

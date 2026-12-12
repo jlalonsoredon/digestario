@@ -34,6 +34,9 @@ class BarcodeScannerView(context: Context, appContext: AppContext) : ExpoView(co
   private val reader = BarcodeReader().apply {
     options.formats = FORMATS.keys
     options.tryHarder = true
+    // A code must come out the same on 4 scan lines of the frame, not 2: fewer misreads that
+    // pass the check digit (spec 2, research R1).
+    options.minLineCount = 4
     options.tryRotate = true
   }
   private var analysis: ExecutorService? = null

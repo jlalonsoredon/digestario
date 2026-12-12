@@ -211,7 +211,9 @@ completo y comprobar que no queda nada y que el aviso vuelve a aparecer.
 - **FR-002**: El escáner DEBE leer EAN-13, EAN-8, UPC-A y UPC-E e ignorar cualquier otro tipo
   de código.
 - **FR-003**: Al leer un código válido, el escáner DEBE vibrar brevemente, cerrarse y devolver
-  el código al alimento (una lectura por apertura). No tiene linterna.
+  el código al alimento (una lectura por apertura). No tiene linterna. Un código solo cuenta
+  como leído cuando se obtiene igual en dos lecturas válidas seguidas: una lectura errónea
+  puede cumplir el dígito de control por casualidad.
 - **FR-004**: La lectura DEBE hacerse por completo en el dispositivo; ni la cámara ni el lector
   pueden enviar datos, imágenes ni estadísticas a ningún sitio.
 - **FR-005**: Las imágenes de la cámara NO DEBEN guardarse.

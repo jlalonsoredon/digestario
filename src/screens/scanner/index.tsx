@@ -33,6 +33,7 @@ export function ScannerScreen({ onCode, onTypeCode, onCancel }: Props) {
   const [active, setActive] = useState(true);
   const [cameraError, setCameraError] = useState(false);
   const done = useRef(false);
+  const candidate = useRef<string | null>(null);
 
   useEffect(() => {
     let current = true;
@@ -67,6 +68,11 @@ export function ScannerScreen({ onCode, onTypeCode, onCancel }: Props) {
     if (done.current || !FORMATS.includes(format)) return;
     const code = normalizeScanned(format as BarcodeFormat, text);
     if (code === null) return; // keep reading (FR-002)
+    // A misread can pass the check digit: accept only the same code twice in a row (FR-003).
+    if (candidate.current !== code) {
+      candidate.current = code;
+      return;
+    }
     done.current = true;
     setActive(false);
     Vibration.vibrate(50);

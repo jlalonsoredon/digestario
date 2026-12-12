@@ -71,9 +71,12 @@ describe('ScannerScreen (FR-002, FR-003, FR-006, FR-007)', () => {
     await rendering;
     await screen.findByTestId('scanner-view');
 
-    await act(async () =>
-      lastView?.onBarcode?.({ nativeEvent: { text: '200000000011', format: 'UPC_A' } }),
-    );
+    // The same code in two valid reads in a row confirms it (FR-003).
+    for (let i = 0; i < 2; i += 1) {
+      await act(async () =>
+        lastView?.onBarcode?.({ nativeEvent: { text: '200000000011', format: 'UPC_A' } }),
+      );
+    }
     expect(vibration).toHaveBeenCalledTimes(1);
     expect(lastView?.active).toBe(false);
     expect(props.onCode).toHaveBeenCalledWith('0200000000011');
@@ -81,6 +84,33 @@ describe('ScannerScreen (FR-002, FR-003, FR-006, FR-007)', () => {
     // One read per opening: a second code is ignored.
     await act(async () => lastView?.onBarcode?.({ nativeEvent: { text: CODE, format: 'EAN_13' } }));
     expect(props.onCode).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not accept a code read only once: a misread can pass the check digit (FR-003)', async () => {
+    mockPermission(true, 'granted');
+    const vibration = vibrate();
+    const { props, rendering } = setup();
+    await rendering;
+    await screen.findByTestId('scanner-view');
+    const read = (text: string) =>
+      act(async () => lastView?.onBarcode?.({ nativeEvent: { text, format: 'EAN_13' } }));
+
+    await read(CODE);
+    expect(props.onCode).not.toHaveBeenCalled();
+    expect(vibration).not.toHaveBeenCalled();
+    expect(lastView?.active).toBe(true);
+
+    // A different valid code (fictitious, valid check digit) replaces the candidate.
+    await read('2000000000022');
+    expect(props.onCode).not.toHaveBeenCalled();
+    await read(CODE);
+    expect(props.onCode).not.toHaveBeenCalled();
+
+    await read(CODE);
+    expect(props.onCode).toHaveBeenCalledWith(CODE);
+    expect(props.onCode).toHaveBeenCalledTimes(1);
+    expect(vibration).toHaveBeenCalledTimes(1);
+    expect(lastView?.active).toBe(false);
   });
 
   it('ignores a wrong check digit or another format and keeps reading', async () => {

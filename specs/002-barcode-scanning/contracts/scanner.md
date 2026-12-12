@@ -23,8 +23,9 @@ componente que permite disparar `onBarcode` y `onError`.
 
 ## Pantalla de escáner (`src/screens/scanner`)
 
-- Al recibir `onBarcode`: valida y normaliza con el dominio; si no es válido, lo ignora y sigue;
-  si lo es, pone `active = false`, vibra y devuelve el código normalizado (FR-003).
+- Al recibir `onBarcode`: valida y normaliza con el dominio; si no es válido, lo ignora y sigue.
+  Si lo es y coincide con la lectura válida anterior, pone `active = false`, vibra y devuelve el
+  código normalizado; si no, lo guarda como candidato y sigue leyendo (FR-003, research R1).
 - Botón "Escribir el código" siempre visible (FR-007).
 - Estados de permiso: `granted` → vista; `denied`/`never_ask_again` → mensaje, "Abrir ajustes"
   y "Escribir el código" (FR-006).
