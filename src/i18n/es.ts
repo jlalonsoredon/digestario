@@ -70,6 +70,13 @@ export const es = {
   'mealForm.scan': 'Escanear el alimento {number}',
   'mealForm.scanShort': 'Escanear',
   'mealForm.searching': 'Buscando…',
+  'mealForm.scanNotFound': 'Open Food Facts no tiene el nombre de este producto. Escríbelo tú.',
+  'mealForm.scanFailed':
+    'No se ha podido consultar Open Food Facts. Escribe el nombre o vuelve a intentarlo.',
+  'mealForm.scanNoLookup':
+    'Este código no está en el móvil y las consultas a Open Food Facts están desactivadas. Escribe el nombre.',
+  'mealForm.retry': 'Reintentar la consulta del alimento {number}',
+  'mealForm.retryShort': 'Reintentar',
 
   'scanner.title': 'Escanear código de barras',
   'scanner.hint': 'Apunta al código de barras del envase.',
@@ -82,6 +89,12 @@ export const es = {
   'scanner.typeCode': 'Escribir el código',
   'scanner.cameraUnavailable': 'No se puede usar la cámara. Puedes escribir el código.',
   'scanner.cancel': 'Cancelar',
+
+  'manualEntry.title': 'Escribir el código',
+  'manualEntry.field': 'Código de barras',
+  'manualEntry.hint': 'Los números que hay debajo de las barras: 8, 12 o 13 cifras.',
+  'manualEntry.use': 'Usar el código',
+  'manualEntry.back': 'Volver',
   'mealForm.notes': 'Notas (opcional)',
   'mealForm.save': 'Guardar',
   'mealForm.cancel': 'Cancelar',

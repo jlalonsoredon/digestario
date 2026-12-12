@@ -117,7 +117,7 @@ ficticios; el alimento guarda copia del nombre y código.
 - [x] T031 [US1] Implementar `src/services/scan-result.ts` (pasa T027)
 - [x] T032 [US1] Implementar `src/screens/scanner/` y la ruta `src/app/scanner.tsx`, con permiso (`PermissionsAndroid`) y vibración (pasa T026)
 - [x] T033 [US1] Integrar en `food-item-input.tsx`, `meal-form` y las rutas de toma: "Escanear", `resolveBarcode` con `lookup-gate`, "Buscando…" (pasa T028); textos en `es.ts`
-- [ ] T034 [US1] Verificar en el móvil real: permiso, lectura de varios envases (SC-001), nombre (SC-002), guardado con ración y vibración; comprobar `npm run check:android-deps`
+- [x] T034 [US1] Verificar en el móvil real: permiso, lectura de varios envases (SC-001), nombre (SC-002), guardado con ración y vibración; comprobar `npm run check:android-deps`
 
 **Checkpoint**: MVP de la función: escanear y guardar un producto en el móvil.
 
@@ -130,9 +130,9 @@ ficticios; el alimento guarda copia del nombre y código.
 **Independent Test**: códigos válidos dan el mismo resultado que escanear; uno con dígito
 erróneo se rechaza sin consulta.
 
-- [ ] T035 [P] [US2] Pruebas RNTL en `src/screens/scanner/manual-entry.test.tsx`: campo numérico; código válido devuelve el normalizado como el escáner; dígito erróneo o longitud no admitida → mensaje y ninguna devolución (FR-007-FR-009, SC-005)
-- [ ] T036 [US2] Implementar la entrada manual en `src/screens/scanner/` con sus textos (pasa T035)
-- [ ] T037 [US2] Verificar en el móvil: escribir un código válido y otro con dígito erróneo
+- [x] T035 [P] [US2] Pruebas RNTL en `src/screens/scanner/manual-entry.test.tsx`: campo numérico; código válido devuelve el normalizado como el escáner; dígito erróneo o longitud no admitida → mensaje y ninguna devolución (FR-007-FR-009, SC-005)
+- [x] T036 [US2] Implementar la entrada manual en `src/screens/scanner/` con sus textos (pasa T035)
+- [x] T037 [US2] Verificar en el móvil: escribir un código válido y otro con dígito erróneo
 
 **Checkpoint**: la función sirve sin cámara.
 
@@ -146,10 +146,10 @@ propios recordados; respuestas tardías que no sobrescriben.
 **Independent Test**: código desconocido o sin red → escribir nombre → guardar → volver a
 escanear: se propone mi nombre sin conexión.
 
-- [ ] T038 [P] [US4] Pruebas RNTL en `src/screens/meal-form/index.test.tsx` (ampliar) con promesas controladas: `not_found` → mensaje y nombre vacío editable; `failed` → mensaje con "Reintentar" que vuelve a consultar una sola vez por pulsación; escribir antes de la respuesta → no se sobrescribe; quitar el alimento o cerrar el formulario → la respuesta no cambia nada (FR-021, FR-022)
-- [ ] T039 [P] [US4] Pruebas en `src/services/resolve-barcode.test.ts` (ampliar): tras guardar una toma con nombre propio, el siguiente escaneo lo propone sin consulta; el último nombre manda; elegir una sugerencia no crea enlace (FR-014, FR-015)
-- [ ] T040 [US4] Implementar estados de error, "Reintentar" y protección frente a respuestas tardías en `food-item-input.tsx`/`meal-form`, con textos (pasa T038-T039)
-- [ ] T041 [US4] Verificar en el móvil: modo avión, código desconocido y nombre propio recordado
+- [x] T038 [P] [US4] Pruebas RNTL en `src/screens/meal-form/index.test.tsx` (ampliar) con promesas controladas: `not_found` → mensaje y nombre vacío editable; `failed` → mensaje con "Reintentar" que vuelve a consultar una sola vez por pulsación; escribir antes de la respuesta → no se sobrescribe; quitar el alimento o cerrar el formulario → la respuesta no cambia nada (FR-021, FR-022)
+- [x] T039 [P] [US4] Pruebas en `src/services/resolve-barcode.test.ts` (ampliar): tras guardar una toma con nombre propio, el siguiente escaneo lo propone sin consulta; el último nombre manda; elegir una sugerencia no crea enlace (FR-014, FR-015)
+- [x] T040 [US4] Implementar estados de error, "Reintentar" y protección frente a respuestas tardías en `food-item-input.tsx`/`meal-form`, con textos (pasa T038-T039)
+- [x] T041 [US4] Verificar en el móvil: modo avión, código desconocido y nombre propio recordado
 
 **Checkpoint**: todos los fallos de red tienen salida manual.
 

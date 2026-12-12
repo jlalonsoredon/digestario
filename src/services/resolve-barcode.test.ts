@@ -1,6 +1,8 @@
 import { openTestDatabase } from '../../test/test-database';
+import type { MealInput } from '@/domain/meal';
 import type { LookupResult } from '@/network/off-client';
 import { createBarcodeNameRepository } from '@/storage/repositories/barcode-name-repository';
+import { createMealRepository } from '@/storage/repositories/meal-repository';
 import { createOffProductRepository } from '@/storage/repositories/off-product-repository';
 
 import { createBarcodeResolver } from './resolve-barcode';
@@ -97,6 +99,61 @@ describe('resolving a code (FR-011, contracts/off-client.md)', () => {
     expect(await resolver.resolve(CODE, { allowNetwork: true })).toMatchObject({
       name: null,
       source: 'off',
+    });
+  });
+});
+
+describe('my names after saving meals (FR-014, FR-015)', () => {
+  const MADRID = { tz: 'Europe/Madrid', offsetMin: 60 };
+
+  async function withMeals(answer: LookupResult = { kind: 'not_found' }) {
+    const base = await setup(answer);
+    let next = 0;
+    const meals = createMealRepository(base.db, {
+      newId: () => `id-${++next}`,
+      now: () => NOW,
+    });
+    const save = (items: MealInput['items']) =>
+      meals.create({
+        eatenAt: { utc: NOW - 3_600_000, ...MADRID },
+        mealType: null,
+        items,
+        notes: '',
+      });
+    return { ...base, save };
+  }
+
+  it('proposes my name on the next scan, without asking Open Food Facts', async () => {
+    const { lookup, resolver, save } = await withMeals();
+    expect(await resolver.resolve(CODE, { allowNetwork: true })).toMatchObject({ name: null });
+    expect(lookup).toHaveBeenCalledTimes(1);
+
+    await save([{ name: 'Ñoquis de prueba', portion: 'normal', barcode: CODE }]);
+    expect(await resolver.resolve(CODE, { allowNetwork: true })).toEqual({
+      name: 'Ñoquis de prueba',
+      source: 'user',
+    });
+    expect(lookup).toHaveBeenCalledTimes(1);
+  });
+
+  it('the last name I saved for a code wins', async () => {
+    const { resolver, save } = await withMeals();
+    await save([{ name: 'Ñoquis', portion: null, barcode: CODE }]);
+    await save([{ name: 'Ñoquis de patata', portion: null, barcode: CODE }]);
+    expect(await resolver.resolve(CODE, { allowNetwork: false })).toMatchObject({
+      name: 'Ñoquis de patata',
+      source: 'user',
+    });
+  });
+
+  it('a food picked from the suggestions has no code, so nothing is linked', async () => {
+    const { db, resolver, save } = await withMeals();
+    await save([{ name: 'Ñoquis de prueba', portion: null }]);
+    const row = await db.get<{ n: number }>('SELECT COUNT(*) AS n FROM barcode_name');
+    expect(row?.n).toBe(0);
+    expect(await resolver.resolve(CODE, { allowNetwork: false })).toEqual({
+      name: null,
+      source: null,
     });
   });
 });

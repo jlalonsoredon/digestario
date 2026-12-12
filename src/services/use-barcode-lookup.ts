@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 
 import { appOffClient } from '@/network/app-off-client';
+import type { BarcodeAnswer } from '@/screens/meal-form';
 import { useRepositories } from '@/storage/repositories';
 
 import { createLookupGate, type NoticeAnswer } from './lookup-gate';
@@ -36,13 +37,14 @@ export function useBarcodeLookup() {
         router.push({ pathname: '/scanner', params: { request: request.id } });
         return request.result;
       },
-      resolveBarcode: async (code: string) => {
+      resolveBarcode: async (code: string): Promise<BarcodeAnswer> => {
         // What is on the device first: the notice is shown only when a lookup is needed.
         const local = await resolver.resolve(code, { allowNetwork: false });
-        if (local.source !== null) return { name: local.name };
-        if (!(await gate.allowNetwork())) return { name: null };
+        if (local.source !== null) return { name: local.name, status: 'found' };
+        if (!(await gate.allowNetwork())) return { name: null, status: 'disabled' };
         const remote = await resolver.resolve(code, { allowNetwork: true });
-        return { name: remote.name };
+        const kind = remote.lookup?.kind ?? 'failed';
+        return { name: remote.name, status: kind };
       },
     };
   }, [appState, offProducts, barcodeNames]);

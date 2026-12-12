@@ -20,6 +20,12 @@ interface Props {
   onScan?: () => void;
   /** True while the name of a scanned code is being looked for. */
   resolving?: boolean;
+  /** Why the name of a scanned code has to be typed (spec 2, FR-021). */
+  scanNotice?: string | null;
+  /** Present when the lookup failed: asks again, once per press. */
+  onRetry?: () => void;
+  /** A suggestion was picked (it carries no code, FR-015). */
+  onPickSuggestion?: (name: string) => void;
 }
 
 const SUGGESTION_LIMIT = 5;
@@ -48,7 +54,8 @@ export function FoodItemInput(props: Props) {
     lastSearch.current += 1; // drop answers still on their way
     setSuggestions([]);
     setOfferingHide(null);
-    props.onChangeName(name);
+    if (props.onPickSuggestion) props.onPickSuggestion(name);
+    else props.onChangeName(name);
   }
 
   async function hide(name: string) {
@@ -100,6 +107,23 @@ export function FoodItemInput(props: Props) {
           {t('mealForm.searching')}
         </Text>
       )}
+      {props.onScan && !props.resolving && props.scanNotice ? (
+        <View style={styles.notice}>
+          <Text accessibilityLiveRegion="polite" style={styles.noticeText}>
+            {props.scanNotice}
+          </Text>
+          {props.onRetry && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('mealForm.retry', { number })}
+              onPress={props.onRetry}
+              style={styles.scan}
+            >
+              <Text style={styles.scanText}>{t('mealForm.retryShort')}</Text>
+            </Pressable>
+          )}
+        </View>
+      ) : null}
 
       {suggestions.length > 0 && (
         <View accessibilityLabel={t('mealForm.suggestions')} style={styles.suggestions}>
@@ -169,6 +193,8 @@ const styles = StyleSheet.create({
   scan: { minHeight: 48, paddingHorizontal: 8, justifyContent: 'center' },
   scanText: { color: '#1F5F8B', fontSize: 16, fontWeight: '600' },
   searching: { fontSize: 14, color: '#555' },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  noticeText: { flex: 1, fontSize: 14, color: '#7A4B00' },
   remove: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   removeText: { fontSize: 24 },
   suggestions: { gap: 4 },

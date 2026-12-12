@@ -328,3 +328,140 @@ describe('MealFormScreen · scanning (spec 2, FR-001, FR-012, FR-013)', () => {
     );
   });
 });
+
+describe('MealFormScreen · unknown products and failed lookups (spec 2, FR-021, FR-022)', () => {
+  const CODE = '2000000000015'; // fictitious, GS1 internal range
+  type Answer = { name: string | null; status: 'found' | 'not_found' | 'failed' | 'disabled' };
+  const scanButton = (number: number) =>
+    screen.getByRole('button', { name: t('mealForm.scan', { number }) });
+  const retryButton = (number: number) =>
+    screen.queryByRole('button', { name: t('mealForm.retry', { number }) });
+
+  /** resolveBarcode whose answers the test releases one by one. */
+  function controlled() {
+    const pending: ((answer: Answer) => void)[] = [];
+    const resolveBarcode = jest.fn(
+      (_code: string) => new Promise<Answer>((resolve) => pending.push(resolve)),
+    );
+    const answer = async (value: Answer) => {
+      const next = pending.shift();
+      if (!next) throw new Error('no lookup waiting');
+      await act(async () => next(value));
+    };
+    return { scanBarcode: jest.fn(async () => CODE), resolveBarcode, answer };
+  }
+
+  it('says when Open Food Facts does not know the product and leaves the name to type', async () => {
+    const lookup = controlled();
+    const { props, view } = setup(lookup);
+    await view;
+    await fireEvent.press(scanButton(1));
+    await lookup.answer({ name: null, status: 'not_found' });
+
+    expect(within(foodRow(0)).getByText(t('mealForm.scanNotFound'))).toBeOnTheScreen();
+    expect(foodField(1).props.value).toBe('');
+    expect(retryButton(1)).toBeNull();
+    await fireEvent.changeText(foodField(1), 'Ñoquis de prueba');
+    expect(within(foodRow(0)).queryByText(t('mealForm.scanNotFound'))).toBeNull();
+    await pressSave();
+    expect(props.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        items: [{ name: 'Ñoquis de prueba', portion: null, barcode: CODE }],
+      }),
+    );
+  });
+
+  it('treats a known product without any name like an unknown one', async () => {
+    const lookup = controlled();
+    const { view } = setup(lookup);
+    await view;
+    await fireEvent.press(scanButton(1));
+    await lookup.answer({ name: null, status: 'found' });
+    expect(within(foodRow(0)).getByText(t('mealForm.scanNotFound'))).toBeOnTheScreen();
+  });
+
+  it('says when lookups are off and the code is not on the phone', async () => {
+    const lookup = controlled();
+    const { view } = setup(lookup);
+    await view;
+    await fireEvent.press(scanButton(1));
+    await lookup.answer({ name: null, status: 'disabled' });
+    expect(within(foodRow(0)).getByText(t('mealForm.scanNoLookup'))).toBeOnTheScreen();
+    expect(retryButton(1)).toBeNull();
+  });
+
+  it('on a failed lookup: message and "Reintentar", one new lookup per press', async () => {
+    const lookup = controlled();
+    const { view } = setup(lookup);
+    await view;
+    await fireEvent.press(scanButton(1));
+    await lookup.answer({ name: null, status: 'failed' });
+
+    expect(within(foodRow(0)).getByText(t('mealForm.scanFailed'))).toBeOnTheScreen();
+    const retry = retryButton(1);
+    expect(retry).not.toBeNull();
+    await fireEvent.press(retry!);
+    expect(lookup.resolveBarcode).toHaveBeenCalledTimes(2);
+    expect(lookup.resolveBarcode).toHaveBeenLastCalledWith(CODE);
+    // While it is being retried there is nothing to press again.
+    expect(retryButton(1)).toBeNull();
+    expect(screen.getByText(t('mealForm.searching'))).toBeOnTheScreen();
+
+    await lookup.answer({ name: 'Ñoquis de prueba', status: 'found' });
+    expect(foodField(1).props.value).toBe('Ñoquis de prueba');
+    expect(within(foodRow(0)).queryByText(t('mealForm.scanFailed'))).toBeNull();
+    expect(lookup.resolveBarcode).toHaveBeenCalledTimes(2); // no automatic retries
+  });
+
+  it('never overwrites what was typed before the answer arrived', async () => {
+    const lookup = controlled();
+    const { view } = setup(lookup);
+    await view;
+    await fireEvent.press(scanButton(1));
+    await fireEvent.changeText(foodField(1), 'Lo que escribí');
+    await lookup.answer({ name: 'Ñoquis de prueba', status: 'found' });
+    expect(foodField(1).props.value).toBe('Lo que escribí');
+  });
+
+  it('an answer for a removed food fills no other food', async () => {
+    const lookup = controlled();
+    const { view } = setup(lookup);
+    await view;
+    await fireEvent.press(screen.getByRole('button', { name: t('mealForm.addFood') }));
+    await fireEvent.changeText(foodField(2), 'Café');
+    await fireEvent.press(scanButton(1));
+    await fireEvent.press(
+      screen.getByRole('button', { name: t('mealForm.removeFood', { number: 1 }) }),
+    );
+    await lookup.answer({ name: 'Ñoquis de prueba', status: 'found' });
+    expect(foodField(1).props.value).toBe('Café');
+    expect(screen.queryByDisplayValue('Ñoquis de prueba')).toBeNull();
+  });
+
+  it('an answer after the form is closed changes nothing and does not fail', async () => {
+    const lookup = controlled();
+    const { props, view } = setup(lookup);
+    const rendered = await view;
+    await fireEvent.press(scanButton(1));
+    await rendered.unmount();
+    await expect(
+      lookup.answer({ name: 'Ñoquis de prueba', status: 'found' }),
+    ).resolves.toBeUndefined();
+    expect(props.save).not.toHaveBeenCalled();
+  });
+
+  it('picking a suggestion unlinks the food from the code (FR-015)', async () => {
+    const lookup = controlled();
+    const searchSuggestions = jest.fn(async () => ['Ñoquis caseros']);
+    const { props, view } = setup({ ...lookup, searchSuggestions });
+    await view;
+    await fireEvent.press(scanButton(1));
+    await lookup.answer({ name: 'Ñoquis de prueba', status: 'found' });
+    await fireEvent.changeText(foodField(1), 'Ñoq');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Ñoquis caseros' }));
+    await pressSave();
+    expect(props.save).toHaveBeenCalledWith(
+      expect.objectContaining({ items: [{ name: 'Ñoquis caseros', portion: null }] }),
+    );
+  });
+});

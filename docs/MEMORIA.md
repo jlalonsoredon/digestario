@@ -21,13 +21,11 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 
 - [x] Especificación 2 (`specs/002-barcode-scanning`): escaneo y Open Food Facts, tras
   entrevista de 16 preguntas; plan y 52 tareas (TDD).
-- [x] Spec 2, fases 1-4 (T001-T033): módulo `modules/barcode-scanner` (zxing-cpp 3.1.1 +
-  CameraX 1.5.2, sin ML Kit ni `datatransport`), códigos, migración 2, cliente de Open Food
-  Facts, aviso de consultas, Ajustes, "Fuentes de datos", escáner con permiso y "Escanear"
-  en cada alimento; probado en el emulador salvo la lectura de envases.
+- [x] Spec 2, fases 1-6 (T001-T041): escáner propio (zxing-cpp 3.1.1 + CameraX 1.5.2, sin
+  ML Kit ni `datatransport`), migración 2, Open Food Facts con aviso y ajuste, "Escanear" y
+  "Escribir el código", mensajes y "Reintentar", nombres propios; probado en un realme GT 6.
 
-**Siguiente paso:** T034 (lectura de envases en el móvil real, por USB) y fase 5 (US2,
-T035-T037): escribir el código a mano.
+**Siguiente paso:** fase 7 de la spec 2 (US5, T042-T044): ficha de producto.
 
 ## Decisiones
 
@@ -67,7 +65,8 @@ T035-T037): escribir el código a mano.
 - Antes de publicar, revisar permisos de la compilación de publicación: `SYSTEM_ALERT_WINDOW`
   (plantilla de Expo), `USE_BIOMETRIC`/`USE_FINGERPRINT` (`expo-secure-store`) y almacenamiento
   (hasta API 32). Red local y `datatransport` de Google solo están en la de desarrollo.
-- Condiciones de uso de BEDCA / USDA FoodData Central.
+- Condiciones de uso de BEDCA / USDA FoodData Central. Open Food Facts no tiene todos los
+  productos; otra base de datos exigiría cambiar la regla 4 (una sola conexión).
 - Revisar los comandos `npx … @latest` de la skill `expo-upgrade` (riesgo crítico según Snyk).
 
 ## Problemas conocidos y soluciones

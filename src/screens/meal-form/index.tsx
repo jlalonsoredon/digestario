@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { SecondaryButton } from '@/components/buttons';
@@ -39,8 +39,22 @@ interface Props {
   /** Opens the scanner; resolves with the normalized code, or null if closed (spec 2). */
   scanBarcode?: () => Promise<string | null>;
   /** Name proposed for a code (FR-011); null when it has to be typed. */
-  resolveBarcode?: (code: string) => Promise<{ name: string | null }>;
+  resolveBarcode?: (code: string) => Promise<BarcodeAnswer>;
 }
+
+/** What resolving a code gave; `status` says why a name is missing (FR-021). */
+export interface BarcodeAnswer {
+  name: string | null;
+  status?: 'found' | 'not_found' | 'failed' | 'disabled';
+}
+
+type ScanIssue = 'not_found' | 'failed' | 'disabled';
+
+const ISSUE_TEXT = {
+  not_found: 'mealForm.scanNotFound',
+  failed: 'mealForm.scanFailed',
+  disabled: 'mealForm.scanNoLookup',
+} as const;
 
 interface FoodRow {
   key: number;
@@ -51,6 +65,8 @@ interface FoodRow {
   resolving?: boolean;
   /** Typed since the last scan: a late answer must not overwrite it (FR-022). */
   nameTouched?: boolean;
+  /** Why the name has to be typed, until the user types it. */
+  issue?: ScanIssue;
 }
 
 const TYPE_OPTIONS: readonly SelectOption<MealType>[] = [
@@ -85,6 +101,13 @@ export function MealFormScreen(props: Props) {
   const [deleting, setDeleting] = useState(false);
   /** Latest scan of each row: only its answer may fill the name. */
   const scans = useRef(new Map<number, number>());
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const { scanBarcode, resolveBarcode } = props;
   const canScan = scanBarcode !== undefined && resolveBarcode !== undefined;
   /** Only a saved meal can be deleted. */
@@ -128,31 +151,44 @@ export function MealFormScreen(props: Props) {
   }
 
   async function scan(key: number) {
-    if (!scanBarcode || !resolveBarcode) return;
+    if (!scanBarcode) return;
     const code = await scanBarcode();
     if (code === null) return;
+    updateRow(key, { barcode: code, nameTouched: false });
+    await resolve(key, code);
+  }
+
+  /** Asks for the name of `code` once: on a scan or a "Reintentar" press (FR-019). */
+  async function resolve(key: number, code: string) {
+    if (!resolveBarcode) return;
     const attempt = (scans.current.get(key) ?? 0) + 1;
     scans.current.set(key, attempt);
-    updateRow(key, { barcode: code, resolving: true, nameTouched: false });
+    updateRow(key, { resolving: true, issue: undefined });
 
-    let name: string | null = null;
+    let answer: BarcodeAnswer;
     try {
-      ({ name } = await resolveBarcode(code));
+      answer = await resolveBarcode(code);
     } catch {
-      name = null;
+      answer = { name: null, status: 'failed' };
     }
-    if (scans.current.get(key) !== attempt) return;
+    // A newer scan or retry of this food, or the food is gone: this answer is stale.
+    if (!mounted.current || scans.current.get(key) !== attempt) return;
+    const { name } = answer;
+    const issue: ScanIssue | undefined =
+      name !== null ? undefined : answer.status === 'found' ? 'not_found' : answer.status;
     setRows((current) =>
-      current.map((row) =>
-        row.key !== key
-          ? row
-          : {
-              ...row,
-              resolving: false,
-              name: !row.nameTouched && name !== null ? name : row.name,
-            },
-      ),
+      current.map((row) => {
+        if (row.key !== key) return row;
+        if (row.nameTouched) return { ...row, resolving: false };
+        return { ...row, resolving: false, name: name ?? row.name, issue };
+      }),
     );
+  }
+
+  function retryFor(row: FoodRow): (() => void) | undefined {
+    const code = row.barcode;
+    if (row.issue !== 'failed' || code === undefined) return undefined;
+    return () => void resolve(row.key, code);
   }
 
   async function submit() {
@@ -225,13 +261,25 @@ export function MealFormScreen(props: Props) {
           index={index}
           name={row.name}
           portion={row.portion}
-          onChangeName={(name) => updateRow(row.key, { name, nameTouched: true })}
+          onChangeName={(name) => updateRow(row.key, { name, nameTouched: true, issue: undefined })}
+          onPickSuggestion={(name) =>
+            // A suggestion is a food from the history, not this product (FR-015).
+            updateRow(row.key, {
+              name,
+              barcode: undefined,
+              nameTouched: true,
+              issue: undefined,
+              resolving: false,
+            })
+          }
           onChangePortion={(portion) => updateRow(row.key, { portion })}
           onRemove={rows.length > 1 || canDelete ? () => removeRow(row.key) : undefined}
           searchSuggestions={props.searchSuggestions}
           hideSuggestion={props.hideSuggestion}
           onScan={canScan ? () => void scan(row.key) : undefined}
           resolving={row.resolving}
+          scanNotice={row.issue ? t(ISSUE_TEXT[row.issue]) : null}
+          onRetry={retryFor(row)}
         />
       ))}
       <Pressable
