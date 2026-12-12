@@ -101,6 +101,34 @@ export const es = {
   'settings.deleteAll': 'Borrar todos mis datos',
   'settings.back': 'Volver',
   'settings.notice': 'Ver el aviso inicial',
+  'settings.lookups': 'Consultar productos en Open Food Facts',
+  'settings.lookupsHint':
+    'Al escanear un código que no está en el móvil, se envía ese código a Open Food Facts para obtener el nombre del producto.',
+  'settings.lookupsError': 'No se ha podido guardar el cambio. Inténtalo de nuevo.',
+  'settings.dataSources': 'Fuentes de datos',
+
+  'lookupNotice.title': 'Consultar el producto',
+  'lookupNotice.what':
+    'Para obtener el nombre del producto, la app envía el código de barras a Open Food Facts, una base de datos abierta de alimentos. Solo se envía el código y el nombre de la app; nada de tu diario.',
+  'lookupNotice.server':
+    'Como en cualquier conexión a internet, su servidor ve la dirección de tu conexión.',
+  'lookupNotice.choice':
+    'Si no quieres, escribes el nombre a mano. Puedes cambiarlo cuando quieras en Ajustes.',
+  'lookupNotice.accept': 'Consultar',
+  'lookupNotice.reject': 'No consultar',
+  'lookupNotice.saveError': 'No se ha podido guardar tu respuesta. Inténtalo de nuevo.',
+
+  'dataSources.title': 'Fuentes de datos',
+  'dataSources.origin':
+    'Los nombres y datos de productos escaneados vienen de Open Food Facts, una base de datos abierta y colaborativa de alimentos.',
+  'dataSources.licence':
+    'Sus datos están disponibles bajo la Open Database License (ODbL). Digestario los guarda aparte de lo que anotas tú.',
+  'dataSources.sent':
+    'Al consultar un producto solo se envían el código de barras y el nombre de la app. Las consultas se pueden desactivar en Ajustes.',
+  'dataSources.kept':
+    'Los productos consultados y los nombres que das a los códigos se guardan cifrados en este móvil, aunque elimines las tomas que los usan, hasta que hagas el borrado completo.',
+  'dataSources.website': 'Visitar la web de Open Food Facts',
+  'dataSources.back': 'Volver',
 
   'notice.title': 'Antes de empezar',
   'notice.diary':

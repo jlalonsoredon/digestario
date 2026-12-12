@@ -80,16 +80,16 @@ rechazar → ninguna llamada a `fetch`; activar en Ajustes → sí la hay.
 
 ### Pruebas
 
-- [ ] T018 [P] [US3] Pruebas RNTL en `src/screens/lookup-notice/index.test.tsx`: texto de qué se envía y a quién; aceptar llama `setLookupPreference('enabled')` y continúa; rechazar llama `setLookupPreference('disabled')` y no continúa (FR-017)
-- [ ] T019 [P] [US3] Pruebas en `src/services/lookup-gate.test.ts`: con preferencia `null` pide el aviso una vez; `enabled` permite red; `disabled` no la permite y no vuelve a preguntar (FR-017, FR-018)
-- [ ] T020 [P] [US3] Pruebas RNTL en `src/screens/settings/index.test.tsx` (ampliar): interruptor de consultas refleja y cambia la preferencia; acceso a "Fuentes de datos"
-- [ ] T021 [P] [US3] Pruebas RNTL en `src/screens/data-sources/index.test.tsx`: procedencia, licencia ODbL, qué se envía, que la caché se guarda hasta el borrado; el enlace llama `Linking.openURL` con la web de Open Food Facts (FR-030)
+- [x] T018 [P] [US3] Pruebas RNTL en `src/screens/lookup-notice/index.test.tsx`: texto de qué se envía y a quién; aceptar llama `setLookupPreference('enabled')` y continúa; rechazar llama `setLookupPreference('disabled')` y no continúa (FR-017)
+- [x] T019 [P] [US3] Pruebas en `src/services/lookup-gate.test.ts`: con preferencia `null` pide el aviso una vez; `enabled` permite red; `disabled` no la permite y no vuelve a preguntar (FR-017, FR-018)
+- [x] T020 [P] [US3] Pruebas RNTL en `src/screens/settings/index.test.tsx` (ampliar): interruptor de consultas refleja y cambia la preferencia; acceso a "Fuentes de datos"
+- [x] T021 [P] [US3] Pruebas RNTL en `src/screens/data-sources/index.test.tsx`: procedencia, licencia ODbL, qué se envía, que la caché se guarda hasta el borrado; el enlace llama `Linking.openURL` con la web de Open Food Facts (FR-030)
 
 ### Implementación
 
-- [ ] T022 [US3] Textos nuevos en `src/i18n/es.ts` (aviso, ajustes, fuentes de datos); comprobar que `es.test.ts` sigue en verde (FR-031)
-- [ ] T023 [US3] Implementar `src/screens/lookup-notice/` y `src/services/lookup-gate.ts` (pasa T018-T019)
-- [ ] T024 [US3] Interruptor en `src/screens/settings/index.tsx`, pantalla `src/screens/data-sources/` y ruta `src/app/settings/data-sources.tsx` (pasa T020-T021)
+- [x] T022 [US3] Textos nuevos en `src/i18n/es.ts` (aviso, ajustes, fuentes de datos); comprobar que `es.test.ts` sigue en verde (FR-031)
+- [x] T023 [US3] Implementar `src/screens/lookup-notice/` y `src/services/lookup-gate.ts` (pasa T018-T019)
+- [x] T024 [US3] Interruptor en `src/screens/settings/index.tsx`, pantalla `src/screens/data-sources/` y ruta `src/app/settings/data-sources.tsx` (pasa T020-T021)
 
 **Checkpoint**: aviso, interruptor y fuentes de datos funcionan en el emulador.
 

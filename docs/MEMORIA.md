@@ -20,17 +20,16 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
   dispositivos excluidas; sin tráfico propio (solo Metro por `lo`) ni datos en logcat.
 
 - [x] Especificación 2 (`specs/002-barcode-scanning`): escaneo y Open Food Facts, tras
-  entrevista de 16 preguntas.
-
-- [x] Plan y tareas de la especificación 2 (52 tareas, TDD).
+  entrevista de 16 preguntas; plan y 52 tareas (TDD).
 
 - [x] Fase 1 de la spec 2 (T001-T004): módulo `modules/barcode-scanner` (zxing-cpp 3.1.1 +
   CameraX 1.5.2) compila; `npm run check:android-deps` sin ML Kit ni `datatransport`.
 
-- [x] Fase 2 de la spec 2 (T005-T017): códigos, migración 2, cliente de Open Food Facts,
-  repositorios y resolución del nombre; migración probada en el emulador con una toma v1.
+- [x] Fases 2 y 3 de la spec 2 (T005-T024): códigos, migración 2 (probada sobre una toma
+  v1), cliente de Open Food Facts, repositorios, resolución del nombre, aviso de consultas,
+  interruptor en Ajustes y "Fuentes de datos" (emulador; el aviso se conecta en la fase 4).
 
-**Siguiente paso:** fase 3 de la spec 2 (US3, T018-T024): aviso de consultas y ajustes.
+**Siguiente paso:** fase 4 de la spec 2 (US1, T025-T034): escanear al anotar una toma.
 
 ## Decisiones
 
