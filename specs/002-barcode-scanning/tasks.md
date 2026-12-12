@@ -174,9 +174,9 @@ escanear: se propone mi nombre sin conexión.
 **Independent Test**: escanear, nombrar y aceptar el aviso; borrar todo; no queda nada y vuelve
 el aviso.
 
-- [ ] T045 [P] [US6] Ampliar `src/storage/lifecycle-wipe.test.ts`: con filas en `off_product`, `barcode_name` y `off_lookups`, tras el borrado (y tras recuperar uno interrumpido) no queda ninguna (FR-033, SC-006)
-- [ ] T046 [P] [US6] Prueba en `src/services/resolve-barcode.test.ts`: eliminar todas las tomas de un código conserva su producto y nombre propio (US6, escenario 2)
-- [ ] T047 [US6] Corregir lo que haga falta para que T045-T046 pasen (en principio nada: misma BD) y verificar en el móvil que tras el borrado vuelve el aviso y el producto no se recuerda
+- [x] T045 [P] [US6] Ampliar `src/storage/lifecycle-wipe.test.ts`: con filas en `off_product`, `barcode_name` y `off_lookups`, tras el borrado (y tras recuperar uno interrumpido) no queda ninguna (FR-033, SC-006)
+- [x] T046 [P] [US6] Prueba en `src/services/resolve-barcode.test.ts`: eliminar todas las tomas de un código conserva su producto y nombre propio (US6, escenario 2)
+- [x] T047 [US6] Corregir lo que haga falta para que T045-T046 pasen (en principio nada: misma BD) y verificar en el móvil que tras el borrado vuelve el aviso y el producto no se recuerda
 
 **Checkpoint**: todas las historias de la spec 2 completas.
 

@@ -157,3 +157,27 @@ describe('my names after saving meals (FR-014, FR-015)', () => {
     });
   });
 });
+
+describe('deleting meals keeps product data (US6, scenario 2; FR-024)', () => {
+  it('deleting every meal of a code keeps its product and my name', async () => {
+    const { db, offProducts, lookup, resolver } = await setup();
+    await offProducts.save(PRODUCT);
+    let next = 0;
+    const meals = createMealRepository(db, { newId: () => `m-${++next}`, now: () => NOW });
+    const meal = await meals.create({
+      eatenAt: { utc: NOW - 3_600_000, tz: 'Europe/Madrid', offsetMin: 60 },
+      mealType: null,
+      items: [{ name: 'Mi yogur', portion: null, barcode: CODE }],
+      notes: '',
+    });
+
+    await meals.delete(meal.id);
+
+    expect(await offProducts.get(CODE)).toMatchObject({ productNameEs: 'Yogur natural de prueba' });
+    expect(await resolver.resolve(CODE, { allowNetwork: true })).toEqual({
+      name: 'Mi yogur',
+      source: 'user',
+    });
+    expect(lookup).not.toHaveBeenCalled();
+  });
+});

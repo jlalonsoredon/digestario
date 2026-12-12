@@ -20,12 +20,12 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
   dispositivos excluidas; sin tráfico propio (solo Metro por `lo`) ni datos en logcat.
 - [x] Especificación 2 (`specs/002-barcode-scanning`): escaneo y Open Food Facts, tras
   entrevista de 16 preguntas; plan y 52 tareas (TDD).
-- [x] Spec 2, fases 1-7 (T001-T044): escáner propio (zxing-cpp 3.1.1 + CameraX 1.5.2, sin
+- [x] Spec 2, fases 1-8 (T001-T047): escáner propio (zxing-cpp 3.1.1 + CameraX 1.5.2, sin
   ML Kit ni `datatransport`), migración 2, Open Food Facts con aviso y ajuste, "Escanear" y
-  "Escribir el código", mensajes y "Reintentar", nombres propios y ficha de producto;
-  probado en un realme GT 6.
+  "Escribir el código", mensajes y "Reintentar", nombres propios, ficha de producto y borrado
+  completo con productos; probado en un realme GT 6.
 
-**Siguiente paso:** fase 8 de la spec 2 (US6, T045-T047): borrado completo con productos.
+**Siguiente paso:** fase 9 de la spec 2 (T048-T052): cierre.
 
 ## Decisiones
 

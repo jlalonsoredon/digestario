@@ -205,3 +205,76 @@ describe('DatabaseLifecycle.wipeAll (FR-028 to FR-030)', () => {
     await reopened.close();
   });
 });
+
+describe('DatabaseLifecycle.wipeAll · product data (spec 2, FR-033, SC-006)', () => {
+  // Fictitious code in the GS1 internal range 200-299.
+  const CODE = '2000000000015';
+  let current: ReturnType<typeof device>;
+  beforeEach(() => {
+    current = device();
+  });
+  afterEach(() => current.cleanup());
+
+  async function fillWithProducts(db: SqlDriver) {
+    let n = 0;
+    const repos = createRepositories(db, { newId: () => `p-${++n}`, now: () => NOW });
+    await repos.offProducts.save({
+      barcode: CODE,
+      productName: 'Plain yogurt',
+      productNameEs: 'Yogur natural de prueba',
+      brands: 'Marca Ficticia',
+      quantity: null,
+      ingredientsText: null,
+      allergens: ['en:milk'],
+      traces: [],
+    });
+    await repos.meals.create({
+      eatenAt: { utc: NOW - 3_600_000, tz: 'Europe/Madrid', offsetMin: 60 },
+      mealType: null,
+      items: [{ name: 'Mi yogur', portion: null, barcode: CODE }], // remembered as my name
+      notes: '',
+    });
+    await repos.appState.setLookupPreference('enabled');
+  }
+
+  async function productCounts(db: SqlDriver) {
+    const count = async (sql: string) => (await db.get<{ n: number }>(sql))?.n;
+    return {
+      products: await count('SELECT COUNT(*) AS n FROM off_product'),
+      names: await count('SELECT COUNT(*) AS n FROM barcode_name'),
+      linked: await count('SELECT COUNT(*) AS n FROM meal_item WHERE barcode IS NOT NULL'),
+      lookupAnswer: await count("SELECT COUNT(*) AS n FROM app_state WHERE key = 'off_lookups'"),
+    };
+  }
+
+  const NONE = { products: 0, names: 0, linked: 0, lookupAnswer: 0 };
+
+  it('removes products, my names and the answer to the lookup notice', async () => {
+    const lifecycle = createDatabaseLifecycle(current.deps);
+    const db = await lifecycle.open();
+    await fillWithProducts(db);
+    expect(await productCounts(db)).toEqual({ products: 1, names: 1, linked: 1, lookupAnswer: 1 });
+
+    await lifecycle.wipeAll(db);
+
+    const reopened = await lifecycle.open();
+    expect(await productCounts(reopened)).toEqual(NONE);
+    const repos = createRepositories(reopened, { newId: () => 'x', now: () => NOW });
+    expect(await repos.appState.lookupPreference()).toBeNull(); // the notice is shown again
+    await reopened.close();
+  });
+
+  it.each(['close', 'deleteKey', 'deleteFile', 'unmark'])(
+    'also removes them when an interrupted wipe (at "%s") is finished on reopening',
+    async (step) => {
+      const db = await createDatabaseLifecycle(current.deps).open();
+      await fillWithProducts(db);
+      current.crashAt(step);
+      await expect(createDatabaseLifecycle(current.deps).wipeAll(db)).rejects.toBeInstanceOf(Crash);
+
+      const reopened = await createDatabaseLifecycle(current.deps).open();
+      expect(await productCounts(reopened)).toEqual(NONE);
+      await reopened.close();
+    },
+  );
+});
