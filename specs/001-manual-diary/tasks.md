@@ -209,13 +209,13 @@ fecha concreta y ocultar una sugerencia mal escrita.
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T057 Prueba de rendimiento en `src/storage/repositories/performance.test.ts` (node:sqlite): con 1000 tomas y 1000 síntomas ficticios, cargar un día tarda < 100 ms en Node (referencia para SC-007); medir además en el emulador
-- [ ] T058 [P] Prueba en `src/i18n/es.test.ts` que busque en los textos palabras prohibidas por el principio III ("causa", "intolerante", "diagnóstico" fuera del aviso, "debes dejar de comer")
-- [ ] T059 Verificar en el emulador el cifrado (quickstart §4): la cabecera del fichero no es `SQLite format 3`
-- [ ] T060 Verificar la copia de seguridad (quickstart §5); si el manifiesto incluye `dataExtractionRules` que la permitan, crear `plugins/with-no-data-extraction.js` (research R5) y volver a verificar
-- [ ] T061 Verificar sin red y sin datos en logs (quickstart §6 y §7) y el permiso de dispositivos cercanos (solo en la compilación de desarrollo); anotar el resultado en `docs/MEMORIA.md`
-- [ ] T062 Recorrido completo de quickstart §3 en el emulador y `npm run check` en verde
-- [ ] T063 Actualizar `README.md` (estado) y `docs/MEMORIA.md` (estado, decisiones, problemas conocidos)
+- [x] T057 Prueba de rendimiento en `src/storage/repositories/performance.test.ts` (node:sqlite): con 1000 tomas y 1000 síntomas ficticios, cargar un día tarda < 100 ms en Node (referencia para SC-007); medir además en el emulador
+- [x] T058 [P] Prueba en `src/i18n/es.test.ts` que busque en los textos palabras prohibidas por el principio III ("causa", "intolerante", "diagnóstico" fuera del aviso, "debes dejar de comer")
+- [x] T059 Verificar en el emulador el cifrado (quickstart §4): la cabecera del fichero no es `SQLite format 3`
+- [x] T060 Verificar la copia de seguridad (quickstart §5); si el manifiesto incluye `dataExtractionRules` que la permitan, crear `plugins/with-no-data-extraction.js` (research R5) y volver a verificar
+- [x] T061 Verificar sin red y sin datos en logs (quickstart §6 y §7) y el permiso de dispositivos cercanos (solo en la compilación de desarrollo); anotar el resultado en `docs/MEMORIA.md`
+- [x] T062 Recorrido completo de quickstart §3 en el emulador y `npm run check` en verde
+- [x] T063 Actualizar `README.md` (estado) y `docs/MEMORIA.md` (estado, decisiones, problemas conocidos)
 
 ---
 

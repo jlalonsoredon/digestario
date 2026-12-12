@@ -28,8 +28,14 @@
           "useSQLCipher": true
         }
       ],
-      "expo-secure-store",
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": false
+        }
+      ],
+      "./plugins/with-no-data-extraction"
     ],
     "experiments": {
       "typedRoutes": true

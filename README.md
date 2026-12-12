@@ -9,8 +9,10 @@ entre lo que se come y el malestar, para comentarlas con un médico o dietista.
 
 ## Estado
 
-En fase de especificación. El entorno de desarrollo y pruebas está preparado, pero todavía no
-hay ninguna función implementada.
+La primera función está implementada (`specs/001-manual-diary`): diario manual de tomas y
+síntomas, días sin molestias, edición y eliminación de registros, aviso inicial y borrado
+completo de todos los datos, con la base de datos cifrada en el dispositivo. Todavía no hay
+escaneo de códigos de barras, recetas, análisis ni exportación.
 
 - **Fase actual:** uso personal y portfolio.
 - **Objetivo posterior:** publicación en Google Play.

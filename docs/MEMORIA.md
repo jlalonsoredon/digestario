@@ -6,35 +6,21 @@ Actualizar al cerrar cada fase o al tomar una decisión.
 
 Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No repetirlos aquí.
 
-## Estado actual (2026-12-10)
+## Estado actual (2026-12-12)
 
-- [x] `CLAUDE.md` creado.
-- [x] Spec Kit inicializado (integración con Claude, scripts PowerShell).
-- [x] Constitución 1.2.0.
-- [x] Skills del proyecto instaladas (Spec Kit, Expo, depuración y entrevista de diseño).
-- [x] Repositorio en GitHub (`origin`, rama `master`) con README.
-- [x] Entorno: Expo SDK 58, TypeScript estricto, Expo Router, ESLint, Prettier y Jest
-  (`npm run check` en verde).
-- [x] Compilación de desarrollo funcionando en el emulador (JDK 17, CMake 4.1.2).
-- [x] Especificación 1 (`specs/001-manual-diary`): diario manual y borrado completo.
-- [x] Plan y tareas de la especificación 1 (63 tareas, TDD).
-- [x] Fases 1 y 2 de la spec 1 (T001-T019): base de datos cifrada verificada en el emulador
-  (cabecera del fichero ilegible) y diario vacío.
-- [x] Fase 3 (US1, T020-T027): anotar tomas con alimentos, raciones, tipo propuesto y
-  sugerencias; verificado en el emulador (persiste tras cerrar la app).
-- [x] Fase 4 (US2, T028-T034): síntomas con fin por hora o duración, en curso y cierre
-  automático a las 10 h (al abrir y al volver a primer plano); verificado en el emulador.
-- [x] Fase 5 (US3, T035-T038): borrado completo criptográfico (clave primero, luego fichero),
-  con recuperación si se interrumpe; verificado en el emulador.
-- [x] Fase 6 (US4, T039-T042): aviso inicial obligatorio (también tras un borrado) y
-  consultable en ajustes. Las cuatro historias P1 están completas.
-- [x] Fase 7 (US5, T043-T048): días sin molestias, tres estados del día en el diario y aviso
-  al anotar un síntoma en un día marcado; verificado en el emulador.
-- [x] Fase 8 (US6, T049-T056): editar y eliminar tomas y síntomas, ir a una fecha y ocultar
-  sugerencias; verificado en el emulador. Todas las historias de la spec 1 completas.
-- [ ] Fase 9 de la spec 1 (cierre: T057-T063).
+- [x] Base: `CLAUDE.md`, Spec Kit, constitución 1.2.0, skills, repositorio en GitHub
+  (`origin`, `master`), Expo SDK 58 con TS estricto, Expo Router, ESLint, Prettier y Jest.
+- [x] Compilación de desarrollo local en el emulador (JDK 17, CMake 4.1.2).
+- [x] **Spec 1 (`specs/001-manual-diary`) terminada: 63/63 tareas, 242 pruebas.** Tomas,
+  síntomas (en curso y cierre automático a 10 h), días sin molestias, edición y eliminación,
+  ir a una fecha, aviso inicial y borrado completo criptográfico; todo verificado en el
+  emulador.
+- [x] Cierre (T057-T063): cargar un día con un año de datos < 100 ms en Node; textos sin
+  palabras prohibidas; cabecera de la BD ilegible; copia de seguridad y transferencia entre
+  dispositivos excluidas; sin tráfico propio (solo Metro por `lo`) ni datos en logcat.
 
-**Siguiente paso:** fase 9 de la spec 1 (pulido y comprobaciones finales: T057-T063).
+**Siguiente paso:** especificación 2 (escaneo de códigos de barras), empezando por la
+entrevista con `grill-me`.
 
 ## Decisiones
 
@@ -58,6 +44,7 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 | 2026-12-10 | Spec 1 reescrita tras entrevista (21 preguntas): tomas con varios alimentos, sugerencias del historial, síntomas en curso con cierre automático a 10 h, borrado escribiendo "BORRAR", aviso inicial | Las decisiones de alcance son del usuario, no del asistente |
 | 2026-12-10 | `grill-me` se puede usar sin invocarla; entrevistar antes de cada especificación | La primera versión de la spec 1 se escribió con decisiones no consultadas |
 | 2026-12-11 | `expo-file-system` como dependencia directa | Saber si existe el fichero de la BD al recuperar un borrado; módulo oficial, sus APIs de red no se usan |
+| 2026-12-12 | Plugin `with-no-data-extraction` y `expo-secure-store` con `configureAndroidBackup: false` | Sus reglas incluían preferencias compartidas en la copia; `allowBackup=false` no cubre la transferencia entre dispositivos (Android 12+) |
 | 2026-12-10 | No usar `supermemory`, `impeccable`, `web-design-guidelines` | Servicio externo de memoria; guías solo para web |
 
 ## Pendiente
@@ -66,7 +53,9 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 - Licencia y visibilidad del repositorio.
 - Versión mínima de Android.
 - Registrar dominios.
-- Comprobar que el permiso de dispositivos cercanos lo pide solo la compilación de desarrollo.
+- Antes de publicar, revisar permisos de la compilación de publicación: `SYSTEM_ALERT_WINDOW`
+  (plantilla de Expo), `USE_BIOMETRIC`/`USE_FINGERPRINT` (`expo-secure-store`) y almacenamiento
+  (hasta API 32). Red local y `datatransport` de Google solo están en la de desarrollo.
 - Condiciones de uso de BEDCA / USDA FoodData Central.
 - Revisar los comandos `npx … @latest` de la skill `expo-upgrade` antes de usarla
   (marcada como riesgo crítico por Snyk).
@@ -94,3 +83,5 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 - En el cliente de desarrollo, la burbuja "Tools" tapa el botón "Día siguiente"; al probar
   con adb, pulsar su borde derecho (1045,110).
 - `grill-me` solo redirige a la skill `grilling`: hay que tener ambas instaladas.
+- Si adb deja de responder ("ADB device discovery"), terminar los `adb.exe` y `adb start-server`.
+- `adb shell input text` no escribe tildes: usar textos ficticios sin tilde en las pruebas manuales.
