@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 
 import { appOffClient } from '@/network/app-off-client';
 import type { BarcodeAnswer } from '@/screens/meal-form';
+import type { RefreshResult } from '@/screens/product';
 import { useRepositories } from '@/storage/repositories';
 
 import { createLookupGate, type NoticeAnswer } from './lookup-gate';
@@ -45,6 +46,15 @@ export function useBarcodeLookup() {
         const remote = await resolver.resolve(code, { allowNetwork: true });
         const kind = remote.lookup?.kind ?? 'failed';
         return { name: remote.name, status: kind };
+      },
+      /** "Actualizar datos": asks again even if the product is saved (FR-024, FR-029). */
+      refreshProduct: async (code: string): Promise<RefreshResult> => {
+        if (!(await gate.allowNetwork())) return { status: 'disabled' };
+        const result = await appOffClient.lookup(code);
+        if (result.kind !== 'found') return { status: result.kind };
+        await offProducts.save(result.product);
+        const saved = await offProducts.get(code);
+        return saved === null ? { status: 'failed' } : { status: 'updated', product: saved };
       },
     };
   }, [appState, offProducts, barcodeNames]);

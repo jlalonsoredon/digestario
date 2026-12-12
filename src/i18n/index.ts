@@ -28,6 +28,16 @@ export function formatLocalDate(date: LocalDate, today: LocalDate): string {
   });
 }
 
+/**
+ * Readable name of an Open Food Facts tag such as "en:milk": the Spanish name of the 14 EU
+ * allergens, otherwise the tag without its language prefix.
+ */
+export function tagLabel(tag: string): string {
+  const name = tag.replace(/^[a-z]{2}:/, '');
+  const key = `allergen.${name}`;
+  return key in texts ? t(key as TextKey) : name.replace(/-/g, ' ');
+}
+
 /** Spanish message for a domain validation error. */
 export function errorText(code: DomainErrorCode): string {
   return t(`error.${code}`);

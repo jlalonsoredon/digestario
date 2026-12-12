@@ -161,9 +161,9 @@ escanear: se propone mi nombre sin conexión.
 
 **Independent Test**: abrir la ficha de un alimento escaneado; actualizar con y sin consultas.
 
-- [ ] T042 [P] [US5] Pruebas RNTL en `src/screens/product/index.test.tsx`: código, nombre propio, datos de Open Food Facts, "Sin información" en ausentes (nunca "No contiene"), atribución; "Actualizar datos" consulta y muestra lo nuevo; con consultas desactivadas avisa y no consulta; código sin datos de Open Food Facts (FR-027-FR-029)
-- [ ] T043 [US5] Implementar `src/screens/product/`, la ruta `src/app/product/[barcode].tsx` y el enlace "Ver producto" en el alimento enlazado, con textos (pasa T042)
-- [ ] T044 [US5] Verificar en el móvil la ficha y la actualización
+- [x] T042 [P] [US5] Pruebas RNTL en `src/screens/product/index.test.tsx`: código, nombre propio, datos de Open Food Facts, "Sin información" en ausentes (nunca "No contiene"), atribución; "Actualizar datos" consulta y muestra lo nuevo; con consultas desactivadas avisa y no consulta; código sin datos de Open Food Facts (FR-027-FR-029)
+- [x] T043 [US5] Implementar `src/screens/product/`, la ruta `src/app/product/[barcode].tsx` y el enlace "Ver producto" en el alimento enlazado, con textos (pasa T042)
+- [x] T044 [US5] Verificar en el móvil la ficha y la actualización
 
 ---
 

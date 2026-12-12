@@ -24,6 +24,8 @@ interface Props {
   scanNotice?: string | null;
   /** Present when the lookup failed: asks again, once per press. */
   onRetry?: () => void;
+  /** Present for a food linked to a code: opens its product sheet (FR-027). */
+  onShowProduct?: () => void;
   /** A suggestion was picked (it carries no code, FR-015). */
   onPickSuggestion?: (name: string) => void;
 }
@@ -102,6 +104,16 @@ export function FoodItemInput(props: Props) {
         )}
       </View>
       <LengthCounter length={props.name.length} max={FOOD_NAME_MAX} />
+      {props.onShowProduct && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('mealForm.showProduct', { number })}
+          onPress={props.onShowProduct}
+          style={styles.link}
+        >
+          <Text style={styles.scanText}>{t('mealForm.showProductShort')}</Text>
+        </Pressable>
+      )}
       {props.onScan && props.resolving && (
         <Text accessibilityLiveRegion="polite" style={styles.searching}>
           {t('mealForm.searching')}
@@ -193,6 +205,7 @@ const styles = StyleSheet.create({
   scan: { minHeight: 48, paddingHorizontal: 8, justifyContent: 'center' },
   scanText: { color: '#1F5F8B', fontSize: 16, fontWeight: '600' },
   searching: { fontSize: 14, color: '#555' },
+  link: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   notice: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   noticeText: { flex: 1, fontSize: 14, color: '#7A4B00' },
   remove: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },

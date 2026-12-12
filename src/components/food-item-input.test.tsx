@@ -37,3 +37,21 @@ describe('FoodItemInput · scanning (spec 2, FR-001)', () => {
     expect(screen.queryByText(t('mealForm.searching'))).toBeNull();
   });
 });
+
+describe('FoodItemInput · product sheet (spec 2, FR-027)', () => {
+  it('a linked food offers "Ver producto"', async () => {
+    const onShowProduct = jest.fn();
+    await setup({ onShowProduct }).rendering;
+    await fireEvent.press(
+      screen.getByRole('button', { name: t('mealForm.showProduct', { number: 2 }) }),
+    );
+    expect(onShowProduct).toHaveBeenCalledTimes(1);
+  });
+
+  it('a food without a code offers no product sheet', async () => {
+    await setup().rendering;
+    expect(
+      screen.queryByRole('button', { name: t('mealForm.showProduct', { number: 2 }) }),
+    ).toBeNull();
+  });
+});

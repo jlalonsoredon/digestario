@@ -18,14 +18,14 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 - [x] Cierre (T057-T063): cargar un día con un año de datos < 100 ms en Node; textos sin
   palabras prohibidas; cabecera de la BD ilegible; copia de seguridad y transferencia entre
   dispositivos excluidas; sin tráfico propio (solo Metro por `lo`) ni datos en logcat.
-
 - [x] Especificación 2 (`specs/002-barcode-scanning`): escaneo y Open Food Facts, tras
   entrevista de 16 preguntas; plan y 52 tareas (TDD).
-- [x] Spec 2, fases 1-6 (T001-T041): escáner propio (zxing-cpp 3.1.1 + CameraX 1.5.2, sin
+- [x] Spec 2, fases 1-7 (T001-T044): escáner propio (zxing-cpp 3.1.1 + CameraX 1.5.2, sin
   ML Kit ni `datatransport`), migración 2, Open Food Facts con aviso y ajuste, "Escanear" y
-  "Escribir el código", mensajes y "Reintentar", nombres propios; probado en un realme GT 6.
+  "Escribir el código", mensajes y "Reintentar", nombres propios y ficha de producto;
+  probado en un realme GT 6.
 
-**Siguiente paso:** fase 7 de la spec 2 (US5, T042-T044): ficha de producto.
+**Siguiente paso:** fase 8 de la spec 2 (US6, T045-T047): borrado completo con productos.
 
 ## Decisiones
 
@@ -53,6 +53,7 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 | 2026-12-12 | Escáner propio con CameraX + ZXing, sin `expo-camera` ni ML Kit | ML Kit envía telemetría con un identificador de instalación, sin forma de desactivarla |
 | 2026-12-12 | Spec 2: aviso y ajuste de consultas, caché sin caducidad conservada, nombres propios por código, sin nutrientes ni imágenes, sin linterna | Decisiones de la entrevista |
 | 2026-12-12 | Pruebas de una migración aplican solo hasta su versión (`migrate(db, { to })`); "BD migrada" se compara con `MIGRATIONS.length` | Que cada migración nueva no rompa las pruebas de las anteriores (decidido por el usuario) |
+| 2026-12-12 | Ficha: lista vacía de alérgenos o trazas = "Open Food Facts no indica ninguno" | Distinguirla de "Sin información" sin afirmar que no los contiene |
 | 2026-12-10 | No usar `supermemory`, `impeccable`, `web-design-guidelines` | Servicio externo de memoria; guías solo para web |
 
 ## Pendiente

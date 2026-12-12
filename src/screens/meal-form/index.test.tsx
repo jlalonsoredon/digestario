@@ -465,3 +465,28 @@ describe('MealFormScreen · unknown products and failed lookups (spec 2, FR-021,
     );
   });
 });
+
+describe('MealFormScreen · product sheet (spec 2, FR-027)', () => {
+  const CODE = '2000000000015';
+
+  it('opens the sheet of a scanned food with its code', async () => {
+    const showProduct = jest.fn();
+    const { view } = setup({
+      scanBarcode: jest.fn(async () => CODE),
+      resolveBarcode: jest.fn(async () => ({
+        name: 'Galletas de prueba',
+        status: 'found' as const,
+      })),
+      showProduct,
+    });
+    await view;
+    expect(
+      screen.queryByRole('button', { name: t('mealForm.showProduct', { number: 1 }) }),
+    ).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: t('mealForm.scan', { number: 1 }) }));
+    await fireEvent.press(
+      screen.getByRole('button', { name: t('mealForm.showProduct', { number: 1 }) }),
+    );
+    expect(showProduct).toHaveBeenCalledWith(CODE);
+  });
+});

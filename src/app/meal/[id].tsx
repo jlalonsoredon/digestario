@@ -46,6 +46,9 @@ export default function EditMealRoute() {
           hideSuggestion={(name) => suggestions.hide(name)}
           scanBarcode={scanBarcode}
           resolveBarcode={resolveBarcode}
+          showProduct={(code) =>
+            router.push({ pathname: '/product/[barcode]', params: { barcode: code } })
+          }
           save={async (input) => {
             await meals.update(meal.id, input);
           }}

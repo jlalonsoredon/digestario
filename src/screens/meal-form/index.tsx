@@ -40,6 +40,8 @@ interface Props {
   scanBarcode?: () => Promise<string | null>;
   /** Name proposed for a code (FR-011); null when it has to be typed. */
   resolveBarcode?: (code: string) => Promise<BarcodeAnswer>;
+  /** Opens the product sheet of a code (FR-027). */
+  showProduct?: (code: string) => void;
 }
 
 /** What resolving a code gave; `status` says why a name is missing (FR-021). */
@@ -185,6 +187,13 @@ export function MealFormScreen(props: Props) {
     );
   }
 
+  function showProductFor(row: FoodRow): (() => void) | undefined {
+    const code = row.barcode;
+    const { showProduct } = props;
+    if (code === undefined || !showProduct) return undefined;
+    return () => showProduct(code);
+  }
+
   function retryFor(row: FoodRow): (() => void) | undefined {
     const code = row.barcode;
     if (row.issue !== 'failed' || code === undefined) return undefined;
@@ -280,6 +289,7 @@ export function MealFormScreen(props: Props) {
           resolving={row.resolving}
           scanNotice={row.issue ? t(ISSUE_TEXT[row.issue]) : null}
           onRetry={retryFor(row)}
+          onShowProduct={showProductFor(row)}
         />
       ))}
       <Pressable
