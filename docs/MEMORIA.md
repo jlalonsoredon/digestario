@@ -22,7 +22,7 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 - [x] Especificación 2 (`specs/002-barcode-scanning`): escaneo y Open Food Facts, tras
   entrevista de 16 preguntas.
 
-**Siguiente paso:** plan y tareas de la especificación 2 (`/speckit-plan`).
+**Siguiente paso:** tareas de la especificación 2 (`/speckit-tasks`); plan hecho.
 
 ## Decisiones
 
