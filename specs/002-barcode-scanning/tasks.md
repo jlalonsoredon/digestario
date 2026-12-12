@@ -178,11 +178,41 @@ el aviso.
 - [x] T046 [P] [US6] Prueba en `src/services/resolve-barcode.test.ts`: eliminar todas las tomas de un código conserva su producto y nombre propio (US6, escenario 2)
 - [x] T047 [US6] Corregir lo que haga falta para que T045-T046 pasen (en principio nada: misma BD) y verificar en el móvil que tras el borrado vuelve el aviso y el producto no se recuerda
 
+**Checkpoint**: US1-US6 completas.
+
+---
+
+## Phase 9: User Story 7 - Escáner a pantalla completa con el resultado en un panel (Priority: P1)
+
+**Goal**: ver y comprobar el resultado de la lectura sin salir de la cámara y decidir si se añade
+a la toma (revisión 2026-12-12).
+
+**Independent Test**: en el móvil, un producto conocido, uno desconocido, uno con nombre propio,
+sin red y con las consultas desactivadas; la linterna, "Escribir el código" a los 10 s y lo que
+llega al formulario.
+
+### Tests for User Story 7 ⚠️
+
+- [ ] T053 [P] [US7] Pruebas en `src/services/scan-lookup.test.ts`: orden mi nombre → producto guardado → aviso → consulta; cada `ScanOutcome` (`mine` con y sin producto, `found` guardado y recién consultado, `not_found`, `failed`, `disabled`); con las consultas desactivadas o el aviso rechazado no se llama al cliente; un producto consultado queda guardado (contracts/scanner.md, FR-011, FR-017, FR-036)
+- [ ] T054 [P] [US7] Pruebas en `src/screens/scanner/result-panel.test.tsx`: cada variante con sus textos y botones, "Buscando…", código en grande y "Comprueba que coincide…" en no encontrado, atribución ODbL, sin imagen ni puntuación, contenido de la ficha completa (ingredientes, alérgenos, trazas, "Sin información", nunca "No contiene"), `onDismiss` (FR-036, FR-037)
+- [ ] T055 [P] [US7] Ampliar `src/screens/scanner/index.test.tsx`: recuadro guía; linterna oculta sin flash, apagada al abrir y que cambia `torch`; "Escribir el código" ausente al abrir, presente a los 10 s (temporizadores simulados) y desde el principio sin cámara o permiso; tras leer, lectura pausada y panel; "Volver a escanear" y `onDismiss` reanudan y una respuesta tardía no abre panel; "Reintentar" vuelve a consultar; "Añadir a la toma", "Añadir sin nombre" y "Cancelar" entregan lo debido; un código escrito abre el panel (FR-003, FR-007, FR-009, FR-022, FR-034, FR-035, FR-038, FR-039). Sustituir la prueba de "Escribir el código" siempre visible, que contradice la nueva FR-007
+- [ ] T056 [P] [US7] Pruebas del formulario en `src/screens/meal-form/index.test.tsx`, `src/screens/meal-form/edit.test.tsx` y `src/components/food-item-input.test.tsx`: `ScanAnswer` con nombre sustituye el nombre escrito y enlaza; sin nombre enlaza y conserva el nombre; cancelado no cambia nada; nunca aparecen "Buscando…", mensajes de consulta ni "Reintentar" (FR-039, FR-040). Retirar las pruebas de consulta en el formulario (FR-021 y FR-022 antiguas), cubiertas ahora por T053-T055
+- [ ] T057 [P] [US7] Ampliar `src/i18n/es.test.ts` si hace falta para los textos nuevos (FR-031)
+
+### Implementation for User Story 7
+
+- [ ] T058 [US7] `ScanOutcome` y `createScanLookup` en `src/services/scan-lookup.ts`, apoyado en `resolve-barcode` y `lookup-gate`; `lookupForPanel` en `src/services/use-barcode-lookup.ts`; `ScanAnswer` en `src/services/scan-result.ts`
+- [ ] T059 [US7] Módulo nativo: prop `torch` y evento `onReady { hasFlash }` en `BarcodeScannerView.kt` y `modules/barcode-scanner/index.ts` (research R10); compilar con `android\gradlew.bat :app:assembleDebug`
+- [ ] T060 [US7] Detalle de producto reutilizable desde `src/screens/product` y panel en `src/screens/scanner/result-panel.tsx` con el `BottomSheet` de `@expo/ui` (research R9); textos en `src/i18n/es.ts`
+- [ ] T061 [US7] Pantalla del escáner a pantalla completa en `src/screens/scanner/index.tsx` y ruta `src/app/scanner.tsx` (consulta, aviso sobre la cámara, entrada manual que abre el panel, entrega de `ScanAnswer`)
+- [ ] T062 [US7] Formulario: aplicar `ScanAnswer` y quitar `resolveBarcode`, el estado de consulta por fila, los mensajes y "Reintentar" en `src/screens/meal-form/index.tsx`, `src/components/food-item-input.tsx`, `src/app/meal/new.tsx` y `src/app/meal/[id].tsx`
+- [ ] T063 [US7] `npm run check` en verde, instalar en el móvil y verificar el Independent Test de US7, incluido un código en un bote curvo
+
 **Checkpoint**: todas las historias de la spec 2 completas.
 
 ---
 
-## Phase 9: Polish & Cross-Cutting Concerns
+## Phase 10: Polish & Cross-Cutting Concerns
 
 - [ ] T048 [P] Ampliar `src/i18n/es.test.ts` si hace falta y revisar que todos los textos nuevos están en `es.ts` (FR-031)
 - [ ] T049 Verificar en el móvil que ningún código ni nombre aparece en `adb logcat` y que el único tráfico de la app es hacia `world.openfoodfacts.org` (quickstart §4, FR-032, SC-004)
@@ -203,7 +233,8 @@ el aviso.
 - **US2 (5)**: depende de la pantalla del escáner de US1.
 - **US4 (6)** y **US5 (7)**: dependen de US1; independientes entre sí.
 - **US6 (8)**: depende de Foundational; se puede adelantar.
-- **Polish (9)**: al final.
+- **US7 (9)**: depende de US1-US5 (rehace el escáner y el formulario).
+- **Polish (10)**: al final, sobre la interfaz definitiva.
 
 ### Within Each User Story
 
@@ -218,6 +249,7 @@ el aviso.
 - US3: T018-T021 a la vez.
 - US1: T025-T028 a la vez; T029 (Kotlin) en paralelo con T030-T031.
 - US4 y US5 en paralelo tras US1.
+- US7: pruebas T053-T057 a la vez; T059 (Kotlin) en paralelo con T058 y T060.
 
 ## Parallel Example: User Story 1
 

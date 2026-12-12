@@ -124,13 +124,36 @@ códigos; validación, normalización, resolución y red están en TypeScript pa
 sin dispositivo. `network/` es la única carpeta que puede usar `fetch` (regla de ESLint
 `no-restricted-globals` fuera de ella).
 
+### Revisión 2026-12-12: escáner con panel (US7)
+
+```text
+modules/barcode-scanner/…/BarcodeScannerView.kt  # + prop torch, evento onReady { hasFlash }
+src/
+├── app/scanner.tsx               # Consulta y aviso desde el escáner; entrega ScanAnswer
+├── services/
+│   ├── scan-lookup.ts            # ScanOutcome para el panel (nuevo)
+│   ├── scan-result.ts            # scanChannel lleva ScanAnswer { code, name }
+│   └── use-barcode-lookup.ts     # + lookupForPanel; resolveBarcode deja de usarse en el formulario
+├── screens/
+│   ├── scanner/index.tsx         # Pantalla completa, linterna, 10 s, panel, pausa
+│   ├── scanner/result-panel.tsx  # BottomSheet de @expo/ui con las variantes (nuevo)
+│   └── product/                  # Detalle reutilizable por el panel deslizado
+└── components/food-item-input.tsx  # − "Buscando…", mensajes y "Reintentar"
+```
+
+- El formulario solo recibe `ScanAnswer`: desaparecen `resolveBarcode`, el estado de consulta
+  por fila y sus pruebas, sustituidas por las del escáner y el panel (FR-040). Sin cambios en
+  el esquema ni en el borrado completo: no hay datos nuevos.
+- Sin dependencias nuevas (R9). La linterna obliga a recompilar el cliente de desarrollo.
+
 ## Riesgos y verificaciones
 
 - **Kotlin y zxing-cpp**: la 3.2.x probablemente no compila con Kotlin 2.2 (R1). Primera tarea:
   compilar el módulo vacío con 3.1.1 y comprobar las dependencias antes de escribir pantallas.
 - **Telemetría por dependencias**: comprobación de Gradle en el quickstart §2 y en el cierre.
-- **Formulario de toma**: el estado "Buscando…" y las respuestas tardías (FR-022) se prueban
-  con promesas controladas en RNTL.
+- **Escáner y panel**: el estado "Buscando…" y las respuestas tardías (FR-022) se prueban con
+  promesas controladas en RNTL en la pantalla del escáner (desde la revisión US7; antes, en el
+  formulario).
 - **Cámara del emulador**: no sirve para validar; el móvil real es requisito del cierre.
 - **Tamaño del APK**: +0,7-0,9 MB por ABI por zxing-cpp; aceptable.
 

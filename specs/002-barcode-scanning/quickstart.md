@@ -28,18 +28,24 @@ Esperado: ninguna coincidencia. En el manifiesto de publicación, permisos nuevo
 
 ## 3. Recorrido en el móvil
 
-1. Nueva toma → "Escanear" → explicación y diálogo de permiso → aceptar.
-2. Enfocar un envase → vibra, vuelve al formulario, "Buscando…" → aviso de consultas →
-   aceptar → aparece el nombre (SC-001, SC-002).
-3. Guardar con ración; abrir "Ver producto": datos, "Sin información" donde falte algo,
-   atribución.
-4. Volver a escanear el mismo envase → nombre al instante, sin conexión (SC-003).
-5. Cambiar el nombre, guardar, volver a escanear → se propone mi nombre.
-6. "Escribir el código" con un dígito de control erróneo → rechazado (SC-005).
-7. Modo avión → escanear un envase nuevo → "No se ha podido consultar" y "Reintentar".
-8. Ajustes → desactivar consultas → escanear otro envase nuevo → ninguna conexión.
-9. Denegar el permiso de cámara (desde los ajustes de Android) → mensaje y "Escribir el código".
-10. Borrado completo → al escanear, vuelve el aviso; el producto ya no se recuerda (SC-006).
+1. Nueva toma → "Escanear" → explicación y diálogo de permiso → aceptar → cámara a pantalla
+   completa con recuadro, linterna (empieza apagada) y "Cancelar".
+2. Enfocar un envase → vibra → aviso de consultas sobre la cámara → aceptar → panel con
+   nombre, marca, cantidad, código y atribución (SC-001, SC-002). Deslizar hacia arriba →
+   ficha completa; hacia abajo → vuelve a leer.
+3. "Añadir a la toma" → formulario con el nombre; guardar con ración; abrir "Ver producto":
+   datos, "Sin información" donde falte algo, atribución.
+4. Volver a escanear el mismo envase → panel al instante, sin conexión (SC-003).
+5. Cambiar el nombre, guardar, volver a escanear → el panel muestra mi nombre.
+6. Esperar 10 s sin enfocar nada → aparece "Escribir el código"; uno con el dígito de control
+   erróneo → rechazado (SC-005).
+7. Un código en un bote curvo o un código desconocido → panel "no tiene este código" con el
+   código en grande; "Volver a escanear" y "Añadir sin nombre".
+8. Modo avión → escanear un envase nuevo → panel "No se ha podido consultar" y "Reintentar".
+9. Ajustes → desactivar consultas → escanear otro envase nuevo → panel de consultas
+   desactivadas, ninguna conexión.
+10. Denegar el permiso de cámara (desde los ajustes de Android) → mensaje y "Escribir el código".
+11. Borrado completo → al escanear, vuelve el aviso; el producto ya no se recuerda (SC-006).
 
 ## 4. Red y logs
 

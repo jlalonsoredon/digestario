@@ -100,6 +100,31 @@ documentación de Open Food Facts. Lo que se dedujo sin probar se marca como tal
 - El enlace a Open Food Facts se abre con `Linking.openURL` en el navegador del sistema: la
   conexión la hace el navegador, no la app.
 
+## R9. Panel de resultado (revisión 2026-12-12, US7)
+
+- **Decisión**: `BottomSheet` universal de `@expo/ui` (ya es dependencia desde la función 1),
+  con `snapPoints={['half', 'full']}`: en Android es el `ModalBottomSheet` de Material 3, que se
+  abre a media pantalla, se desliza hasta pantalla completa (ficha completa, FR-037) y se cierra
+  hacia abajo, con Atrás o tocando fuera (`onDismiss` = "Volver a escanear", FR-038). Los hijos
+  son vistas de React Native. `scrimColor` transparente para seguir viendo la cámara.
+- **Motivo**: cubre el gesto pedido sin dependencias nuevas; la guía de Expo recomienda
+  `@expo/ui` para paneles inferiores antes que librerías como `@gorhom/bottom-sheet` (que
+  arrastraría Reanimated y Gesture Handler).
+- **Limitación aceptada**: en Android solo hay dos alturas (media y completa); el panel no se
+  ajusta a su contenido. La apariencia se revisará más adelante (spec, Assumptions).
+- **Pruebas**: en Jest se sustituye por una vista que muestra los hijos si `isPresented` y
+  expone `onDismiss`, como ya se hace con los selectores de `@expo/ui`.
+
+## R10. Linterna (revisión 2026-12-12, FR-035)
+
+- **Decisión**: prop `torch` en la vista nativa → `LifecycleCameraController.enableTorch()`;
+  evento `onReady { hasFlash }` con `cameraInfo.hasFlashUnit()` cuando la cámara está lista.
+  Errores de `enableTorch` ignorados (la lectura sigue).
+- **Permisos**: CameraX enciende el flash a través de la cámara ya abierta; no hace falta
+  `android.permission.FLASHLIGHT` ni ningún otro permiso (se comprueba en T050).
+- **Apagado**: la pantalla empieza con `torch = false` y la cámara se libera al desmontar la
+  vista, lo que apaga el flash.
+
 ## Dependencias nuevas
 
 | Dependencia | Dónde | Motivo | ¿Envía datos? |
