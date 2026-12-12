@@ -2,7 +2,9 @@ import type { MealInput } from '@/domain/meal';
 import type { SqlDriver } from '@/storage/sql-driver';
 
 import { openTestDatabase, sequentialIds } from '../../../test/test-database';
+import { createBarcodeNameRepository } from './barcode-name-repository';
 import { createMealRepository } from './meal-repository';
+import { createOffProductRepository } from './off-product-repository';
 
 const NOW = Date.parse('2026-12-10T20:00:00Z');
 const MADRID = { tz: 'Europe/Madrid', offsetMin: 60 };
@@ -182,5 +184,110 @@ describe('MealRepository editing (FR-024 to FR-026)', () => {
 
     await repo.update(second.id, meal('2026-12-10T07:15:00Z', ['Yogur', 'Pan']));
     expect(await count(db, 'hidden_food_suggestion')).toBe(0);
+  });
+});
+
+describe('MealRepository · barcodes (spec 2, FR-013, FR-014)', () => {
+  // Fictitious codes in the GS1 internal range 200-299.
+  const CODE = '2000000000015';
+  const OTHER = '2000000000022';
+
+  async function barcodeSetup() {
+    const db = await openTestDatabase();
+    const repo = createMealRepository(db, { newId: sequentialIds(), now: () => NOW });
+    const offProducts = createOffProductRepository(db, { now: () => NOW });
+    const barcodeNames = createBarcodeNameRepository(db);
+    return { db, repo, offProducts, barcodeNames };
+  }
+
+  function offProduct(barcode: string, productName: string | null) {
+    return {
+      barcode,
+      productName,
+      productNameEs: null,
+      brands: null,
+      quantity: null,
+      ingredientsText: null,
+      allergens: null,
+      traces: null,
+    };
+  }
+
+  function scanned(name: string, barcode: string): MealInput {
+    return meal('2026-12-10T13:00:00Z', [], {
+      items: [
+        { name, portion: 'normal', barcode },
+        { name: 'Agua', portion: null },
+      ],
+    });
+  }
+
+  it('stores and returns the code of a scanned food, and none for a typed one', async () => {
+    const { repo } = await barcodeSetup();
+    const created = await repo.create(scanned('Galletas', CODE));
+    expect(created.items.map((item) => item.barcode)).toEqual([CODE, undefined]);
+    expect(await repo.get(created.id)).toEqual(created);
+    expect(await repo.listByLocalDate('2026-12-10')).toEqual([created]);
+  });
+
+  it('keeps or changes the code when the meal is edited', async () => {
+    const { repo } = await barcodeSetup();
+    const created = await repo.create(scanned('Galletas', CODE));
+    const updated = await repo.update(created.id, scanned('Galletas', OTHER));
+    expect(updated.items[0]?.barcode).toBe(OTHER);
+    expect(await repo.get(created.id)).toEqual(updated);
+  });
+
+  it('rejects a code that is not a valid normalized barcode and stores nothing', async () => {
+    const { db, repo } = await barcodeSetup();
+    await expect(repo.create(scanned('Galletas', '2000000000016'))).rejects.toMatchObject({
+      code: 'barcode.invalid',
+    });
+    await expect(repo.create(scanned('Galletas', '200000000011'))).rejects.toMatchObject({
+      code: 'barcode.invalid',
+    });
+    expect(await count(db, 'meal')).toBe(0);
+    expect(await count(db, 'barcode_name')).toBe(0);
+  });
+
+  it('remembers my name when there is no Open Food Facts product', async () => {
+    const { repo, barcodeNames } = await barcodeSetup();
+    await repo.create(scanned('Galletas de prueba', CODE));
+    expect(await barcodeNames.get(CODE)).toBe('Galletas de prueba');
+  });
+
+  it('remembers no name when it matches the Open Food Facts one', async () => {
+    const { db, repo, offProducts } = await barcodeSetup();
+    await offProducts.save(offProduct(CODE, 'Galletas María'));
+    await repo.create(scanned('galletas  MARÍA', CODE));
+    expect(await count(db, 'barcode_name')).toBe(0);
+  });
+
+  it('remembers my name when it differs, and the last one wins', async () => {
+    const { repo, offProducts, barcodeNames } = await barcodeSetup();
+    await offProducts.save(offProduct(CODE, 'Galletas María'));
+    await repo.create(scanned('Mis galletas', CODE));
+    expect(await barcodeNames.get(CODE)).toBe('Mis galletas');
+    const second = await repo.create(scanned('Galletas María', CODE));
+    expect(await barcodeNames.get(CODE)).toBe('Galletas María'); // already had a name of mine
+    await repo.update(second.id, scanned('Galletas del desayuno', CODE));
+    expect(await barcodeNames.get(CODE)).toBe('Galletas del desayuno');
+  });
+
+  it('saves the name rule with the meal: nothing is remembered if the meal fails', async () => {
+    const { db, repo } = await barcodeSetup();
+    const input = scanned('Galletas', CODE);
+    await expect(
+      repo.create({ ...input, eatenAt: { ...input.eatenAt, utc: NOW + 3_600_000 } }),
+    ).rejects.toBeDefined();
+    expect(await count(db, 'barcode_name')).toBe(0);
+  });
+
+  it('keeps the saved meal unchanged when the product or my name change later', async () => {
+    const { db, repo, offProducts } = await barcodeSetup();
+    const created = await repo.create(scanned('Galletas', CODE));
+    await offProducts.save(offProduct(CODE, 'Otro nombre'));
+    await db.run("UPDATE barcode_name SET name = 'Cambiado' WHERE barcode = ?", [CODE]);
+    expect(await repo.get(created.id)).toEqual(created);
   });
 });

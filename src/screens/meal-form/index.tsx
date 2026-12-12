@@ -36,12 +36,21 @@ interface Props {
   /** Present when editing: deletes the meal for good (FR-026). */
   deleteRecord?: () => Promise<void>;
   onDeleted?: () => void;
+  /** Opens the scanner; resolves with the normalized code, or null if closed (spec 2). */
+  scanBarcode?: () => Promise<string | null>;
+  /** Name proposed for a code (FR-011); null when it has to be typed. */
+  resolveBarcode?: (code: string) => Promise<{ name: string | null }>;
 }
 
 interface FoodRow {
   key: number;
   name: string;
   portion: Portion | null;
+  /** Code the food was filled from (FR-013). */
+  barcode?: string;
+  resolving?: boolean;
+  /** Typed since the last scan: a late answer must not overwrite it (FR-022). */
+  nameTouched?: boolean;
 }
 
 const TYPE_OPTIONS: readonly SelectOption<MealType>[] = [
@@ -51,7 +60,12 @@ const TYPE_OPTIONS: readonly SelectOption<MealType>[] = [
 
 function initialRows(meal: Meal | undefined): FoodRow[] {
   if (!meal || meal.items.length === 0) return [{ key: 0, name: '', portion: null }];
-  return meal.items.map((item, key) => ({ key, name: item.name, portion: item.portion }));
+  return meal.items.map((item, key) => ({
+    key,
+    name: item.name,
+    portion: item.portion,
+    barcode: item.barcode,
+  }));
 }
 
 export function MealFormScreen(props: Props) {
@@ -69,6 +83,10 @@ export function MealFormScreen(props: Props) {
   const [saving, setSaving] = useState(false);
   const [confirming, setConfirming] = useState<'delete' | 'removeLast' | null>(null);
   const [deleting, setDeleting] = useState(false);
+  /** Latest scan of each row: only its answer may fill the name. */
+  const scans = useRef(new Map<number, number>());
+  const { scanBarcode, resolveBarcode } = props;
+  const canScan = scanBarcode !== undefined && resolveBarcode !== undefined;
   /** Only a saved meal can be deleted. */
   const canDelete = initial !== undefined && props.deleteRecord !== undefined;
 
@@ -109,11 +127,43 @@ export function MealFormScreen(props: Props) {
     setRows((current) => current.map((row) => (row.key === key ? { ...row, ...change } : row)));
   }
 
+  async function scan(key: number) {
+    if (!scanBarcode || !resolveBarcode) return;
+    const code = await scanBarcode();
+    if (code === null) return;
+    const attempt = (scans.current.get(key) ?? 0) + 1;
+    scans.current.set(key, attempt);
+    updateRow(key, { barcode: code, resolving: true, nameTouched: false });
+
+    let name: string | null = null;
+    try {
+      ({ name } = await resolveBarcode(code));
+    } catch {
+      name = null;
+    }
+    if (scans.current.get(key) !== attempt) return;
+    setRows((current) =>
+      current.map((row) =>
+        row.key !== key
+          ? row
+          : {
+              ...row,
+              resolving: false,
+              name: !row.nameTouched && name !== null ? name : row.name,
+            },
+      ),
+    );
+  }
+
   async function submit() {
     const input: MealInput = {
       eatenAt,
       mealType,
-      items: rows.map((row) => ({ name: row.name, portion: row.portion })),
+      items: rows.map((row) =>
+        row.barcode === undefined
+          ? { name: row.name, portion: row.portion }
+          : { name: row.name, portion: row.portion, barcode: row.barcode },
+      ),
       notes,
     };
     try {
@@ -175,11 +225,13 @@ export function MealFormScreen(props: Props) {
           index={index}
           name={row.name}
           portion={row.portion}
-          onChangeName={(name) => updateRow(row.key, { name })}
+          onChangeName={(name) => updateRow(row.key, { name, nameTouched: true })}
           onChangePortion={(portion) => updateRow(row.key, { portion })}
           onRemove={rows.length > 1 || canDelete ? () => removeRow(row.key) : undefined}
           searchSuggestions={props.searchSuggestions}
           hideSuggestion={props.hideSuggestion}
+          onScan={canScan ? () => void scan(row.key) : undefined}
+          resolving={row.resolving}
         />
       ))}
       <Pressable

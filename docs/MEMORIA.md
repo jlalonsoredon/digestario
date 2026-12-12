@@ -21,15 +21,13 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 
 - [x] Especificación 2 (`specs/002-barcode-scanning`): escaneo y Open Food Facts, tras
   entrevista de 16 preguntas; plan y 52 tareas (TDD).
+- [x] Spec 2, fases 1-4 (T001-T033): módulo `modules/barcode-scanner` (zxing-cpp 3.1.1 +
+  CameraX 1.5.2, sin ML Kit ni `datatransport`), códigos, migración 2, cliente de Open Food
+  Facts, aviso de consultas, Ajustes, "Fuentes de datos", escáner con permiso y "Escanear"
+  en cada alimento; probado en el emulador salvo la lectura de envases.
 
-- [x] Fase 1 de la spec 2 (T001-T004): módulo `modules/barcode-scanner` (zxing-cpp 3.1.1 +
-  CameraX 1.5.2) compila; `npm run check:android-deps` sin ML Kit ni `datatransport`.
-
-- [x] Fases 2 y 3 de la spec 2 (T005-T024): códigos, migración 2 (probada sobre una toma
-  v1), cliente de Open Food Facts, repositorios, resolución del nombre, aviso de consultas,
-  interruptor en Ajustes y "Fuentes de datos" (emulador; el aviso se conecta en la fase 4).
-
-**Siguiente paso:** fase 4 de la spec 2 (US1, T025-T034): escanear al anotar una toma.
+**Siguiente paso:** T034 (lectura de envases en el móvil real, por USB) y fase 5 (US2,
+T035-T037): escribir el código a mano.
 
 ## Decisiones
 
@@ -96,4 +94,6 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
   menú de desarrollo: pulsar el botón por su descripción.
 - `grill-me` solo redirige a la skill `grilling`: hay que tener ambas instaladas.
 - Para comprobar que compila sin dispositivo: `android\gradlew.bat :app:assembleDebug`.
+- Vista nativa con hijos Android (p. ej. `PreviewView`): `shouldUseAndroidLayout = true` en la
+  `ExpoView`; si no, la superficie no se crea y la cámara no llega a configurarse.
 - `adb shell input text` no escribe tildes: usar textos ficticios sin tilde en las pruebas manuales.

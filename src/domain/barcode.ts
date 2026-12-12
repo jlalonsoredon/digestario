@@ -95,3 +95,10 @@ export function parseTypedBarcode(typed: string): string {
   }
   throw new DomainError('barcode.invalid');
 }
+
+/** Whether `code` is a barcode as the app stores it: valid EAN-13 or EAN-8 (data-model.md). */
+export function isNormalizedBarcode(code: string): boolean {
+  if (/^\d{13}$/.test(code)) return isValidCheckDigit('EAN_13', code);
+  if (/^\d{8}$/.test(code)) return isValidCheckDigit('EAN_8', code);
+  return false;
+}

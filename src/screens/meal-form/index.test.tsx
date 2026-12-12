@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import type { MealInput } from '@/domain/meal';
 import type { RecordedTime } from '@/domain/time';
@@ -182,5 +182,149 @@ describe('MealFormScreen', () => {
     expect(screen.getByLabelText(t('mealForm.notes')).props.maxLength).toBe(1000);
     await fireEvent.changeText(foodField(1), 'a'.repeat(95));
     expect(screen.getByText('95/100')).toBeOnTheScreen();
+  });
+});
+
+describe('MealFormScreen · scanning (spec 2, FR-001, FR-012, FR-013)', () => {
+  const CODE = '2000000000015'; // fictitious, GS1 internal range
+  const OTHER = '2000000000022';
+  const scanButton = (number: number) =>
+    screen.getByRole('button', { name: t('mealForm.scan', { number }) });
+
+  function deferred<T>() {
+    let resolve: (value: T) => void = () => undefined;
+    const promise = new Promise<T>((done) => {
+      resolve = done;
+    });
+    return { promise, resolve };
+  }
+
+  function scanning(code: string | null, name: string | null) {
+    return {
+      scanBarcode: jest.fn(async () => code),
+      resolveBarcode: jest.fn(async (_code: string) => ({ name })),
+    };
+  }
+
+  it('fills the name from a scanned code and saves the food with its code', async () => {
+    const scan = scanning(CODE, 'Galletas de prueba');
+    const { props, view } = setup(scan);
+    await view;
+    await fireEvent.press(scanButton(1));
+
+    expect(scan.resolveBarcode).toHaveBeenCalledWith(CODE);
+    expect(foodField(1).props.value).toBe('Galletas de prueba');
+    await fireEvent.press(within(foodRow(0)).getByRole('radio', { name: t('portion.normal') }));
+    await pressSave();
+    expect(props.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        items: [{ name: 'Galletas de prueba', portion: 'normal', barcode: CODE }],
+      }),
+    );
+  });
+
+  it('shows "Buscando…" while the name is being resolved', async () => {
+    const answer = deferred<{ name: string | null }>();
+    const { view } = setup({
+      scanBarcode: jest.fn(async () => CODE),
+      resolveBarcode: jest.fn(() => answer.promise),
+    });
+    await view;
+    await fireEvent.press(scanButton(1));
+    expect(screen.getByText(t('mealForm.searching'))).toBeOnTheScreen();
+    await act(async () => answer.resolve({ name: 'Galletas de prueba' }));
+    expect(screen.queryByText(t('mealForm.searching'))).toBeNull();
+    expect(foodField(1).props.value).toBe('Galletas de prueba');
+  });
+
+  it('lets the proposed name be edited and keeps the code', async () => {
+    const { props, view } = setup(scanning(CODE, 'Galletas de prueba'));
+    await view;
+    await fireEvent.press(scanButton(1));
+    await fireEvent.changeText(foodField(1), 'Mis galletas');
+    await pressSave();
+    expect(props.save).toHaveBeenCalledWith(
+      expect.objectContaining({ items: [{ name: 'Mis galletas', portion: null, barcode: CODE }] }),
+    );
+  });
+
+  it('keeps the code with an empty name to type when nothing is known', async () => {
+    const { props, view } = setup(scanning(CODE, null));
+    await view;
+    await fireEvent.press(scanButton(1));
+    expect(foodField(1).props.value).toBe('');
+    await fireEvent.changeText(foodField(1), 'Galletas');
+    await pressSave();
+    expect(props.save).toHaveBeenCalledWith(
+      expect.objectContaining({ items: [{ name: 'Galletas', portion: null, barcode: CODE }] }),
+    );
+  });
+
+  it('changes nothing when the scanner is closed without a code', async () => {
+    const scan = scanning(null, 'x');
+    const { props, view } = setup(scan);
+    await view;
+    await fireEvent.changeText(foodField(1), 'Pan');
+    await fireEvent.press(scanButton(1));
+    expect(scan.resolveBarcode).not.toHaveBeenCalled();
+    await pressSave();
+    expect(props.save).toHaveBeenCalledWith(
+      expect.objectContaining({ items: [{ name: 'Pan', portion: null }] }),
+    );
+  });
+
+  it('scans each food on its own', async () => {
+    const scan = scanning(CODE, 'Galletas de prueba');
+    const { props, view } = setup(scan);
+    await view;
+    await fireEvent.changeText(foodField(1), 'Café');
+    await fireEvent.press(screen.getByRole('button', { name: t('mealForm.addFood') }));
+    await fireEvent.press(scanButton(2));
+    await pressSave();
+    expect(props.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        items: [
+          { name: 'Café', portion: null },
+          { name: 'Galletas de prueba', portion: null, barcode: CODE },
+        ],
+      }),
+    );
+  });
+
+  it('offers scanning when editing, keeps a saved code and lets a new scan change it', async () => {
+    const scan = scanning(OTHER, 'Otras galletas');
+    const initial = {
+      id: 'meal-1',
+      eatenAt: toRecordedTime(utc('2026-12-10T07:00:00Z')),
+      localDate: '2026-12-10',
+      mealType: 'breakfast' as const,
+      notes: null,
+      items: [
+        { id: 'item-1', name: 'Galletas', portion: 'normal' as const, barcode: CODE },
+        { id: 'item-2', name: 'Café', portion: null },
+      ],
+    };
+    const { props, view } = setup({ initial, ...scan });
+    await view;
+    await pressSave();
+    expect(props.save).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        items: [
+          { name: 'Galletas', portion: 'normal', barcode: CODE },
+          { name: 'Café', portion: null },
+        ],
+      }),
+    );
+
+    await fireEvent.press(scanButton(1));
+    await pressSave();
+    expect(props.save).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        items: [
+          { name: 'Otras galletas', portion: 'normal', barcode: OTHER },
+          { name: 'Café', portion: null },
+        ],
+      }),
+    );
   });
 });

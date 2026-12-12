@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { deviceRecordedTime } from '@/platform/device-time';
 import { MealFormScreen } from '@/screens/meal-form';
+import { useBarcodeLookup } from '@/services/use-barcode-lookup';
 import { useRepositories } from '@/storage/repositories';
 import type { Meal } from '@/storage/repositories/meal-repository';
 
@@ -14,6 +15,7 @@ const SUGGESTION_LIMIT = 5;
 export default function EditMealRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { meals, suggestions } = useRepositories();
+  const { scanBarcode, resolveBarcode } = useBarcodeLookup();
   const [meal, setMeal] = useState<Meal | null | undefined>(undefined);
   const [initialTime] = useState(() => deviceRecordedTime());
 
@@ -42,6 +44,8 @@ export default function EditMealRoute() {
           toRecordedTime={deviceRecordedTime}
           searchSuggestions={(text) => suggestions.search(text, SUGGESTION_LIMIT)}
           hideSuggestion={(name) => suggestions.hide(name)}
+          scanBarcode={scanBarcode}
+          resolveBarcode={resolveBarcode}
           save={async (input) => {
             await meals.update(meal.id, input);
           }}

@@ -16,6 +16,10 @@ interface Props {
   searchSuggestions: (text: string) => Promise<string[]>;
   /** Long-pressing a suggestion offers to stop suggesting it (FR-010). */
   hideSuggestion?: (name: string) => Promise<void>;
+  /** Opens the scanner for this food (spec 2, FR-001); absent when scanning is not offered. */
+  onScan?: () => void;
+  /** True while the name of a scanned code is being looked for. */
+  resolving?: boolean;
 }
 
 const SUGGESTION_LIMIT = 5;
@@ -69,6 +73,16 @@ export function FoodItemInput(props: Props) {
           autoCapitalize="sentences"
           style={styles.input}
         />
+        {props.onScan && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('mealForm.scan', { number })}
+            onPress={props.onScan}
+            style={styles.scan}
+          >
+            <Text style={styles.scanText}>{t('mealForm.scanShort')}</Text>
+          </Pressable>
+        )}
         {props.onRemove && (
           <Pressable
             accessibilityRole="button"
@@ -81,6 +95,11 @@ export function FoodItemInput(props: Props) {
         )}
       </View>
       <LengthCounter length={props.name.length} max={FOOD_NAME_MAX} />
+      {props.onScan && props.resolving && (
+        <Text accessibilityLiveRegion="polite" style={styles.searching}>
+          {t('mealForm.searching')}
+        </Text>
+      )}
 
       {suggestions.length > 0 && (
         <View accessibilityLabel={t('mealForm.suggestions')} style={styles.suggestions}>
@@ -147,6 +166,9 @@ const styles = StyleSheet.create({
     fontSize: 16,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  scan: { minHeight: 48, paddingHorizontal: 8, justifyContent: 'center' },
+  scanText: { color: '#1F5F8B', fontSize: 16, fontWeight: '600' },
+  searching: { fontSize: 14, color: '#555' },
   remove: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   removeText: { fontSize: 24 },
   suggestions: { gap: 4 },

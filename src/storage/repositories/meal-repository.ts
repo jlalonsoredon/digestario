@@ -5,6 +5,7 @@ import {
   validateMeal,
   type ValidMeal,
 } from '@/domain/meal';
+import { shouldRememberName } from '@/domain/product-name';
 import type { Instant, LocalDate, RecordedTime } from '@/domain/time';
 
 import type { SqlDriver, SqlExecutor } from '../sql-driver';
@@ -13,6 +14,8 @@ export interface MealItem {
   id: string;
   name: string;
   portion: Portion | null;
+  /** Code the food was filled from (spec 2, FR-013); absent when typed or suggested. */
+  barcode?: string;
 }
 
 export interface Meal {
@@ -48,7 +51,25 @@ type MealRow = {
   notes: string | null;
 };
 
-type ItemRow = { id: string; meal_id: string; name: string; portion: string | null };
+type ItemRow = {
+  id: string;
+  meal_id: string;
+  name: string;
+  portion: string | null;
+  barcode: string | null;
+};
+
+function toItem(row: ItemRow): MealItem {
+  const item: MealItem = { id: row.id, name: row.name, portion: row.portion as Portion | null };
+  return row.barcode === null ? item : { ...item, barcode: row.barcode };
+}
+
+function newItems(valid: ValidMeal, newId: () => string): MealItem[] {
+  return valid.items.map((item) => {
+    const stored: MealItem = { id: newId(), name: item.name, portion: item.portion };
+    return item.barcode === undefined ? stored : { ...stored, barcode: item.barcode };
+  });
+}
 
 const MEAL_COLUMNS =
   'id, eaten_at_utc, eaten_at_tz, eaten_at_offset_min, local_date, meal_type, notes';
@@ -72,9 +93,41 @@ async function insertItems(
 ): Promise<void> {
   for (const [position, item] of items.entries()) {
     await tx.run(
-      `INSERT INTO meal_item (id, meal_id, position, name, name_normalized, portion)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [ids[position] ?? null, mealId, position, item.name, item.nameNormalized, item.portion],
+      `INSERT INTO meal_item (id, meal_id, position, name, name_normalized, portion, barcode)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        ids[position] ?? null,
+        mealId,
+        position,
+        item.name,
+        item.nameNormalized,
+        item.portion,
+        item.barcode ?? null,
+      ],
+    );
+  }
+}
+
+/**
+ * Spec 2, FR-014: each linked food's name becomes my name for its code when I already had one,
+ * when Open Food Facts has no name for it, or when it differs from theirs.
+ */
+async function rememberNames(tx: SqlExecutor, items: ValidMeal['items'], now: Instant) {
+  for (const item of items) {
+    if (item.barcode === undefined) continue;
+    const mine = await tx.get<{ name: string }>('SELECT name FROM barcode_name WHERE barcode = ?', [
+      item.barcode,
+    ]);
+    const off = await tx.get<{ product_name: string | null; product_name_es: string | null }>(
+      'SELECT product_name, product_name_es FROM off_product WHERE barcode = ?',
+      [item.barcode],
+    );
+    const product = off && { productName: off.product_name, productNameEs: off.product_name_es };
+    if (!shouldRememberName(item.name, product, mine?.name ?? null)) continue;
+    await tx.run(
+      `INSERT INTO barcode_name (barcode, name, updated_at_utc) VALUES (?, ?, ?)
+       ON CONFLICT(barcode) DO UPDATE SET name = excluded.name, updated_at_utc = excluded.updated_at_utc`,
+      [item.barcode, item.name, now],
     );
   }
 }
@@ -98,11 +151,7 @@ export function createMealRepository(db: SqlDriver, deps: RepositoryDeps): MealR
         localDate: valid.localDate,
         mealType: valid.mealType,
         notes: valid.notes,
-        items: valid.items.map((item) => ({
-          id: deps.newId(),
-          name: item.name,
-          portion: item.portion,
-        })),
+        items: newItems(valid, deps.newId),
       };
 
       await db.transaction(async (tx) => {
@@ -128,6 +177,7 @@ export function createMealRepository(db: SqlDriver, deps: RepositoryDeps): MealR
           valid.items,
           meal.items.map((item) => item.id),
         );
+        await rememberNames(tx, valid.items, now);
       });
       return meal;
     },
@@ -136,27 +186,17 @@ export function createMealRepository(db: SqlDriver, deps: RepositoryDeps): MealR
       const row = await db.get<MealRow>(`SELECT ${MEAL_COLUMNS} FROM meal WHERE id = ?`, [id]);
       if (row === null) return null;
       const items = await db.all<ItemRow>(
-        'SELECT id, meal_id, name, portion FROM meal_item WHERE meal_id = ? ORDER BY position',
+        `SELECT id, meal_id, name, portion, barcode FROM meal_item
+         WHERE meal_id = ? ORDER BY position`,
         [id],
       );
-      return toMeal(
-        row,
-        items.map((item) => ({
-          id: item.id,
-          name: item.name,
-          portion: item.portion as Portion | null,
-        })),
-      );
+      return toMeal(row, items.map(toItem));
     },
 
     async update(id, input) {
       const now = deps.now();
       const valid = validateMeal(input, now);
-      const items = valid.items.map((item) => ({
-        id: deps.newId(),
-        name: item.name,
-        portion: item.portion,
-      }));
+      const items = newItems(valid, deps.newId);
       await db.transaction(async (tx) => {
         const existing = await tx.get<{ id: string }>('SELECT id FROM meal WHERE id = ?', [id]);
         if (existing === null) throw new Error('Meal not found');
@@ -182,6 +222,7 @@ export function createMealRepository(db: SqlDriver, deps: RepositoryDeps): MealR
           valid.items,
           items.map((item) => item.id),
         );
+        await rememberNames(tx, valid.items, now);
         await forgetUnusedHiddenSuggestions(tx);
       });
       return {
@@ -207,7 +248,7 @@ export function createMealRepository(db: SqlDriver, deps: RepositoryDeps): MealR
         [date],
       );
       const items = await db.all<ItemRow>(
-        `SELECT mi.id, mi.meal_id, mi.name, mi.portion
+        `SELECT mi.id, mi.meal_id, mi.name, mi.portion, mi.barcode
          FROM meal_item mi JOIN meal m ON m.id = mi.meal_id
          WHERE m.local_date = ? ORDER BY mi.meal_id, mi.position`,
         [date],
@@ -215,7 +256,7 @@ export function createMealRepository(db: SqlDriver, deps: RepositoryDeps): MealR
       const byMeal = new Map<string, MealItem[]>();
       for (const row of items) {
         const list = byMeal.get(row.meal_id) ?? [];
-        list.push({ id: row.id, name: row.name, portion: row.portion as Portion | null });
+        list.push(toItem(row));
         byMeal.set(row.meal_id, list);
       }
       return meals.map((row) => toMeal(row, byMeal.get(row.id) ?? []));

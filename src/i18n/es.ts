@@ -67,6 +67,21 @@ export const es = {
   'mealForm.addFood': 'Añadir alimento',
   'mealForm.removeFood': 'Quitar alimento {number}',
   'mealForm.suggestions': 'Alimentos anotados antes',
+  'mealForm.scan': 'Escanear el alimento {number}',
+  'mealForm.scanShort': 'Escanear',
+  'mealForm.searching': 'Buscando…',
+
+  'scanner.title': 'Escanear código de barras',
+  'scanner.hint': 'Apunta al código de barras del envase.',
+  'scanner.permissionWhy':
+    'La cámara se usa solo para leer el código de barras en el móvil. No se guardan ni se envían imágenes.',
+  'scanner.allowCamera': 'Usar la cámara',
+  'scanner.permissionDenied':
+    'Sin permiso de cámara no se puede escanear. Puedes darlo en los ajustes de Android o escribir el código.',
+  'scanner.openSettings': 'Abrir ajustes',
+  'scanner.typeCode': 'Escribir el código',
+  'scanner.cameraUnavailable': 'No se puede usar la cámara. Puedes escribir el código.',
+  'scanner.cancel': 'Cancelar',
   'mealForm.notes': 'Notas (opcional)',
   'mealForm.save': 'Guardar',
   'mealForm.cancel': 'Cancelar',

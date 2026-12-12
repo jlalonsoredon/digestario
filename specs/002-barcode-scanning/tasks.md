@@ -105,18 +105,18 @@ ficticios; el alimento guarda copia del nombre y código.
 
 ### Pruebas
 
-- [ ] T025 [P] [US1] Pruebas en `src/storage/repositories/meal-repository.test.ts` (ampliar): `create`/`update` guardan y devuelven `barcode`; rechazan uno no válido; aplican la regla de `barcode_name` en la misma transacción (FR-013, FR-014); cambiar después `off_product` o `barcode_name` no altera la toma
-- [ ] T026 [P] [US1] Pruebas RNTL en `src/screens/scanner/index.test.tsx` con el módulo simulado: explicación antes del permiso; `granted` monta la vista; `onBarcode` válido → vibra, `active=false`, devuelve el código normalizado; formato o dígito no válido → se ignora; `denied` y `never_ask_again` → mensaje, "Abrir ajustes" (`Linking.openSettings`) y "Escribir el código"; `onError` → mensaje (FR-002, FR-003, FR-006, FR-007)
-- [ ] T027 [P] [US1] Pruebas en `src/services/scan-result.test.ts`: canal para devolver el código de la ruta del escáner al formulario que lo pidió (petición con id; cancelar al volver sin código)
-- [ ] T028 [P] [US1] Pruebas RNTL en `src/components/food-item-input.test.tsx` y `src/screens/meal-form/index.test.tsx` (ampliar): "Escanear" en cada alimento, al crear y al editar; "Buscando…" mientras se resuelve; nombre rellenado y editable; la toma se guarda con `barcode`; escanear de nuevo cambia el código (FR-001, FR-012, FR-013)
+- [x] T025 [P] [US1] Pruebas en `src/storage/repositories/meal-repository.test.ts` (ampliar): `create`/`update` guardan y devuelven `barcode`; rechazan uno no válido; aplican la regla de `barcode_name` en la misma transacción (FR-013, FR-014); cambiar después `off_product` o `barcode_name` no altera la toma
+- [x] T026 [P] [US1] Pruebas RNTL en `src/screens/scanner/index.test.tsx` con el módulo simulado: explicación antes del permiso; `granted` monta la vista; `onBarcode` válido → vibra, `active=false`, devuelve el código normalizado; formato o dígito no válido → se ignora; `denied` y `never_ask_again` → mensaje, "Abrir ajustes" (`Linking.openSettings`) y "Escribir el código"; `onError` → mensaje (FR-002, FR-003, FR-006, FR-007)
+- [x] T027 [P] [US1] Pruebas en `src/services/scan-result.test.ts`: canal para devolver el código de la ruta del escáner al formulario que lo pidió (petición con id; cancelar al volver sin código)
+- [x] T028 [P] [US1] Pruebas RNTL en `src/components/food-item-input.test.tsx` y `src/screens/meal-form/index.test.tsx` (ampliar): "Escanear" en cada alimento, al crear y al editar; "Buscando…" mientras se resuelve; nombre rellenado y editable; la toma se guarda con `barcode`; escanear de nuevo cambia el código (FR-001, FR-012, FR-013)
 
 ### Implementación
 
-- [ ] T029 [US1] Implementar `BarcodeScannerView.kt` en el módulo: `PreviewView` + `LifecycleCameraController`, analizador con `zxingcpp.BarcodeReader` limitado a EAN-13, EAN-8, UPC-A y UPC-E, eventos `onBarcode` y `onError`, prop `active`, liberar la cámara al destruir la vista, sin guardar fotogramas (contracts/scanner.md, research R3)
-- [ ] T030 [US1] Ampliar `meal-repository.ts` y el dominio de tomas con `barcode` (pasa T025)
-- [ ] T031 [US1] Implementar `src/services/scan-result.ts` (pasa T027)
-- [ ] T032 [US1] Implementar `src/screens/scanner/` y la ruta `src/app/scanner.tsx`, con permiso (`PermissionsAndroid`) y vibración (pasa T026)
-- [ ] T033 [US1] Integrar en `food-item-input.tsx`, `meal-form` y las rutas de toma: "Escanear", `resolveBarcode` con `lookup-gate`, "Buscando…" (pasa T028); textos en `es.ts`
+- [x] T029 [US1] Implementar `BarcodeScannerView.kt` en el módulo: `PreviewView` + `LifecycleCameraController`, analizador con `zxingcpp.BarcodeReader` limitado a EAN-13, EAN-8, UPC-A y UPC-E, eventos `onBarcode` y `onError`, prop `active`, liberar la cámara al destruir la vista, sin guardar fotogramas (contracts/scanner.md, research R3)
+- [x] T030 [US1] Ampliar `meal-repository.ts` y el dominio de tomas con `barcode` (pasa T025)
+- [x] T031 [US1] Implementar `src/services/scan-result.ts` (pasa T027)
+- [x] T032 [US1] Implementar `src/screens/scanner/` y la ruta `src/app/scanner.tsx`, con permiso (`PermissionsAndroid`) y vibración (pasa T026)
+- [x] T033 [US1] Integrar en `food-item-input.tsx`, `meal-form` y las rutas de toma: "Escanear", `resolveBarcode` con `lookup-gate`, "Buscando…" (pasa T028); textos en `es.ts`
 - [ ] T034 [US1] Verificar en el móvil real: permiso, lectura de varios envases (SC-001), nombre (SC-002), guardado con ración y vibración; comprobar `npm run check:android-deps`
 
 **Checkpoint**: MVP de la función: escanear y guardar un producto en el móvil.
