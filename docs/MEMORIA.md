@@ -18,14 +18,14 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 - [x] Cierre (T057-T063): cargar un día con un año de datos < 100 ms en Node; textos sin
   palabras prohibidas; cabecera de la BD ilegible; copia de seguridad y transferencia entre
   dispositivos excluidas; sin tráfico propio (solo Metro por `lo`) ni datos en logcat.
-- [x] Especificación 2 (`specs/002-barcode-scanning`): escaneo y Open Food Facts, tras
-  entrevista de 16 preguntas; plan y 52 tareas (TDD).
-- [x] Spec 2, fases 1-8 (T001-T047): escáner propio (zxing-cpp 3.1.1 + CameraX 1.5.2, sin
-  ML Kit ni `datatransport`), migración 2, Open Food Facts con aviso y ajuste, "Escanear" y
-  "Escribir el código", mensajes y "Reintentar", nombres propios, ficha de producto y borrado
-  completo con productos; probado en un realme GT 6.
+- [x] Especificación 2 (`specs/002-barcode-scanning`): escaneo y Open Food Facts (entrevistas
+  de 16 y 14 preguntas); 63 tareas (TDD).
+- [x] Spec 2, fases 1-9: escáner propio (zxing-cpp 3.1.1 + CameraX 1.5.2, sin ML Kit), lectura
+  confirmada, migración 2, aviso y ajuste de consultas, nombres propios, ficha, borrado
+  completo y escáner a pantalla completa con linterna y panel de resultado; probado en un
+  realme GT 6.
 
-**Siguiente paso:** fase 9 de la spec 2 (T048-T052): cierre.
+**Siguiente paso:** fase 10 de la spec 2 (T048-T052): cierre.
 
 ## Decisiones
 
@@ -51,7 +51,8 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 | 2026-12-11 | `expo-file-system` como dependencia directa | Saber si existe el fichero de la BD al recuperar un borrado; módulo oficial, sus APIs de red no se usan |
 | 2026-12-12 | Plugin `with-no-data-extraction` y `expo-secure-store` con `configureAndroidBackup: false` | Sus reglas incluían preferencias compartidas en la copia; `allowBackup=false` no cubre la transferencia entre dispositivos (Android 12+) |
 | 2026-12-12 | Escáner propio con CameraX + ZXing, sin `expo-camera` ni ML Kit | ML Kit envía telemetría con un identificador de instalación, sin forma de desactivarla |
-| 2026-12-12 | Spec 2: aviso y ajuste de consultas, caché sin caducidad conservada, nombres propios por código, sin nutrientes ni imágenes, sin linterna | Decisiones de la entrevista |
+| 2026-12-12 | Spec 2: aviso y ajuste de consultas, caché sin caducidad conservada, nombres propios por código, sin nutrientes ni imágenes | Decisiones de la entrevista |
+| 2026-12-12 | Escáner a pantalla completa con panel propio (`Animated`), linterna, código en dos lecturas iguales y `minLineCount` 4 | Lecturas erróneas con dígito válido (bote curvo); `BottomSheet` de `@expo/ui` recortaba el contenido |
 | 2026-12-12 | Pruebas de una migración aplican solo hasta su versión (`migrate(db, { to })`); "BD migrada" se compara con `MIGRATIONS.length` | Que cada migración nueva no rompa las pruebas de las anteriores (decidido por el usuario) |
 | 2026-12-12 | Ficha: lista vacía de alérgenos o trazas = "Open Food Facts no indica ninguno" | Distinguirla de "Sin información" sin afirmar que no los contiene |
 | 2026-12-10 | No usar `supermemory`, `impeccable`, `web-design-guidelines` | Servicio externo de memoria; guías solo para web |
@@ -60,9 +61,8 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 
 - Confirmar el identificador del paquete Android antes de publicar.
 - `User-Agent` de Open Food Facts con la URL del repositorio: revisarlo si no es público.
-- Licencia y visibilidad del repositorio.
+- Licencia y visibilidad del repositorio; registrar dominios.
 - Versión mínima de Android.
-- Registrar dominios.
 - Antes de publicar, revisar permisos de la compilación de publicación: `SYSTEM_ALERT_WINDOW`
   (plantilla de Expo), `USE_BIOMETRIC`/`USE_FINGERPRINT` (`expo-secure-store`) y almacenamiento
   (hasta API 32). Red local y `datatransport` de Google solo están en la de desarrollo.

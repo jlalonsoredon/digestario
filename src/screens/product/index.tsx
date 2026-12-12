@@ -3,7 +3,9 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { PrimaryButton, SecondaryButton } from '@/components/buttons';
 import type { OffProduct } from '@/domain/off-product';
-import { t, tagLabel, type TextKey } from '@/i18n';
+import { t } from '@/i18n';
+
+import { Field, ProductComposition } from './details';
 
 export type RefreshResult =
   { status: 'updated'; product: OffProduct } | { status: 'not_found' | 'failed' | 'disabled' };
@@ -22,21 +24,6 @@ const REFRESH_ERROR = {
   failed: 'product.refreshFailed',
   disabled: 'product.refreshDisabled',
 } as const;
-
-function tags(list: string[] | null): string {
-  if (list === null) return t('product.noInformation');
-  if (list.length === 0) return t('product.noneListed');
-  return list.map(tagLabel).join(', ');
-}
-
-function Field({ label, value }: { label: TextKey; value: string | null }) {
-  return (
-    <View style={styles.field}>
-      <Text style={styles.label}>{t(label)}</Text>
-      <Text style={styles.value}>{value ?? t('product.noInformation')}</Text>
-    </View>
-  );
-}
 
 /** Read-only sheet of a scanned product (spec 2, FR-027, FR-028). */
 export function ProductScreen(props: Props) {
@@ -85,10 +72,7 @@ export function ProductScreen(props: Props) {
           {otherName !== null && <Field label="product.nameOther" value={otherName} />}
           <Field label="product.brands" value={product.brands} />
           <Field label="product.quantity" value={product.quantity} />
-          <Field label="product.ingredients" value={product.ingredientsText} />
-          <Field label="product.allergens" value={tags(product.allergens)} />
-          <Field label="product.traces" value={tags(product.traces)} />
-          <Text style={styles.attribution}>{t('product.attribution')}</Text>
+          <ProductComposition product={product} />
         </>
       )}
 
@@ -118,11 +102,7 @@ export function ProductScreen(props: Props) {
 const styles = StyleSheet.create({
   content: { padding: 16, gap: 12 },
   title: { fontSize: 22, fontWeight: '600' },
-  field: { gap: 2 },
-  label: { fontSize: 14, fontWeight: '600', color: '#555' },
-  value: { fontSize: 17, lineHeight: 24 },
   body: { fontSize: 17, lineHeight: 24 },
-  attribution: { fontSize: 14, color: '#555', marginTop: 8 },
   hint: { fontSize: 15, color: '#555' },
   error: { color: '#B3261E', fontSize: 16 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12, marginTop: 8 },

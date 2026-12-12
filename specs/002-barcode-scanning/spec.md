@@ -375,8 +375,11 @@ formulario.
   - **Consultas desactivadas**: el código y que están desactivadas; "Añadir sin nombre" y
     "Volver a escanear".
   Mientras se consulta, el panel muestra el código y "Buscando…". Sin imagen ni puntuación.
-- **FR-037**: El panel de un producto DEBE poder deslizarse hacia arriba hasta la ficha completa
-  (contenido de FR-027 y FR-028).
+- **FR-037**: El panel DEBE abrirse con la altura justa para la información básica y sus
+  botones, y el de un producto DEBE poder deslizarse hacia arriba hasta la ficha completa
+  (contenido de FR-027 y FR-028), que se puede desplazar. Deslizarlo hacia abajo lo recoge y,
+  recogido, lo cierra; el botón Atrás hace lo mismo. Para lectores de pantalla, la barra del
+  panel es también un botón "Ver la ficha completa" / "Ver menos".
 - **FR-038**: Con el panel abierto, la lectura DEBE estar pausada. "Volver a escanear" o cerrar
   el panel deslizándolo hacia abajo lo cierra y reanuda la lectura.
 - **FR-039**: "Añadir a la toma" DEBE cerrar el escáner y dar al alimento desde el que se abrió el

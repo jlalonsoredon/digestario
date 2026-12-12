@@ -34,7 +34,7 @@ Props: `lookup(code) → Promise<ScanOutcome>`, `onAdd(answer: ScanAnswer)`, `on
 - Cámara a pantalla completa con recuadro guía; arriba linterna (solo si `hasFlash`, empieza
   apagada) y "Cancelar"; "Escribir el código" abajo a los 10 s sin lectura, en el panel de no
   encontrado y desde el principio sin cámara o permiso (FR-007, FR-034, FR-035).
-- Panel (`result-panel.tsx`, research R9) con la variante de `ScanOutcome` y "Buscando…"
+- Panel (`result-panel.tsx`, sobre `components/bottom-sheet.tsx`, research R9) con la variante de `ScanOutcome` y "Buscando…"
   mientras llega (FR-036, FR-037). Lectura pausada mientras está abierto; "Volver a escanear"
   u `onDismiss` lo cierran, reanudan la lectura y descartan la respuesta pendiente (FR-022,
   FR-038). "Reintentar" vuelve a llamar a `lookup` (FR-019).

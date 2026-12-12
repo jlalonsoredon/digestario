@@ -185,34 +185,22 @@ describe('MealFormScreen', () => {
   });
 });
 
-describe('MealFormScreen · scanning (spec 2, FR-001, FR-012, FR-013)', () => {
+describe('MealFormScreen · scanning (spec 2, FR-001, FR-012, FR-013, FR-039)', () => {
   const CODE = '2000000000015'; // fictitious, GS1 internal range
   const OTHER = '2000000000022';
   const scanButton = (number: number) =>
     screen.getByRole('button', { name: t('mealForm.scan', { number }) });
 
-  function deferred<T>() {
-    let resolve: (value: T) => void = () => undefined;
-    const promise = new Promise<T>((done) => {
-      resolve = done;
-    });
-    return { promise, resolve };
+  /** The scanner's answer: the code with the panel's name, the code alone, or nothing. */
+  function scanning(answer: { code: string; name: string | null } | null) {
+    return { scanBarcode: jest.fn(async () => answer) };
   }
 
-  function scanning(code: string | null, name: string | null) {
-    return {
-      scanBarcode: jest.fn(async () => code),
-      resolveBarcode: jest.fn(async (_code: string) => ({ name })),
-    };
-  }
-
-  it('fills the name from a scanned code and saves the food with its code', async () => {
-    const scan = scanning(CODE, 'Galletas de prueba');
-    const { props, view } = setup(scan);
+  it('"Añadir a la toma" fills the name and saves the food with its code', async () => {
+    const { props, view } = setup(scanning({ code: CODE, name: 'Galletas de prueba' }));
     await view;
     await fireEvent.press(scanButton(1));
 
-    expect(scan.resolveBarcode).toHaveBeenCalledWith(CODE);
     expect(foodField(1).props.value).toBe('Galletas de prueba');
     await fireEvent.press(within(foodRow(0)).getByRole('radio', { name: t('portion.normal') }));
     await pressSave();
@@ -223,22 +211,22 @@ describe('MealFormScreen · scanning (spec 2, FR-001, FR-012, FR-013)', () => {
     );
   });
 
-  it('shows "Buscando…" while the name is being resolved', async () => {
-    const answer = deferred<{ name: string | null }>();
-    const { view } = setup({
-      scanBarcode: jest.fn(async () => CODE),
-      resolveBarcode: jest.fn(() => answer.promise),
-    });
+  it('"Añadir a la toma" replaces a name typed before', async () => {
+    const { props, view } = setup(scanning({ code: CODE, name: 'Galletas de prueba' }));
     await view;
+    await fireEvent.changeText(foodField(1), 'Lo que escribí');
     await fireEvent.press(scanButton(1));
-    expect(screen.getByText(t('mealForm.searching'))).toBeOnTheScreen();
-    await act(async () => answer.resolve({ name: 'Galletas de prueba' }));
-    expect(screen.queryByText(t('mealForm.searching'))).toBeNull();
     expect(foodField(1).props.value).toBe('Galletas de prueba');
+    await pressSave();
+    expect(props.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        items: [{ name: 'Galletas de prueba', portion: null, barcode: CODE }],
+      }),
+    );
   });
 
-  it('lets the proposed name be edited and keeps the code', async () => {
-    const { props, view } = setup(scanning(CODE, 'Galletas de prueba'));
+  it('lets the added name be edited and keeps the code', async () => {
+    const { props, view } = setup(scanning({ code: CODE, name: 'Galletas de prueba' }));
     await view;
     await fireEvent.press(scanButton(1));
     await fireEvent.changeText(foodField(1), 'Mis galletas');
@@ -248,8 +236,22 @@ describe('MealFormScreen · scanning (spec 2, FR-001, FR-012, FR-013)', () => {
     );
   });
 
-  it('keeps the code with an empty name to type when nothing is known', async () => {
-    const { props, view } = setup(scanning(CODE, null));
+  it('"Añadir sin nombre" links the code and keeps the name as it was', async () => {
+    const { props, view } = setup(scanning({ code: CODE, name: null }));
+    await view;
+    await fireEvent.changeText(foodField(1), 'Ñoquis de prueba');
+    await fireEvent.press(scanButton(1));
+    expect(foodField(1).props.value).toBe('Ñoquis de prueba');
+    await pressSave();
+    expect(props.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        items: [{ name: 'Ñoquis de prueba', portion: null, barcode: CODE }],
+      }),
+    );
+  });
+
+  it('"Añadir sin nombre" on an empty food leaves the name to type', async () => {
+    const { props, view } = setup(scanning({ code: CODE, name: null }));
     await view;
     await fireEvent.press(scanButton(1));
     expect(foodField(1).props.value).toBe('');
@@ -260,22 +262,30 @@ describe('MealFormScreen · scanning (spec 2, FR-001, FR-012, FR-013)', () => {
     );
   });
 
-  it('changes nothing when the scanner is closed without a code', async () => {
-    const scan = scanning(null, 'x');
-    const { props, view } = setup(scan);
+  it('changes nothing when the scanner is cancelled', async () => {
+    const { props, view } = setup(scanning(null));
     await view;
     await fireEvent.changeText(foodField(1), 'Pan');
     await fireEvent.press(scanButton(1));
-    expect(scan.resolveBarcode).not.toHaveBeenCalled();
     await pressSave();
     expect(props.save).toHaveBeenCalledWith(
       expect.objectContaining({ items: [{ name: 'Pan', portion: null }] }),
     );
   });
 
+  it('shows no lookup state under the foods: no "Buscando…", messages or "Reintentar" (FR-040)', async () => {
+    const { view } = setup(scanning({ code: CODE, name: null }));
+    await view;
+    await fireEvent.press(scanButton(1));
+    expect(screen.queryByText(t('panel.searching'))).toBeNull();
+    expect(screen.queryByText(t('panel.notFound'))).toBeNull();
+    expect(screen.queryByText(t('panel.failedNetwork'))).toBeNull();
+    expect(screen.queryByText(t('panel.disabled'))).toBeNull();
+    expect(screen.queryByRole('button', { name: t('panel.retry') })).toBeNull();
+  });
+
   it('scans each food on its own', async () => {
-    const scan = scanning(CODE, 'Galletas de prueba');
-    const { props, view } = setup(scan);
+    const { props, view } = setup(scanning({ code: CODE, name: 'Galletas de prueba' }));
     await view;
     await fireEvent.changeText(foodField(1), 'Café');
     await fireEvent.press(screen.getByRole('button', { name: t('mealForm.addFood') }));
@@ -292,7 +302,6 @@ describe('MealFormScreen · scanning (spec 2, FR-001, FR-012, FR-013)', () => {
   });
 
   it('offers scanning when editing, keeps a saved code and lets a new scan change it', async () => {
-    const scan = scanning(OTHER, 'Otras galletas');
     const initial = {
       id: 'meal-1',
       eatenAt: toRecordedTime(utc('2026-12-10T07:00:00Z')),
@@ -304,7 +313,10 @@ describe('MealFormScreen · scanning (spec 2, FR-001, FR-012, FR-013)', () => {
         { id: 'item-2', name: 'Café', portion: null },
       ],
     };
-    const { props, view } = setup({ initial, ...scan });
+    const { props, view } = setup({
+      initial,
+      ...scanning({ code: OTHER, name: 'Otras galletas' }),
+    });
     await view;
     await pressSave();
     expect(props.save).toHaveBeenLastCalledWith(
@@ -327,136 +339,28 @@ describe('MealFormScreen · scanning (spec 2, FR-001, FR-012, FR-013)', () => {
       }),
     );
   });
-});
-
-describe('MealFormScreen · unknown products and failed lookups (spec 2, FR-021, FR-022)', () => {
-  const CODE = '2000000000015'; // fictitious, GS1 internal range
-  type Answer = { name: string | null; status: 'found' | 'not_found' | 'failed' | 'disabled' };
-  const scanButton = (number: number) =>
-    screen.getByRole('button', { name: t('mealForm.scan', { number }) });
-  const retryButton = (number: number) =>
-    screen.queryByRole('button', { name: t('mealForm.retry', { number }) });
-
-  /** resolveBarcode whose answers the test releases one by one. */
-  function controlled() {
-    const pending: ((answer: Answer) => void)[] = [];
-    const resolveBarcode = jest.fn(
-      (_code: string) => new Promise<Answer>((resolve) => pending.push(resolve)),
-    );
-    const answer = async (value: Answer) => {
-      const next = pending.shift();
-      if (!next) throw new Error('no lookup waiting');
-      await act(async () => next(value));
-    };
-    return { scanBarcode: jest.fn(async () => CODE), resolveBarcode, answer };
-  }
-
-  it('says when Open Food Facts does not know the product and leaves the name to type', async () => {
-    const lookup = controlled();
-    const { props, view } = setup(lookup);
-    await view;
-    await fireEvent.press(scanButton(1));
-    await lookup.answer({ name: null, status: 'not_found' });
-
-    expect(within(foodRow(0)).getByText(t('mealForm.scanNotFound'))).toBeOnTheScreen();
-    expect(foodField(1).props.value).toBe('');
-    expect(retryButton(1)).toBeNull();
-    await fireEvent.changeText(foodField(1), 'Ñoquis de prueba');
-    expect(within(foodRow(0)).queryByText(t('mealForm.scanNotFound'))).toBeNull();
-    await pressSave();
-    expect(props.save).toHaveBeenCalledWith(
-      expect.objectContaining({
-        items: [{ name: 'Ñoquis de prueba', portion: null, barcode: CODE }],
-      }),
-    );
-  });
-
-  it('treats a known product without any name like an unknown one', async () => {
-    const lookup = controlled();
-    const { view } = setup(lookup);
-    await view;
-    await fireEvent.press(scanButton(1));
-    await lookup.answer({ name: null, status: 'found' });
-    expect(within(foodRow(0)).getByText(t('mealForm.scanNotFound'))).toBeOnTheScreen();
-  });
-
-  it('says when lookups are off and the code is not on the phone', async () => {
-    const lookup = controlled();
-    const { view } = setup(lookup);
-    await view;
-    await fireEvent.press(scanButton(1));
-    await lookup.answer({ name: null, status: 'disabled' });
-    expect(within(foodRow(0)).getByText(t('mealForm.scanNoLookup'))).toBeOnTheScreen();
-    expect(retryButton(1)).toBeNull();
-  });
-
-  it('on a failed lookup: message and "Reintentar", one new lookup per press', async () => {
-    const lookup = controlled();
-    const { view } = setup(lookup);
-    await view;
-    await fireEvent.press(scanButton(1));
-    await lookup.answer({ name: null, status: 'failed' });
-
-    expect(within(foodRow(0)).getByText(t('mealForm.scanFailed'))).toBeOnTheScreen();
-    const retry = retryButton(1);
-    expect(retry).not.toBeNull();
-    await fireEvent.press(retry!);
-    expect(lookup.resolveBarcode).toHaveBeenCalledTimes(2);
-    expect(lookup.resolveBarcode).toHaveBeenLastCalledWith(CODE);
-    // While it is being retried there is nothing to press again.
-    expect(retryButton(1)).toBeNull();
-    expect(screen.getByText(t('mealForm.searching'))).toBeOnTheScreen();
-
-    await lookup.answer({ name: 'Ñoquis de prueba', status: 'found' });
-    expect(foodField(1).props.value).toBe('Ñoquis de prueba');
-    expect(within(foodRow(0)).queryByText(t('mealForm.scanFailed'))).toBeNull();
-    expect(lookup.resolveBarcode).toHaveBeenCalledTimes(2); // no automatic retries
-  });
-
-  it('never overwrites what was typed before the answer arrived', async () => {
-    const lookup = controlled();
-    const { view } = setup(lookup);
-    await view;
-    await fireEvent.press(scanButton(1));
-    await fireEvent.changeText(foodField(1), 'Lo que escribí');
-    await lookup.answer({ name: 'Ñoquis de prueba', status: 'found' });
-    expect(foodField(1).props.value).toBe('Lo que escribí');
-  });
-
-  it('an answer for a removed food fills no other food', async () => {
-    const lookup = controlled();
-    const { view } = setup(lookup);
-    await view;
-    await fireEvent.press(screen.getByRole('button', { name: t('mealForm.addFood') }));
-    await fireEvent.changeText(foodField(2), 'Café');
-    await fireEvent.press(scanButton(1));
-    await fireEvent.press(
-      screen.getByRole('button', { name: t('mealForm.removeFood', { number: 1 }) }),
-    );
-    await lookup.answer({ name: 'Ñoquis de prueba', status: 'found' });
-    expect(foodField(1).props.value).toBe('Café');
-    expect(screen.queryByDisplayValue('Ñoquis de prueba')).toBeNull();
-  });
 
   it('an answer after the form is closed changes nothing and does not fail', async () => {
-    const lookup = controlled();
-    const { props, view } = setup(lookup);
+    let answer: (value: { code: string; name: string | null } | null) => void = () => undefined;
+    const scanBarcode = jest.fn(
+      () => new Promise<{ code: string; name: string | null } | null>((r) => (answer = r)),
+    );
+    const { props, view } = setup({ scanBarcode });
     const rendered = await view;
     await fireEvent.press(scanButton(1));
     await rendered.unmount();
-    await expect(
-      lookup.answer({ name: 'Ñoquis de prueba', status: 'found' }),
-    ).resolves.toBeUndefined();
+    await act(async () => answer({ code: CODE, name: 'Galletas de prueba' }));
     expect(props.save).not.toHaveBeenCalled();
   });
 
   it('picking a suggestion unlinks the food from the code (FR-015)', async () => {
-    const lookup = controlled();
     const searchSuggestions = jest.fn(async () => ['Ñoquis caseros']);
-    const { props, view } = setup({ ...lookup, searchSuggestions });
+    const { props, view } = setup({
+      ...scanning({ code: CODE, name: 'Ñoquis de prueba' }),
+      searchSuggestions,
+    });
     await view;
     await fireEvent.press(scanButton(1));
-    await lookup.answer({ name: 'Ñoquis de prueba', status: 'found' });
     await fireEvent.changeText(foodField(1), 'Ñoq');
     await fireEvent.press(await screen.findByRole('button', { name: 'Ñoquis caseros' }));
     await pressSave();
@@ -472,11 +376,7 @@ describe('MealFormScreen · product sheet (spec 2, FR-027)', () => {
   it('opens the sheet of a scanned food with its code', async () => {
     const showProduct = jest.fn();
     const { view } = setup({
-      scanBarcode: jest.fn(async () => CODE),
-      resolveBarcode: jest.fn(async () => ({
-        name: 'Galletas de prueba',
-        status: 'found' as const,
-      })),
+      scanBarcode: jest.fn(async () => ({ code: CODE, name: 'Galletas de prueba' })),
       showProduct,
     });
     await view;

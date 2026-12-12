@@ -26,15 +26,9 @@ describe('FoodItemInput · scanning (spec 2, FR-001)', () => {
     expect(props.onScan).toHaveBeenCalledTimes(1);
   });
 
-  it('shows that the name is being looked for', async () => {
-    await setup({ resolving: true }).rendering;
-    expect(screen.getByText(t('mealForm.searching'))).toBeOnTheScreen();
-  });
-
   it('shows nothing about scanning when the form gives no way to scan', async () => {
     await setup({ onScan: undefined }).rendering;
     expect(screen.queryByRole('button', { name: t('mealForm.scan', { number: 2 }) })).toBeNull();
-    expect(screen.queryByText(t('mealForm.searching'))).toBeNull();
   });
 });
 

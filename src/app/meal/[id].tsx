@@ -15,7 +15,7 @@ const SUGGESTION_LIMIT = 5;
 export default function EditMealRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { meals, suggestions } = useRepositories();
-  const { scanBarcode, resolveBarcode } = useBarcodeLookup();
+  const { scanBarcode } = useBarcodeLookup();
   const [meal, setMeal] = useState<Meal | null | undefined>(undefined);
   const [initialTime] = useState(() => deviceRecordedTime());
 
@@ -45,7 +45,6 @@ export default function EditMealRoute() {
           searchSuggestions={(text) => suggestions.search(text, SUGGESTION_LIMIT)}
           hideSuggestion={(name) => suggestions.hide(name)}
           scanBarcode={scanBarcode}
-          resolveBarcode={resolveBarcode}
           showProduct={(code) =>
             router.push({ pathname: '/product/[barcode]', params: { barcode: code } })
           }

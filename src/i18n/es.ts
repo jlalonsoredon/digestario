@@ -70,13 +70,6 @@ export const es = {
   'mealForm.scan': 'Escanear el alimento {number}',
   'mealForm.scanShort': 'Escanear',
   'mealForm.searching': 'Buscando…',
-  'mealForm.scanNotFound': 'Open Food Facts no tiene el nombre de este producto. Escríbelo tú.',
-  'mealForm.scanFailed':
-    'No se ha podido consultar Open Food Facts. Escribe el nombre o vuelve a intentarlo.',
-  'mealForm.scanNoLookup':
-    'Este código no está en el móvil y las consultas a Open Food Facts están desactivadas. Escribe el nombre.',
-  'mealForm.retry': 'Reintentar la consulta del alimento {number}',
-  'mealForm.retryShort': 'Reintentar',
   'mealForm.showProduct': 'Ver el producto del alimento {number}',
   'mealForm.showProductShort': 'Ver producto',
 
@@ -128,6 +121,24 @@ export const es = {
   'scanner.typeCode': 'Escribir el código',
   'scanner.cameraUnavailable': 'No se puede usar la cámara. Puedes escribir el código.',
   'scanner.cancel': 'Cancelar',
+  'scanner.torchOn': 'Encender la linterna',
+  'scanner.torchOff': 'Apagar la linterna',
+
+  'sheet.expand': 'Ver la ficha completa',
+  'sheet.collapse': 'Ver menos',
+
+  'panel.searching': 'Buscando…',
+  'panel.add': 'Añadir a la toma',
+  'panel.addWithoutName': 'Añadir sin nombre',
+  'panel.rescan': 'Volver a escanear',
+  'panel.retry': 'Reintentar',
+  'panel.noName': 'Producto sin nombre',
+  'panel.notFound': 'Open Food Facts no tiene este código',
+  'panel.checkCode': 'Comprueba que coincide con el número bajo las barras',
+  'panel.failedNetwork': 'No se ha podido conectar con Open Food Facts.',
+  'panel.failedTimeout': 'Open Food Facts no ha respondido a tiempo.',
+  'panel.failedServer': 'Open Food Facts no ha podido atender la consulta.',
+  'panel.disabled': 'Las consultas a Open Food Facts están desactivadas.',
 
   'manualEntry.title': 'Escribir el código',
   'manualEntry.field': 'Código de barras',

@@ -8,8 +8,9 @@ class BarcodeScannerModule : Module() {
     Name("BarcodeScanner")
 
     View(BarcodeScannerView::class) {
-      Events("onBarcode", "onError")
+      Events("onBarcode", "onError", "onReady")
       Prop("active") { view: BarcodeScannerView, active: Boolean -> view.setActive(active) }
+      Prop("torch") { view: BarcodeScannerView, torch: Boolean -> view.setTorch(torch) }
       OnViewDestroys { view: BarcodeScannerView -> view.release() }
     }
   }

@@ -102,18 +102,19 @@ documentación de Open Food Facts. Lo que se dedujo sin probar se marca como tal
 
 ## R9. Panel de resultado (revisión 2026-12-12, US7)
 
-- **Decisión**: `BottomSheet` universal de `@expo/ui` (ya es dependencia desde la función 1),
-  con `snapPoints={['half', 'full']}`: en Android es el `ModalBottomSheet` de Material 3, que se
-  abre a media pantalla, se desliza hasta pantalla completa (ficha completa, FR-037) y se cierra
-  hacia abajo, con Atrás o tocando fuera (`onDismiss` = "Volver a escanear", FR-038). Los hijos
-  son vistas de React Native. `scrimColor` transparente para seguir viendo la cámara.
-- **Motivo**: cubre el gesto pedido sin dependencias nuevas; la guía de Expo recomienda
-  `@expo/ui` para paneles inferiores antes que librerías como `@gorhom/bottom-sheet` (que
-  arrastraría Reanimated y Gesture Handler).
-- **Limitación aceptada**: en Android solo hay dos alturas (media y completa); el panel no se
-  ajusta a su contenido. La apariencia se revisará más adelante (spec, Assumptions).
-- **Pruebas**: en Jest se sustituye por una vista que muestra los hijos si `isPresented` y
-  expone `onDismiss`, como ya se hace con los selectores de `@expo/ui`.
+- **Decisión**: panel propio en `src/components/bottom-sheet.tsx` con `Animated` y
+  `PanResponder` de React Native: se coloca sobre la cámara, se abre a la altura medida de su
+  cabecera (información básica y botones), se arrastra hasta casi toda la pantalla para la
+  ficha completa (con `ScrollView`) y hacia abajo se recoge o se cierra (`onDismiss` =
+  "Volver a escanear", FR-037, FR-038). Atrás (`BackHandler`) recoge y luego cierra. La regla
+  de a qué posición va al soltar es una función pura (`settleSheet`) probada aparte.
+- **Descartado tras probarlo en el móvil**: el `BottomSheet` de `@expo/ui` (Material 3). En
+  Android solo tiene media altura y altura completa, no se ajusta al contenido, y recortaba las
+  vistas de React Native (título cortado a lo ancho; código, botones e ingredientes sin
+  mostrar). `@gorhom/bottom-sheet` exigiría Reanimated y Gesture Handler (dependencias nuevas).
+- **Pruebas**: el panel se prueba solo (posiciones, Atrás, botón accesible); en las pruebas de
+  la pantalla y del panel de resultado se sustituye por una vista que muestra cabecera y
+  contenido y expone `onDismiss`.
 
 ## R10. Linterna (revisión 2026-12-12, FR-035)
 

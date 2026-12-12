@@ -14,9 +14,17 @@ export interface ScannerErrorEvent {
   code: 'camera_unavailable';
 }
 
+export interface ScannerReadyEvent {
+  /** Whether the phone has a flash for the torch (spec 2, FR-035). */
+  hasFlash: boolean;
+}
+
 export interface BarcodeScannerViewProps extends ViewProps {
   /** While true, camera frames are analysed; false stops reading. */
   active: boolean;
+  /** Flash on or off; ignored when the phone has none. */
+  torch: boolean;
+  onReady?: (event: NativeSyntheticEvent<ScannerReadyEvent>) => void;
   onBarcode?: (event: NativeSyntheticEvent<BarcodeEvent>) => void;
   onError?: (event: NativeSyntheticEvent<ScannerErrorEvent>) => void;
 }

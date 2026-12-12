@@ -19,6 +19,7 @@ import {
 } from '@/domain/meal';
 import { type Instant, localDateOf, localTimeOf, type RecordedTime } from '@/domain/time';
 import { errorText, formatHourMinute, formatLocalDate, t } from '@/i18n';
+import type { ScanAnswer } from '@/services/scan-result';
 import type { Meal } from '@/storage/repositories/meal-repository';
 
 interface Props {
@@ -36,27 +37,11 @@ interface Props {
   /** Present when editing: deletes the meal for good (FR-026). */
   deleteRecord?: () => Promise<void>;
   onDeleted?: () => void;
-  /** Opens the scanner; resolves with the normalized code, or null if closed (spec 2). */
-  scanBarcode?: () => Promise<string | null>;
-  /** Name proposed for a code (FR-011); null when it has to be typed. */
-  resolveBarcode?: (code: string) => Promise<BarcodeAnswer>;
+  /** Opens the scanner; resolves with the panel's answer, or null if cancelled (FR-039). */
+  scanBarcode?: () => Promise<ScanAnswer | null>;
   /** Opens the product sheet of a code (FR-027). */
   showProduct?: (code: string) => void;
 }
-
-/** What resolving a code gave; `status` says why a name is missing (FR-021). */
-export interface BarcodeAnswer {
-  name: string | null;
-  status?: 'found' | 'not_found' | 'failed' | 'disabled';
-}
-
-type ScanIssue = 'not_found' | 'failed' | 'disabled';
-
-const ISSUE_TEXT = {
-  not_found: 'mealForm.scanNotFound',
-  failed: 'mealForm.scanFailed',
-  disabled: 'mealForm.scanNoLookup',
-} as const;
 
 interface FoodRow {
   key: number;
@@ -64,11 +49,6 @@ interface FoodRow {
   portion: Portion | null;
   /** Code the food was filled from (FR-013). */
   barcode?: string;
-  resolving?: boolean;
-  /** Typed since the last scan: a late answer must not overwrite it (FR-022). */
-  nameTouched?: boolean;
-  /** Why the name has to be typed, until the user types it. */
-  issue?: ScanIssue;
 }
 
 const TYPE_OPTIONS: readonly SelectOption<MealType>[] = [
@@ -101,8 +81,6 @@ export function MealFormScreen(props: Props) {
   const [saving, setSaving] = useState(false);
   const [confirming, setConfirming] = useState<'delete' | 'removeLast' | null>(null);
   const [deleting, setDeleting] = useState(false);
-  /** Latest scan of each row: only its answer may fill the name. */
-  const scans = useRef(new Map<number, number>());
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -110,8 +88,7 @@ export function MealFormScreen(props: Props) {
       mounted.current = false;
     };
   }, []);
-  const { scanBarcode, resolveBarcode } = props;
-  const canScan = scanBarcode !== undefined && resolveBarcode !== undefined;
+  const { scanBarcode } = props;
   /** Only a saved meal can be deleted. */
   const canDelete = initial !== undefined && props.deleteRecord !== undefined;
 
@@ -152,39 +129,13 @@ export function MealFormScreen(props: Props) {
     setRows((current) => current.map((row) => (row.key === key ? { ...row, ...change } : row)));
   }
 
+  /** The scanner hands back the code, with the name to put in or none (FR-039, FR-040). */
   async function scan(key: number) {
     if (!scanBarcode) return;
-    const code = await scanBarcode();
-    if (code === null) return;
-    updateRow(key, { barcode: code, nameTouched: false });
-    await resolve(key, code);
-  }
-
-  /** Asks for the name of `code` once: on a scan or a "Reintentar" press (FR-019). */
-  async function resolve(key: number, code: string) {
-    if (!resolveBarcode) return;
-    const attempt = (scans.current.get(key) ?? 0) + 1;
-    scans.current.set(key, attempt);
-    updateRow(key, { resolving: true, issue: undefined });
-
-    let answer: BarcodeAnswer;
-    try {
-      answer = await resolveBarcode(code);
-    } catch {
-      answer = { name: null, status: 'failed' };
-    }
-    // A newer scan or retry of this food, or the food is gone: this answer is stale.
-    if (!mounted.current || scans.current.get(key) !== attempt) return;
-    const { name } = answer;
-    const issue: ScanIssue | undefined =
-      name !== null ? undefined : answer.status === 'found' ? 'not_found' : answer.status;
-    setRows((current) =>
-      current.map((row) => {
-        if (row.key !== key) return row;
-        if (row.nameTouched) return { ...row, resolving: false };
-        return { ...row, resolving: false, name: name ?? row.name, issue };
-      }),
-    );
+    const answer = await scanBarcode();
+    if (answer === null || !mounted.current) return;
+    const { code, name } = answer;
+    updateRow(key, name === null ? { barcode: code } : { barcode: code, name });
   }
 
   function showProductFor(row: FoodRow): (() => void) | undefined {
@@ -192,12 +143,6 @@ export function MealFormScreen(props: Props) {
     const { showProduct } = props;
     if (code === undefined || !showProduct) return undefined;
     return () => showProduct(code);
-  }
-
-  function retryFor(row: FoodRow): (() => void) | undefined {
-    const code = row.barcode;
-    if (row.issue !== 'failed' || code === undefined) return undefined;
-    return () => void resolve(row.key, code);
   }
 
   async function submit() {
@@ -270,25 +215,16 @@ export function MealFormScreen(props: Props) {
           index={index}
           name={row.name}
           portion={row.portion}
-          onChangeName={(name) => updateRow(row.key, { name, nameTouched: true, issue: undefined })}
+          onChangeName={(name) => updateRow(row.key, { name })}
           onPickSuggestion={(name) =>
             // A suggestion is a food from the history, not this product (FR-015).
-            updateRow(row.key, {
-              name,
-              barcode: undefined,
-              nameTouched: true,
-              issue: undefined,
-              resolving: false,
-            })
+            updateRow(row.key, { name, barcode: undefined })
           }
           onChangePortion={(portion) => updateRow(row.key, { portion })}
           onRemove={rows.length > 1 || canDelete ? () => removeRow(row.key) : undefined}
           searchSuggestions={props.searchSuggestions}
           hideSuggestion={props.hideSuggestion}
-          onScan={canScan ? () => void scan(row.key) : undefined}
-          resolving={row.resolving}
-          scanNotice={row.issue ? t(ISSUE_TEXT[row.issue]) : null}
-          onRetry={retryFor(row)}
+          onScan={scanBarcode ? () => void scan(row.key) : undefined}
           onShowProduct={showProductFor(row)}
         />
       ))}

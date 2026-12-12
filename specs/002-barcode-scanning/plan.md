@@ -136,7 +136,7 @@ src/
 │   └── use-barcode-lookup.ts     # + lookupForPanel; resolveBarcode deja de usarse en el formulario
 ├── screens/
 │   ├── scanner/index.tsx         # Pantalla completa, linterna, 10 s, panel, pausa
-│   ├── scanner/result-panel.tsx  # BottomSheet de @expo/ui con las variantes (nuevo)
+│   ├── scanner/result-panel.tsx  # Variantes del panel (nuevo)
 │   └── product/                  # Detalle reutilizable por el panel deslizado
 └── components/food-item-input.tsx  # − "Buscando…", mensajes y "Reintentar"
 ```
@@ -144,7 +144,7 @@ src/
 - El formulario solo recibe `ScanAnswer`: desaparecen `resolveBarcode`, el estado de consulta
   por fila y sus pruebas, sustituidas por las del escáner y el panel (FR-040). Sin cambios en
   el esquema ni en el borrado completo: no hay datos nuevos.
-- Sin dependencias nuevas (R9). La linterna obliga a recompilar el cliente de desarrollo.
+- `src/components/bottom-sheet.tsx`: panel deslizable propio (R9). Sin dependencias nuevas. La linterna obliga a recompilar el cliente de desarrollo.
 
 ## Riesgos y verificaciones
 

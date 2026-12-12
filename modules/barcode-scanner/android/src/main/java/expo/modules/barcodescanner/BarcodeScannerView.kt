@@ -23,6 +23,7 @@ import zxingcpp.BarcodeReader
 class BarcodeScannerView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
   private val onBarcode by EventDispatcher()
   private val onError by EventDispatcher()
+  private val onReady by EventDispatcher()
 
   // React Native does not measure native children: let Android lay out the preview, or its
   // surface is never created and the camera session cannot start.
@@ -43,6 +44,7 @@ class BarcodeScannerView(context: Context, appContext: AppContext) : ExpoView(co
   private var controller: LifecycleCameraController? = null
 
   @Volatile private var active = false
+  private var torch = false
 
   init {
     addView(preview, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -50,6 +52,18 @@ class BarcodeScannerView(context: Context, appContext: AppContext) : ExpoView(co
 
   fun setActive(value: Boolean) {
     active = value
+  }
+
+  /** Flash on or off (spec 2, FR-035, research R10); a failure is ignored and reading goes on. */
+  fun setTorch(value: Boolean) {
+    torch = value
+    applyTorch()
+  }
+
+  private fun applyTorch() {
+    val camera = controller ?: return
+    if (camera.cameraInfo?.hasFlashUnit() != true) return
+    runCatching { camera.enableTorch(torch) }
   }
 
   override fun onAttachedToWindow() {
@@ -82,7 +96,12 @@ class BarcodeScannerView(context: Context, appContext: AppContext) : ExpoView(co
       camera.initializationFuture.addListener(
         {
           val ready = runCatching { camera.initializationFuture.get() }.isSuccess
-          if (!ready || !camera.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)) cameraUnavailable()
+          if (!ready || !camera.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)) {
+            cameraUnavailable()
+          } else {
+            onReady(mapOf("hasFlash" to (camera.cameraInfo?.hasFlashUnit() == true)))
+            applyTorch()
+          }
         },
         ContextCompat.getMainExecutor(context),
       )
@@ -106,9 +125,10 @@ class BarcodeScannerView(context: Context, appContext: AppContext) : ExpoView(co
     post { onError(mapOf("code" to "camera_unavailable")) }
   }
 
-  /** Frees the camera and the analysis thread; called when the view goes away. */
+  /** Frees the camera and the analysis thread; called when the view goes away (the flash too). */
   fun release() {
     active = false
+    torch = false
     controller?.let {
       it.clearImageAnalysisAnalyzer()
       it.unbind()

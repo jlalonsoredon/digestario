@@ -37,5 +37,13 @@ export function createAnswerChannel<T>(): AnswerChannel<T> {
   };
 }
 
-/** Scanned or typed code, normalized. */
-export const scanChannel = createAnswerChannel<string>();
+/**
+ * What the scanner hands back to the food it was opened from (spec 2, FR-039): the normalized
+ * code with the panel's name ("Añadir a la toma") or with `null` ("Añadir sin nombre").
+ */
+export interface ScanAnswer {
+  code: string;
+  name: string | null;
+}
+
+export const scanChannel = createAnswerChannel<ScanAnswer>();
