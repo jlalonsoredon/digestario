@@ -47,6 +47,14 @@ export const es = {
   'diary.addMeal': 'Añadir toma',
 
   'mealForm.title': 'Nueva toma',
+  'mealForm.editTitle': 'Editar toma',
+  'mealForm.delete': 'Eliminar toma',
+  'mealForm.deleteQuestion': '¿Eliminar esta toma? Se borrará para siempre.',
+  'mealForm.removeLastQuestion':
+    'Una toma necesita al menos un alimento. ¿Quieres eliminar la toma entera?',
+  'mealForm.deleteConfirm': 'Eliminar la toma',
+  'mealForm.deleteError': 'No se ha podido eliminar. Inténtalo de nuevo.',
+  'mealForm.hideSuggestion': 'Dejar de sugerir «{name}»',
   'mealForm.when': 'Fecha y hora',
   'mealForm.date': 'Fecha',
   'mealForm.time': 'Hora',
@@ -77,6 +85,9 @@ export const es = {
   'diary.symptom.autoClosed': 'cerrado automáticamente',
 
   'diary.settings': 'Ajustes',
+  'diary.goToDate': 'Ir a una fecha',
+
+  'confirm.cancel': 'Cancelar',
 
   'day.status.with_symptoms': 'Día con síntomas',
   'day.status.symptom_free': 'Día sin molestias',
@@ -114,6 +125,10 @@ export const es = {
 
   'symptomForm.title': 'Nuevo síntoma',
   'symptomForm.editTitle': 'Editar síntoma',
+  'symptomForm.delete': 'Eliminar síntoma',
+  'symptomForm.deleteQuestion': '¿Eliminar este síntoma? Se borrará para siempre.',
+  'symptomForm.deleteConfirm': 'Eliminar el síntoma',
+  'symptomForm.deleteError': 'No se ha podido eliminar. Inténtalo de nuevo.',
   'symptomForm.type': 'Tipo de síntoma',
   'symptomForm.type.none': 'Elige el tipo',
   'symptomForm.otherDescription': 'Descripción breve',

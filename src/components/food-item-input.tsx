@@ -14,6 +14,8 @@ interface Props {
   onChangePortion: (portion: Portion | null) => void;
   onRemove?: () => void;
   searchSuggestions: (text: string) => Promise<string[]>;
+  /** Long-pressing a suggestion offers to stop suggesting it (FR-010). */
+  hideSuggestion?: (name: string) => Promise<void>;
 }
 
 const SUGGESTION_LIMIT = 5;
@@ -23,6 +25,7 @@ export function FoodItemInput(props: Props) {
   const number = props.index + 1;
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const lastSearch = useRef(0);
+  const [offeringHide, setOfferingHide] = useState<string | null>(null);
 
   function changeName(text: string) {
     props.onChangeName(text);
@@ -40,7 +43,18 @@ export function FoodItemInput(props: Props) {
   function pick(name: string) {
     lastSearch.current += 1; // drop answers still on their way
     setSuggestions([]);
+    setOfferingHide(null);
     props.onChangeName(name);
+  }
+
+  async function hide(name: string) {
+    setOfferingHide(null);
+    try {
+      await props.hideSuggestion?.(name);
+      setSuggestions((current) => current.filter((suggestion) => suggestion !== name));
+    } catch {
+      // Nothing changes: the suggestion stays and can be hidden again.
+    }
   }
 
   return (
@@ -76,11 +90,24 @@ export function FoodItemInput(props: Props) {
               accessibilityRole="button"
               accessibilityLabel={name}
               onPress={() => pick(name)}
+              onLongPress={props.hideSuggestion ? () => setOfferingHide(name) : undefined}
               style={styles.suggestion}
             >
               <Text>{name}</Text>
             </Pressable>
           ))}
+          {offeringHide !== null && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('mealForm.hideSuggestion', { name: offeringHide })}
+              onPress={() => void hide(offeringHide)}
+              style={styles.hide}
+            >
+              <Text style={styles.hideText}>
+                {t('mealForm.hideSuggestion', { name: offeringHide })}
+              </Text>
+            </Pressable>
+          )}
         </View>
       )}
 
@@ -124,6 +151,8 @@ const styles = StyleSheet.create({
   removeText: { fontSize: 24 },
   suggestions: { gap: 4 },
   suggestion: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
+  hide: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
+  hideText: { color: '#B3261E', fontWeight: '600' },
   portions: { flexDirection: 'row', gap: 8 },
   chip: {
     minHeight: 40,

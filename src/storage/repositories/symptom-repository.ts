@@ -46,6 +46,7 @@ export interface SymptomRepository {
   create(input: SymptomInput, options?: SaveOptions): Promise<Symptom>;
   get(id: string): Promise<Symptom | null>;
   update(id: string, input: SymptomInput, options?: SaveOptions): Promise<Symptom>;
+  delete(id: string): Promise<void>;
   listByLocalDate(date: LocalDate): Promise<Symptom[]>;
   /** Closes symptoms ongoing for 10 h or more (FR-016). Returns how many were closed. */
   autoCloseOverdue(now: Instant): Promise<number>;
@@ -160,6 +161,10 @@ export function createSymptomRepository(db: SqlDriver, deps: RepositoryDeps): Sy
         return { id, ...valid, autoClosed };
       });
       return updated;
+    },
+
+    async delete(id) {
+      await db.run('DELETE FROM symptom WHERE id = ?', [id]);
     },
 
     async listByLocalDate(date) {

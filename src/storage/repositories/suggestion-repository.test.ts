@@ -77,3 +77,25 @@ describe('SuggestionRepository.search (FR-008, FR-009)', () => {
     expect(await suggestions.search('_', 10)).toEqual([]);
   });
 });
+
+describe('SuggestionRepository.hide (FR-010)', () => {
+  it('stops suggesting a food without changing the records that use it', async () => {
+    const { db, suggestions } = await setup([
+      ['2026-12-01T08:00:00Z', 'Yogurr'],
+      ['2026-12-02T08:00:00Z', 'Yogur natural'],
+    ]);
+    await suggestions.hide('  YOGURR ');
+
+    expect(await suggestions.search('yog', 10)).toEqual(['Yogur natural']);
+    const names = await db.all<{ name: string }>('SELECT name FROM meal_item ORDER BY name');
+    expect(names.map((row) => row.name)).toEqual(['Yogur natural', 'Yogurr']);
+  });
+
+  it('hiding twice is harmless', async () => {
+    const { db, suggestions } = await setup([['2026-12-01T08:00:00Z', 'Yogurr']]);
+    await suggestions.hide('Yogurr');
+    await suggestions.hide('yogurr');
+    const row = await db.get<{ n: number }>('SELECT COUNT(*) AS n FROM hidden_food_suggestion');
+    expect(row?.n).toBe(1);
+  });
+});

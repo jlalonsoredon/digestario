@@ -191,17 +191,17 @@ fecha concreta y ocultar una sugerencia mal escrita.
 
 ### Tests for User Story 6 ⚠️
 
-- [ ] T049 [P] [US6] Pruebas de `src/storage/repositories/meal-repository.test.ts` (ampliación): `update` reemplaza alimentos manteniendo ≥ 1; `delete` borra en cascada; ambos limpian `hidden_food_suggestion` sin uso (FR-011)
-- [ ] T050 [P] [US6] Pruebas de `src/storage/repositories/symptom-repository.test.ts` (ampliación): `update` (incluida la corrección del fin que pone `symptom.auto_closed = 0`) y `delete`
-- [ ] T051 [P] [US6] Pruebas de `src/storage/repositories/suggestion-repository.test.ts` (ampliación): `hide` oculta sin tocar registros
-- [ ] T052 [P] [US6] Pruebas de `src/screens/meal-form/edit.test.tsx` y `src/screens/symptom-form/edit.test.tsx` (RNTL): editar; quitar el último alimento pregunta si eliminar la toma; eliminar pide confirmación y cancelar no borra; cambiar la hora a otro día mueve el registro
-- [ ] T053 [P] [US6] Pruebas de `src/screens/diary/index.test.tsx` (ampliación): ir a una fecha concreta, sin fechas futuras
+- [x] T049 [P] [US6] Pruebas de `src/storage/repositories/meal-repository.test.ts` (ampliación): `update` reemplaza alimentos manteniendo ≥ 1; `delete` borra en cascada; ambos limpian `hidden_food_suggestion` sin uso (FR-011)
+- [x] T050 [P] [US6] Pruebas de `src/storage/repositories/symptom-repository.test.ts` (ampliación): `update` (incluida la corrección del fin que pone `symptom.auto_closed = 0`) y `delete`
+- [x] T051 [P] [US6] Pruebas de `src/storage/repositories/suggestion-repository.test.ts` (ampliación): `hide` oculta sin tocar registros
+- [x] T052 [P] [US6] Pruebas de `src/screens/meal-form/edit.test.tsx` y `src/screens/symptom-form/edit.test.tsx` (RNTL): editar; quitar el último alimento pregunta si eliminar la toma; eliminar pide confirmación y cancelar no borra; cambiar la hora a otro día mueve el registro
+- [x] T053 [P] [US6] Pruebas de `src/screens/diary/index.test.tsx` (ampliación): ir a una fecha concreta, sin fechas futuras
 
 ### Implementation for User Story 6
 
-- [ ] T054 [US6] Implementar `update`/`delete` en `meal-repository.ts` y `symptom-repository.ts`, y `hide` en `suggestion-repository.ts`
-- [ ] T055 [US6] Modo edición en `src/screens/meal-form/index.tsx` y `src/screens/symptom-form/index.tsx`, rutas `src/app/meal/[id].tsx` y `src/app/symptom/[id].tsx`, pulsación larga para ocultar sugerencias en `src/components/food-item-input.tsx`
-- [ ] T056 [US6] Selector de fecha concreta en `src/screens/diary/index.tsx` con `@expo/ui`
+- [x] T054 [US6] Implementar `update`/`delete` en `meal-repository.ts` y `symptom-repository.ts`, y `hide` en `suggestion-repository.ts`
+- [x] T055 [US6] Modo edición en `src/screens/meal-form/index.tsx` y `src/screens/symptom-form/index.tsx`, rutas `src/app/meal/[id].tsx` y `src/app/symptom/[id].tsx`, pulsación larga para ocultar sugerencias en `src/components/food-item-input.tsx`
+- [x] T056 [US6] Selector de fecha concreta en `src/screens/diary/index.tsx` con `@expo/ui`
 
 **Checkpoint**: todas las historias completas.
 

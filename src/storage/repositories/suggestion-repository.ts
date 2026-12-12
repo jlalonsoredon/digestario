@@ -5,9 +5,14 @@ import type { SqlDriver } from '../sql-driver';
 export interface SuggestionRepository {
   /** Foods from the user's own history containing the text (FR-008, FR-009). */
   search(text: string, limit: number): Promise<string[]>;
+  /** Stops suggesting a food; the records that use it are not changed (FR-010). */
+  hide(name: string): Promise<void>;
 }
 
-export function createSuggestionRepository(db: SqlDriver): SuggestionRepository {
+export function createSuggestionRepository(
+  db: SqlDriver,
+  deps: { now: () => number } = { now: () => Date.now() },
+): SuggestionRepository {
   return {
     async search(text, limit) {
       const needle = normalizeFoodName(text);
@@ -33,6 +38,16 @@ export function createSuggestionRepository(db: SqlDriver): SuggestionRepository 
         [needle, limit],
       );
       return rows.map((row) => row.name);
+    },
+
+    async hide(name) {
+      const normalized = normalizeFoodName(name);
+      if (normalized === '') return;
+      await db.run(
+        `INSERT INTO hidden_food_suggestion (name_normalized, hidden_at_utc) VALUES (?, ?)
+         ON CONFLICT(name_normalized) DO NOTHING`,
+        [normalized, deps.now()],
+      );
     },
   };
 }

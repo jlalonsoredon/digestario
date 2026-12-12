@@ -19,6 +19,7 @@ export default function NewMealRoute() {
         now={() => Date.now()}
         toRecordedTime={deviceRecordedTime}
         searchSuggestions={(text) => suggestions.search(text, SUGGESTION_LIMIT)}
+        hideSuggestion={(name) => suggestions.hide(name)}
         save={async (input) => {
           await meals.create(input);
         }}

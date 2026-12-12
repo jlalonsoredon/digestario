@@ -30,9 +30,11 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
   consultable en ajustes. Las cuatro historias P1 están completas.
 - [x] Fase 7 (US5, T043-T048): días sin molestias, tres estados del día en el diario y aviso
   al anotar un síntoma en un día marcado; verificado en el emulador.
-- [ ] Fases 8-9 de la spec 1 (edición y eliminación, cierre).
+- [x] Fase 8 (US6, T049-T056): editar y eliminar tomas y síntomas, ir a una fecha y ocultar
+  sugerencias; verificado en el emulador. Todas las historias de la spec 1 completas.
+- [ ] Fase 9 de la spec 1 (cierre: T057-T063).
 
-**Siguiente paso:** fase 8 de la spec 1 (US6, revisar, corregir y eliminar: T049-T056).
+**Siguiente paso:** fase 9 de la spec 1 (pulido y comprobaciones finales: T057-T063).
 
 ## Decisiones
 

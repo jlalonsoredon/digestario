@@ -2,9 +2,29 @@ import { fireEvent, render, screen, within } from '@testing-library/react-native
 
 import type { LocalDate } from '@/domain/time';
 import type { TimelineEntry } from '@/components/timeline';
-import { t } from '@/i18n';
+import { formatLocalDate, t } from '@/i18n';
 
 import { DiaryScreen } from './index';
+
+// The native date picker is replaced by a text field: these tests cover the diary, not @expo/ui.
+jest.mock('@/components/date-picker-button', () => {
+  const { createElement } = jest.requireActual<typeof import('react')>('react');
+  const { TextInput } = jest.requireActual<typeof import('react-native')>('react-native');
+  return {
+    DatePickerButton: (props: {
+      value: string;
+      maximum: string;
+      onChange: (date: string) => void;
+      testID: string;
+    }) =>
+      createElement(TextInput, {
+        testID: props.testID,
+        value: props.value,
+        accessibilityHint: `max ${props.maximum}`,
+        onChangeText: props.onChange,
+      }),
+  };
+});
 
 const TODAY = '2026-12-10';
 const MADRID = 60;
@@ -173,5 +193,24 @@ describe('DiaryScreen', () => {
     );
     await fireEvent.press(await screen.findByRole('button', { name: t('day.mark') }));
     expect(await screen.findByText(t('day.markError'))).toBeOnTheScreen();
+  });
+
+  it('goes to a specific date, never a future one (FR-023)', async () => {
+    const loadDay = loader();
+    await render(<DiaryScreen today={TODAY} loadDay={loadDay} />);
+    const picker = screen.getByTestId('diary-go-to-date');
+    expect(picker.props.accessibilityHint).toBe(`max ${TODAY}`);
+
+    await fireEvent.changeText(picker, '2026-11-03');
+    expect(
+      screen.getByRole('header', { name: formatLocalDate('2026-11-03', TODAY) }),
+    ).toBeOnTheScreen();
+    expect(loadDay).toHaveBeenCalledWith('2026-11-03');
+
+    await fireEvent.changeText(screen.getByTestId('diary-go-to-date'), '2026-12-25');
+    expect(
+      screen.getByRole('header', { name: formatLocalDate('2026-11-03', TODAY) }),
+    ).toBeOnTheScreen();
+    expect(loadDay).not.toHaveBeenCalledWith('2026-12-25');
   });
 });

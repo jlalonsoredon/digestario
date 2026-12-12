@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { PrimaryButton, SecondaryButton } from '@/components/buttons';
 import { ChoiceChips } from '@/components/choice-chips';
+import { ConfirmPanel } from '@/components/confirm-panel';
 import { DateTimeField } from '@/components/date-time-field';
 import { LengthCounter } from '@/components/length-counter';
 import { Select, type SelectOption } from '@/components/select';
@@ -31,6 +32,9 @@ interface Props {
   save: (input: SymptomInput, options?: { clearSymptomFree: boolean }) => Promise<void>;
   onSaved: () => void;
   onCancel?: () => void;
+  /** Present when editing: deletes the symptom for good (FR-026). */
+  deleteRecord?: () => Promise<void>;
+  onDeleted?: () => void;
 }
 
 type EndMode = SymptomEnd['kind'];
@@ -70,6 +74,26 @@ export function SymptomFormScreen(props: Props) {
   const [saving, setSaving] = useState(false);
   /** Input waiting for confirmation because its day is marked as symptom free (FR-021). */
   const [pendingConflict, setPendingConflict] = useState<SymptomInput | null>(null);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  /** Only a saved symptom can be deleted. */
+  const canDelete = initial !== undefined && props.deleteRecord !== undefined;
+
+  async function deleteSymptom() {
+    if (!canDelete || !props.deleteRecord) return;
+    setDeleting(true);
+    setError(null);
+    try {
+      await props.deleteRecord();
+    } catch {
+      setError(t('symptomForm.deleteError'));
+      setDeleting(false);
+      setConfirmingDelete(false);
+      return;
+    }
+    setDeleting(false);
+    props.onDeleted?.();
+  }
 
   const today = localDateOf(props.toRecordedTime(props.now()));
   const endTime = props.toRecordedTime(endAt);
@@ -255,7 +279,23 @@ export function SymptomFormScreen(props: Props) {
         </View>
       )}
 
+      {confirmingDelete && (
+        <ConfirmPanel
+          message={t('symptomForm.deleteQuestion')}
+          confirmLabel={t('symptomForm.deleteConfirm')}
+          busy={deleting}
+          onConfirm={() => void deleteSymptom()}
+          onCancel={() => setConfirmingDelete(false)}
+        />
+      )}
+
       <View style={styles.actions}>
+        {canDelete && (
+          <SecondaryButton
+            label={t('symptomForm.delete')}
+            onPress={() => setConfirmingDelete(true)}
+          />
+        )}
         {props.onCancel && (
           <SecondaryButton label={t('symptomForm.cancel')} onPress={props.onCancel} />
         )}

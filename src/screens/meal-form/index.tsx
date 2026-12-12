@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { SecondaryButton } from '@/components/buttons';
+import { ConfirmPanel } from '@/components/confirm-panel';
 import { DateTimeField } from '@/components/date-time-field';
 import { FoodItemInput } from '@/components/food-item-input';
 import { LengthCounter } from '@/components/length-counter';
@@ -17,16 +19,23 @@ import {
 } from '@/domain/meal';
 import { type Instant, localDateOf, localTimeOf, type RecordedTime } from '@/domain/time';
 import { errorText, formatHourMinute, formatLocalDate, t } from '@/i18n';
+import type { Meal } from '@/storage/repositories/meal-repository';
 
 interface Props {
+  /** Present when editing a saved meal (FR-024). */
+  initial?: Meal;
   initialTime: RecordedTime;
   now: () => Instant;
   /** Device zone and offset for a picked instant. */
   toRecordedTime: (utc: Instant) => RecordedTime;
   searchSuggestions: (text: string) => Promise<string[]>;
+  hideSuggestion?: (name: string) => Promise<void>;
   save: (input: MealInput) => Promise<void>;
   onSaved: () => void;
   onCancel?: () => void;
+  /** Present when editing: deletes the meal for good (FR-026). */
+  deleteRecord?: () => Promise<void>;
+  onDeleted?: () => void;
 }
 
 interface FoodRow {
@@ -40,17 +49,53 @@ const TYPE_OPTIONS: readonly SelectOption<MealType>[] = [
   { value: null, label: t('mealForm.type.none') },
 ];
 
+function initialRows(meal: Meal | undefined): FoodRow[] {
+  if (!meal || meal.items.length === 0) return [{ key: 0, name: '', portion: null }];
+  return meal.items.map((item, key) => ({ key, name: item.name, portion: item.portion }));
+}
+
 export function MealFormScreen(props: Props) {
-  const [eatenAt, setEatenAt] = useState(props.initialTime);
+  const { initial } = props;
+  const [eatenAt, setEatenAt] = useState(initial?.eatenAt ?? props.initialTime);
   const [mealType, setMealType] = useState<MealType | null>(
-    proposeMealType(localTimeOf(props.initialTime).hour),
+    initial ? initial.mealType : proposeMealType(localTimeOf(props.initialTime).hour),
   );
-  const [typeChosen, setTypeChosen] = useState(false);
-  const nextKey = useRef(1);
-  const [rows, setRows] = useState<FoodRow[]>([{ key: 0, name: '', portion: null }]);
-  const [notes, setNotes] = useState('');
+  // A saved meal's type was already decided: changing the time does not re-propose it.
+  const [typeChosen, setTypeChosen] = useState(initial !== undefined);
+  const [rows, setRows] = useState<FoodRow[]>(() => initialRows(initial));
+  const nextKey = useRef(rows.length);
+  const [notes, setNotes] = useState(initial?.notes ?? '');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [confirming, setConfirming] = useState<'delete' | 'removeLast' | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  /** Only a saved meal can be deleted. */
+  const canDelete = initial !== undefined && props.deleteRecord !== undefined;
+
+  async function deleteMeal() {
+    if (!canDelete || !props.deleteRecord) return;
+    setDeleting(true);
+    setError(null);
+    try {
+      await props.deleteRecord();
+    } catch {
+      setError(t('mealForm.deleteError'));
+      setDeleting(false);
+      setConfirming(null);
+      return;
+    }
+    setDeleting(false);
+    props.onDeleted?.();
+  }
+
+  function removeRow(key: number) {
+    if (rows.length > 1) {
+      setRows((current) => current.filter((r) => r.key !== key));
+      return;
+    }
+    // FR-025: a meal never stays without foods; ask whether to delete it instead.
+    setConfirming('removeLast');
+  }
 
   const today = localDateOf(props.toRecordedTime(props.now()));
 
@@ -97,7 +142,7 @@ export function MealFormScreen(props: Props) {
   return (
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text accessibilityRole="header" style={styles.title}>
-        {t('mealForm.title')}
+        {initial ? t('mealForm.editTitle') : t('mealForm.title')}
       </Text>
 
       <DateTimeField
@@ -132,12 +177,9 @@ export function MealFormScreen(props: Props) {
           portion={row.portion}
           onChangeName={(name) => updateRow(row.key, { name })}
           onChangePortion={(portion) => updateRow(row.key, { portion })}
-          onRemove={
-            rows.length > 1
-              ? () => setRows((current) => current.filter((r) => r.key !== row.key))
-              : undefined
-          }
+          onRemove={rows.length > 1 || canDelete ? () => removeRow(row.key) : undefined}
           searchSuggestions={props.searchSuggestions}
+          hideSuggestion={props.hideSuggestion}
         />
       ))}
       <Pressable
@@ -170,7 +212,24 @@ export function MealFormScreen(props: Props) {
         </Text>
       )}
 
+      {confirming !== null && (
+        <ConfirmPanel
+          message={
+            confirming === 'delete'
+              ? t('mealForm.deleteQuestion')
+              : t('mealForm.removeLastQuestion')
+          }
+          confirmLabel={t('mealForm.deleteConfirm')}
+          busy={deleting}
+          onConfirm={() => void deleteMeal()}
+          onCancel={() => setConfirming(null)}
+        />
+      )}
+
       <View style={styles.actions}>
+        {canDelete && (
+          <SecondaryButton label={t('mealForm.delete')} onPress={() => setConfirming('delete')} />
+        )}
         {props.onCancel && (
           <Pressable
             accessibilityRole="button"

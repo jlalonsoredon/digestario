@@ -102,3 +102,85 @@ describe('MealRepository', () => {
     expect(await count(db, 'meal_item')).toBe(0);
   });
 });
+
+describe('MealRepository editing (FR-024 to FR-026)', () => {
+  async function setup() {
+    const db = await openTestDatabase();
+    const repo = createMealRepository(db, { newId: sequentialIds(), now: () => NOW });
+    return { db, repo };
+  }
+
+  it('reads one meal by id', async () => {
+    const { repo } = await setup();
+    const created = await repo.create(meal('2026-12-10T07:15:00Z', ['Pan', 'Tomate']));
+    expect(await repo.get(created.id)).toEqual(created);
+    expect(await repo.get('missing')).toBeNull();
+  });
+
+  it('updates the meal and replaces its foods', async () => {
+    const { db, repo } = await setup();
+    const created = await repo.create(meal('2026-12-10T07:15:00Z', ['Pan', 'Tomate']));
+
+    const updated = await repo.update(
+      created.id,
+      meal('2026-12-10T07:15:00Z', [], {
+        mealType: 'breakfast',
+        items: [
+          { name: 'Pan', portion: 'large' },
+          { name: 'Aceite', portion: null },
+          { name: 'Zumo de naranja', portion: 'small' },
+        ],
+      }),
+    );
+
+    expect(updated.mealType).toBe('breakfast');
+    expect(updated.items.map((item) => [item.name, item.portion])).toEqual([
+      ['Pan', 'large'],
+      ['Aceite', null],
+      ['Zumo de naranja', 'small'],
+    ]);
+    expect(await repo.get(created.id)).toEqual(updated);
+    expect(await count(db, 'meal_item')).toBe(3);
+  });
+
+  it('never leaves a meal without foods', async () => {
+    const { db, repo } = await setup();
+    const created = await repo.create(meal('2026-12-10T07:15:00Z', ['Pan']));
+    await expect(repo.update(created.id, meal('2026-12-10T07:15:00Z', []))).rejects.toMatchObject({
+      code: 'meal.noItems',
+    });
+    expect(await count(db, 'meal_item')).toBe(1);
+  });
+
+  it('moves the meal to its new local day when the time changes (scenario 6)', async () => {
+    const { repo } = await setup();
+    const created = await repo.create(meal('2026-12-10T07:15:00Z', ['Pan']));
+    await repo.update(created.id, meal('2026-12-08T19:00:00Z', ['Pan']));
+    expect(await repo.listByLocalDate('2026-12-10')).toEqual([]);
+    expect((await repo.listByLocalDate('2026-12-08')).map((m) => m.id)).toEqual([created.id]);
+  });
+
+  it('deletes a meal and its foods for good', async () => {
+    const { db, repo } = await setup();
+    const created = await repo.create(meal('2026-12-10T07:15:00Z', ['Pan', 'Tomate']));
+    await repo.delete(created.id);
+    expect(await repo.get(created.id)).toBeNull();
+    expect(await count(db, 'meal')).toBe(0);
+    expect(await count(db, 'meal_item')).toBe(0);
+  });
+
+  it('forgets a hidden suggestion once no record uses it (FR-011)', async () => {
+    const { db, repo } = await setup();
+    const first = await repo.create(meal('2026-12-09T07:15:00Z', ['Yogurr']));
+    const second = await repo.create(meal('2026-12-10T07:15:00Z', ['yogurr', 'Pan']));
+    await db.run(
+      "INSERT INTO hidden_food_suggestion (name_normalized, hidden_at_utc) VALUES ('yogurr', 0)",
+    );
+
+    await repo.delete(first.id);
+    expect(await count(db, 'hidden_food_suggestion')).toBe(1); // still used by the second meal
+
+    await repo.update(second.id, meal('2026-12-10T07:15:00Z', ['Yogur', 'Pan']));
+    expect(await count(db, 'hidden_food_suggestion')).toBe(0);
+  });
+});

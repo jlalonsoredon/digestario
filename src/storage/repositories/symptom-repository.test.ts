@@ -129,3 +129,22 @@ describe('SymptomRepository', () => {
     expect(corrected.autoClosed).toBe(false);
   });
 });
+
+describe('SymptomRepository.delete (FR-026)', () => {
+  it('deletes a symptom for good', async () => {
+    const { repo, db } = await setup();
+    const created = await repo.create(symptom('2026-12-10T13:00:00Z'));
+    await repo.delete(created.id);
+    expect(await repo.get(created.id)).toBeNull();
+    const row = await db.get<{ n: number }>('SELECT COUNT(*) AS n FROM symptom');
+    expect(row?.n).toBe(0);
+  });
+
+  it('moves a symptom to its new day when its start changes', async () => {
+    const { repo } = await setup();
+    const created = await repo.create(symptom('2026-12-10T13:00:00Z'));
+    await repo.update(created.id, symptom('2026-12-08T13:00:00Z'));
+    expect(await repo.listByLocalDate('2026-12-10')).toEqual([]);
+    expect((await repo.listByLocalDate('2026-12-08')).map((s) => s.id)).toEqual([created.id]);
+  });
+});

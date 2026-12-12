@@ -8,7 +8,7 @@ import { SymptomFormScreen } from '@/screens/symptom-form';
 import { useRepositories } from '@/storage/repositories';
 import type { Symptom } from '@/storage/repositories/symptom-repository';
 
-/** Lets the user close an ongoing symptom or correct an automatic close (FR-015, FR-017). */
+/** Edits or deletes a saved symptom, e.g. to close it or correct an automatic close. */
 export default function EditSymptomRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { symptoms } = useRepositories();
@@ -43,6 +43,8 @@ export default function EditSymptomRoute() {
           }}
           onSaved={() => router.back()}
           onCancel={() => router.back()}
+          deleteRecord={() => symptoms.delete(symptom.id)}
+          onDeleted={() => router.back()}
         />
       ) : (
         <ActivityIndicator style={{ flex: 1 }} />

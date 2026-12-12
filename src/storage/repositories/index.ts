@@ -22,7 +22,7 @@ export function createRepositories(db: SqlDriver, deps: RepositoryDeps): Reposit
     appState: createAppStateRepository(db, deps),
     days: createDayRepository(db, deps),
     meals: createMealRepository(db, deps),
-    suggestions: createSuggestionRepository(db),
+    suggestions: createSuggestionRepository(db, deps),
     symptoms: createSymptomRepository(db, deps),
   };
 }

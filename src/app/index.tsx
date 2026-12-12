@@ -44,9 +44,10 @@ export default function DiaryRoute() {
   );
 
   const openEntry = useCallback((entry: TimelineEntry) => {
-    // Editing meals arrives with US6; symptoms open now so they can be closed (FR-015, FR-017).
     if (entry.kind === 'symptom') {
       router.push({ pathname: '/symptom/[id]', params: { id: entry.id } });
+    } else {
+      router.push({ pathname: '/meal/[id]', params: { id: entry.id } });
     }
   }, []);
 

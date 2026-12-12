@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { PrimaryButton, SecondaryButton } from '@/components/buttons';
+import { DatePickerButton } from '@/components/date-picker-button';
 import { DayStatusBar } from '@/components/day-status';
 import { Timeline, type TimelineEntry } from '@/components/timeline';
 import type { DayStatus } from '@/domain/day';
@@ -117,6 +118,18 @@ export function DiaryScreen({
           <Text style={styles.navText}>›</Text>
         </Pressable>
       </View>
+      <View style={styles.goTo}>
+        <DatePickerButton
+          testID="diary-go-to-date"
+          label={t('diary.goToDate')}
+          value={date}
+          maximum={today}
+          onChange={(picked) => {
+            // The native calendar already limits the choice; this keeps the rule here too.
+            if (compareLocalDates(picked, today) <= 0) setDate(picked);
+          }}
+        />
+      </View>
       {dayStatus !== null && (
         <DayStatusBar
           status={dayStatus}
@@ -168,6 +181,7 @@ const styles = StyleSheet.create({
   content: { padding: 16 },
   message: { fontSize: 16, textAlign: 'center', marginTop: 32 },
   statusError: { color: '#B3261E', fontSize: 15, marginHorizontal: 16, marginTop: 4 },
+  goTo: { alignItems: 'center' },
   footer: { alignItems: 'center', paddingBottom: 8 },
   actions: { flexDirection: 'row', justifyContent: 'center', padding: 16, gap: 12 },
 });
