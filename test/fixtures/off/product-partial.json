@@ -1,0 +1,14 @@
+{
+  "code": "2000000000022",
+  "status": "success",
+  "result": {
+    "id": "product_found"
+  },
+  "product": {
+    "code": "2000000000022",
+    "product_name": "Test crackers",
+    "product_name_es": "",
+    "brands": "",
+    "allergens_tags": ["en:gluten"]
+  }
+}

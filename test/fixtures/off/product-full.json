@@ -1,0 +1,18 @@
+{
+  "code": "2000000000015",
+  "status": "success",
+  "result": {
+    "id": "product_found"
+  },
+  "product": {
+    "code": "2000000000015",
+    "product_name": "Plain yogurt",
+    "product_name_es": "Yogur natural de prueba",
+    "brands": "Marca Ficticia",
+    "quantity": "4 x 125 g",
+    "ingredients_text": "Milk, live cultures",
+    "ingredients_text_es": "Leche, fermentos lácticos",
+    "allergens_tags": ["en:milk"],
+    "traces_tags": ["en:nuts"]
+  }
+}

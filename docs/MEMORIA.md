@@ -24,7 +24,10 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 
 - [x] Plan y tareas de la especificación 2 (52 tareas, TDD).
 
-**Siguiente paso:** fase 1 de la spec 2 (T001-T004): módulo nativo que compile sin telemetría.
+- [x] Fase 1 de la spec 2 (T001-T004): módulo `modules/barcode-scanner` (zxing-cpp 3.1.1 +
+  CameraX 1.5.2) compila; `npm run check:android-deps` sin ML Kit ni `datatransport`.
+
+**Siguiente paso:** fase 2 de la spec 2 (T005-T017): códigos, migración 2, cliente y repositorios.
 
 ## Decisiones
 
@@ -91,4 +94,5 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
   con adb, pulsar su borde derecho (1045,110).
 - `grill-me` solo redirige a la skill `grilling`: hay que tener ambas instaladas.
 - Si adb deja de responder ("ADB device discovery"), terminar los `adb.exe` y `adb start-server`.
+- Para comprobar que compila sin dispositivo: `android\gradlew.bat :app:assembleDebug`.
 - `adb shell input text` no escribe tildes: usar textos ficticios sin tilde en las pruebas manuales.

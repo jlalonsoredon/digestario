@@ -17,7 +17,7 @@ documentación de Open Food Facts. Lo que se dedujo sin probar se marca como tal
   limitar los formatos a `EAN_13`, `EAN_8`, `UPC_A`, `UPC_E` (FR-002).
 - **Versión**: **3.1.1** (camera-core 1.5.2, Kotlin 2.3). La 3.2.x se compiló con metadatos de
   Kotlin 2.4 y el proyecto usa Kotlin 2.2 (React Native 0.88): probablemente no compila
-  (deducido, no probado). Se confirma en la primera tarea; si 3.1.1 tampoco compila, 3.0.2.
+  (deducido, no probado). **Confirmado (T001, 2026-12-12)**: 3.1.1 compila con Kotlin 2.2 y el módulo queda en el APK.
 - **Alternativas descartadas**: `com.google.zxing:core` 3.5.4 (Java puro, en mantenimiento,
   peor con códigos girados o borrosos y obliga a convertir YUV a mano); ML Kit en cualquier
   forma.

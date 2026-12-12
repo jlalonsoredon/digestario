@@ -1,0 +1,15 @@
+{
+  "code": "2000000000039",
+  "status": "success",
+  "result": {
+    "id": "product_found"
+  },
+  "product": {
+    "code": "2000000000039",
+    "product_name": "Agua de prueba",
+    "quantity": "1,5 l",
+    "ingredients_text": "Agua",
+    "allergens_tags": [],
+    "traces_tags": []
+  }
+}

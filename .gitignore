@@ -42,3 +42,8 @@ yarn-error.*
 
 # tests
 coverage/
+
+# Local Expo modules: native build output
+modules/*/android/build/
+modules/*/android/.gradle/
+modules/*/android/.cxx/

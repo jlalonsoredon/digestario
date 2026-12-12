@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'io.github.jlalonsoredon.digestario'
+version = '1.0.0'
+
+// On-device barcode reading without ML Kit or Google Play Services (spec 2, research R1-R2).
+def cameraxVersion = '1.5.2'
+
+android {
+  namespace 'expo.modules.barcodescanner'
+}
+
+dependencies {
+  implementation 'io.github.zxing-cpp:android:3.1.1'
+  implementation "androidx.camera:camera-camera2:$cameraxVersion"
+  implementation "androidx.camera:camera-lifecycle:$cameraxVersion"
+  implementation "androidx.camera:camera-view:$cameraxVersion"
+}

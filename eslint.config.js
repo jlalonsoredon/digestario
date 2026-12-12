@@ -16,6 +16,11 @@ module.exports = defineConfig([
     },
   },
   {
+    // Build scripts print their result; they never handle diary data.
+    files: ['scripts/**'],
+    rules: { 'no-console': 'off' },
+  },
+  {
     // Domain logic is pure TypeScript, separate from UI and storage (constitution VIII).
     files: ['src/domain/**'],
     rules: {
@@ -29,6 +34,20 @@ module.exports = defineConfig([
             },
           ],
         },
+      ],
+    },
+  },
+  {
+    // The only network call is the Open Food Facts lookup, in src/network (constitution I).
+    files: ['src/**', 'modules/**'],
+    ignores: ['src/network/**'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        ...['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'].map((name) => ({
+          name,
+          message: 'Network access is only allowed in src/network (constitution I).',
+        })),
       ],
     },
   },
