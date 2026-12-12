@@ -19,8 +19,10 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
   palabras prohibidas; cabecera de la BD ilegible; copia de seguridad y transferencia entre
   dispositivos excluidas; sin tráfico propio (solo Metro por `lo`) ni datos en logcat.
 
-**Siguiente paso:** especificación 2 (escaneo de códigos de barras), empezando por la
-entrevista con `grill-me`.
+- [x] Especificación 2 (`specs/002-barcode-scanning`): escaneo y Open Food Facts, tras
+  entrevista de 16 preguntas.
+
+**Siguiente paso:** plan y tareas de la especificación 2 (`/speckit-plan`).
 
 ## Decisiones
 
@@ -45,11 +47,14 @@ entrevista con `grill-me`.
 | 2026-12-10 | `grill-me` se puede usar sin invocarla; entrevistar antes de cada especificación | La primera versión de la spec 1 se escribió con decisiones no consultadas |
 | 2026-12-11 | `expo-file-system` como dependencia directa | Saber si existe el fichero de la BD al recuperar un borrado; módulo oficial, sus APIs de red no se usan |
 | 2026-12-12 | Plugin `with-no-data-extraction` y `expo-secure-store` con `configureAndroidBackup: false` | Sus reglas incluían preferencias compartidas en la copia; `allowBackup=false` no cubre la transferencia entre dispositivos (Android 12+) |
+| 2026-12-12 | Escáner propio con CameraX + ZXing, sin `expo-camera` ni ML Kit | ML Kit envía telemetría con un identificador de instalación, sin forma de desactivarla |
+| 2026-12-12 | Spec 2: aviso y ajuste de consultas, caché sin caducidad conservada, nombres propios por código, sin nutrientes ni imágenes, sin linterna | Decisiones de la entrevista |
 | 2026-12-10 | No usar `supermemory`, `impeccable`, `web-design-guidelines` | Servicio externo de memoria; guías solo para web |
 
 ## Pendiente
 
 - Confirmar el identificador del paquete Android antes de publicar.
+- `User-Agent` de Open Food Facts con la URL del repositorio: revisarlo si no es público.
 - Licencia y visibilidad del repositorio.
 - Versión mínima de Android.
 - Registrar dominios.

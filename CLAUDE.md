@@ -24,7 +24,8 @@ Si una tarea exige saltarse alguna regla, parar y preguntar.
 
 - React Native + Expo, TypeScript en modo estricto.
 - `expo-sqlite` con `useSQLCipher: true` (config plugin).
-- `expo-camera` para códigos de barras.
+- Códigos de barras con un módulo propio (CameraX + ZXing), leídos en el dispositivo. No usar
+  `expo-camera` ni ML Kit: envían telemetría a Google.
 - `expo-secure-store` para la clave; bloqueo biométrico opcional con `expo-local-authentication`.
 - Compilación de desarrollo propia: **SQLCipher no funciona en Expo Go**.
 - Usar la versión estable de Expo y consultar la documentación de esa versión antes de usar una API.
