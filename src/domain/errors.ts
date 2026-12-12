@@ -16,7 +16,9 @@ export const DOMAIN_ERROR_CODES = [
   'symptom.endNotAfterStart',
   'symptom.durationTooLong',
   'symptom.notesTooLong',
+  'symptom.dayMarkedSymptomFree',
   'day.hasSymptoms',
+  'day.inFuture',
 ] as const;
 
 export type DomainErrorCode = (typeof DOMAIN_ERROR_CODES)[number];

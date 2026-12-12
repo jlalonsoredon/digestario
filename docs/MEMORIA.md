@@ -28,9 +28,11 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
   con recuperación si se interrumpe; verificado en el emulador.
 - [x] Fase 6 (US4, T039-T042): aviso inicial obligatorio (también tras un borrado) y
   consultable en ajustes. Las cuatro historias P1 están completas.
-- [ ] Fases 7-9 de la spec 1 (día sin molestias, edición y eliminación, cierre).
+- [x] Fase 7 (US5, T043-T048): días sin molestias, tres estados del día en el diario y aviso
+  al anotar un síntoma en un día marcado; verificado en el emulador.
+- [ ] Fases 8-9 de la spec 1 (edición y eliminación, cierre).
 
-**Siguiente paso:** fase 7 de la spec 1 (US5, días sin molestias: T043-T048).
+**Siguiente paso:** fase 8 de la spec 1 (US6, revisar, corregir y eliminar: T049-T056).
 
 ## Decisiones
 
@@ -87,4 +89,6 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 - Una vez (2026-12-11), tras arrancar el emulador desde una instantánea, el diario apareció
   sin aceptar el aviso después de pulsar Atrás y reabrir; no se ha reproducido en 5 intentos.
   Volver a probarlo con el emulador recién arrancado.
+- En el cliente de desarrollo, la burbuja "Tools" tapa el botón "Día siguiente"; al probar
+  con adb, pulsar su borde derecho (1045,110).
 - `grill-me` solo redirige a la skill `grilling`: hay que tener ambas instaladas.

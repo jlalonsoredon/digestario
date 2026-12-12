@@ -16,8 +16,8 @@ export default function NewSymptomRoute() {
         initialTime={initialTime}
         now={() => Date.now()}
         toRecordedTime={deviceRecordedTime}
-        save={async (input) => {
-          await symptoms.create(input);
+        save={async (input, options) => {
+          await symptoms.create(input, options);
         }}
         onSaved={() => router.back()}
         onCancel={() => router.back()}

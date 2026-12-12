@@ -7,7 +7,10 @@ import {
 } from '@/domain/symptom';
 import type { Instant, LocalDate, RecordedTime } from '@/domain/time';
 
-import type { SqlDriver } from '../sql-driver';
+import { DomainError } from '@/domain/errors';
+
+import type { SqlDriver, SqlExecutor } from '../sql-driver';
+import { isMarkedSymptomFree } from './day-repository';
 import type { RepositoryDeps } from './meal-repository';
 
 export interface Symptom {
@@ -23,10 +26,26 @@ export interface Symptom {
   notes: string | null;
 }
 
+export interface SaveOptions {
+  /** The user confirmed saving on a day marked as symptom free, which removes the mark. */
+  clearSymptomFree?: boolean;
+}
+
+/** FR-021: a symptom on a marked day needs the user's confirmation, and then removes the mark. */
+async function resolveSymptomFreeConflict(
+  tx: SqlExecutor,
+  date: LocalDate,
+  options: SaveOptions,
+): Promise<void> {
+  if (!(await isMarkedSymptomFree(tx, date))) return;
+  if (!options.clearSymptomFree) throw new DomainError('symptom.dayMarkedSymptomFree');
+  await tx.run('DELETE FROM symptom_free_day WHERE local_date = ?', [date]);
+}
+
 export interface SymptomRepository {
-  create(input: SymptomInput): Promise<Symptom>;
+  create(input: SymptomInput, options?: SaveOptions): Promise<Symptom>;
   get(id: string): Promise<Symptom | null>;
-  update(id: string, input: SymptomInput): Promise<Symptom>;
+  update(id: string, input: SymptomInput, options?: SaveOptions): Promise<Symptom>;
   listByLocalDate(date: LocalDate): Promise<Symptom[]>;
   /** Closes symptoms ongoing for 10 h or more (FR-016). Returns how many were closed. */
   autoCloseOverdue(now: Instant): Promise<number>;
@@ -76,32 +95,35 @@ export function createSymptomRepository(db: SqlDriver, deps: RepositoryDeps): Sy
   return {
     get,
 
-    async create(input) {
+    async create(input, options = {}) {
       const now = deps.now();
       const valid = validateSymptom(input, now);
       const symptom: Symptom = { id: deps.newId(), ...valid, autoClosed: false };
-      await db.run(
-        `INSERT INTO symptom (${COLUMNS}, created_at_utc, updated_at_utc)
+      await db.transaction(async (tx) => {
+        await resolveSymptomFreeConflict(tx, symptom.localDate, options);
+        await tx.run(
+          `INSERT INTO symptom (${COLUMNS}, created_at_utc, updated_at_utc)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`,
-        [
-          symptom.id,
-          symptom.type,
-          symptom.otherDescription,
-          symptom.startedAt.utc,
-          symptom.startedAt.tz,
-          symptom.startedAt.offsetMin,
-          symptom.localDate,
-          symptom.intensity,
-          symptom.endedAtUtc,
-          symptom.notes,
-          now,
-          now,
-        ],
-      );
+          [
+            symptom.id,
+            symptom.type,
+            symptom.otherDescription,
+            symptom.startedAt.utc,
+            symptom.startedAt.tz,
+            symptom.startedAt.offsetMin,
+            symptom.localDate,
+            symptom.intensity,
+            symptom.endedAtUtc,
+            symptom.notes,
+            now,
+            now,
+          ],
+        );
+      });
       return symptom;
     },
 
-    async update(id, input) {
+    async update(id, input, options = {}) {
       const now = deps.now();
       const valid = validateSymptom(input, now);
       const updated = await db.transaction(async (tx) => {
@@ -110,6 +132,7 @@ export function createSymptomRepository(db: SqlDriver, deps: RepositoryDeps): Sy
           [id],
         );
         if (previous === null) throw new Error('Symptom not found');
+        await resolveSymptomFreeConflict(tx, valid.localDate, options);
         const autoClosed = keepsAutoClosedMark(
           { endedAtUtc: previous.ended_at_utc, autoClosed: previous.auto_closed === 1 },
           valid.endedAtUtc,

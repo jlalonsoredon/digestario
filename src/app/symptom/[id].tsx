@@ -38,8 +38,8 @@ export default function EditSymptomRoute() {
           initialTime={initialTime}
           now={() => Date.now()}
           toRecordedTime={deviceRecordedTime}
-          save={async (input) => {
-            await symptoms.update(symptom.id, input);
+          save={async (input, options) => {
+            await symptoms.update(symptom.id, input, options);
           }}
           onSaved={() => router.back()}
           onCancel={() => router.back()}

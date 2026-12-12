@@ -128,4 +128,50 @@ describe('DiaryScreen', () => {
     await render(<DiaryScreen today={TODAY} loadDay={loadDay} />);
     expect(await screen.findByText(t('diary.loadError'))).toBeOnTheScreen();
   });
+
+  it('shows the state of the day and lets the user mark and unmark it (FR-019, FR-022)', async () => {
+    let status: 'no_data' | 'symptom_free' = 'no_data';
+    const loadStatus = jest.fn(async () => status);
+    const onMarkSymptomFree = jest.fn(async () => {
+      status = 'symptom_free';
+    });
+    const onUnmarkSymptomFree = jest.fn(async () => {
+      status = 'no_data';
+    });
+    await render(
+      <DiaryScreen
+        today={TODAY}
+        loadDay={loader()}
+        loadStatus={loadStatus}
+        onMarkSymptomFree={onMarkSymptomFree}
+        onUnmarkSymptomFree={onUnmarkSymptomFree}
+      />,
+    );
+    expect(await screen.findByText(t('day.status.no_data'))).toBeOnTheScreen();
+    expect(loadStatus).toHaveBeenCalledWith(TODAY);
+
+    await fireEvent.press(screen.getByRole('button', { name: t('day.mark') }));
+    expect(onMarkSymptomFree).toHaveBeenCalledWith(TODAY);
+    expect(await screen.findByText(t('day.status.symptom_free'))).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: t('day.unmark') }));
+    expect(onUnmarkSymptomFree).toHaveBeenCalledWith(TODAY);
+    expect(await screen.findByText(t('day.status.no_data'))).toBeOnTheScreen();
+  });
+
+  it('explains when marking fails', async () => {
+    await render(
+      <DiaryScreen
+        today={TODAY}
+        loadDay={loader()}
+        loadStatus={async () => 'no_data'}
+        onMarkSymptomFree={async () => {
+          throw new Error('io');
+        }}
+        onUnmarkSymptomFree={jest.fn()}
+      />,
+    );
+    await fireEvent.press(await screen.findByRole('button', { name: t('day.mark') }));
+    expect(await screen.findByText(t('day.markError'))).toBeOnTheScreen();
+  });
 });

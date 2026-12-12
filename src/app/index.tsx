@@ -11,7 +11,7 @@ import { useDatabaseRevision } from '@/storage/database-context';
 import { useRepositories } from '@/storage/repositories';
 
 export default function DiaryRoute() {
-  const { meals, symptoms } = useRepositories();
+  const { meals, symptoms, days } = useRepositories();
   const revision = useDatabaseRevision();
   // A new loader each time the diary regains focus, so it reloads after adding a record.
   const [visits, setVisits] = useState(0);
@@ -35,6 +35,14 @@ export default function DiaryRoute() {
     [meals, symptoms, visits],
   );
 
+  const loadStatus = useCallback(
+    (date: LocalDate) => {
+      void visits;
+      return days.status(date);
+    },
+    [days, visits],
+  );
+
   const openEntry = useCallback((entry: TimelineEntry) => {
     // Editing meals arrives with US6; symptoms open now so they can be closed (FR-015, FR-017).
     if (entry.kind === 'symptom') {
@@ -52,6 +60,9 @@ export default function DiaryRoute() {
         onAddSymptom={() => router.push('/symptom/new')}
         onOpenEntry={openEntry}
         onOpenSettings={() => router.push('/settings')}
+        loadStatus={loadStatus}
+        onMarkSymptomFree={(date) => days.markSymptomFree(date, today)}
+        onUnmarkSymptomFree={(date) => days.unmarkSymptomFree(date)}
       />
     </SafeAreaView>
   );

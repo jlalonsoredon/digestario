@@ -28,7 +28,7 @@ interface Props {
   initialTime: RecordedTime;
   now: () => Instant;
   toRecordedTime: (utc: Instant) => RecordedTime;
-  save: (input: SymptomInput) => Promise<void>;
+  save: (input: SymptomInput, options?: { clearSymptomFree: boolean }) => Promise<void>;
   onSaved: () => void;
   onCancel?: () => void;
 }
@@ -68,6 +68,8 @@ export function SymptomFormScreen(props: Props) {
   const [notes, setNotes] = useState(initial?.notes ?? '');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  /** Input waiting for confirmation because its day is marked as symptom free (FR-021). */
+  const [pendingConflict, setPendingConflict] = useState<SymptomInput | null>(null);
 
   const today = localDateOf(props.toRecordedTime(props.now()));
   const endTime = props.toRecordedTime(endAt);
@@ -91,19 +93,34 @@ export function SymptomFormScreen(props: Props) {
       }
       throw failure;
     }
+    await persist(input, false);
+  }
+
+  async function persist(input: SymptomInput, clearSymptomFree: boolean) {
     setError(null);
     setSaving(true);
     try {
-      await props.save(input);
+      if (clearSymptomFree) await props.save(input, { clearSymptomFree: true });
+      else await props.save(input);
     } catch (failure) {
+      setSaving(false);
+      if (failure instanceof DomainError && failure.code === 'symptom.dayMarkedSymptomFree') {
+        setPendingConflict(input);
+        return;
+      }
       setError(
         failure instanceof DomainError ? errorText(failure.code) : t('symptomForm.saveError'),
       );
-      setSaving(false);
       return;
     }
     setSaving(false);
     props.onSaved();
+  }
+
+  function confirmConflict() {
+    const input = pendingConflict;
+    setPendingConflict(null);
+    if (input !== null) void persist(input, true);
   }
 
   return (
@@ -225,6 +242,19 @@ export function SymptomFormScreen(props: Props) {
         </Text>
       )}
 
+      {pendingConflict !== null && (
+        <View accessibilityRole="alert" style={styles.conflict}>
+          <Text style={styles.conflictText}>{t('symptomForm.symptomFreeConflict')}</Text>
+          <View style={styles.actions}>
+            <SecondaryButton
+              label={t('symptomForm.symptomFreeCancel')}
+              onPress={() => setPendingConflict(null)}
+            />
+            <PrimaryButton label={t('symptomForm.symptomFreeConfirm')} onPress={confirmConflict} />
+          </View>
+        </View>
+      )}
+
       <View style={styles.actions}>
         {props.onCancel && (
           <SecondaryButton label={t('symptomForm.cancel')} onPress={props.onCancel} />
@@ -252,5 +282,7 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   error: { color: '#B3261E', fontSize: 16 },
+  conflict: { gap: 12, padding: 12, borderRadius: 8, backgroundColor: '#FFF4D6' },
+  conflictText: { fontSize: 16 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12 },
 });

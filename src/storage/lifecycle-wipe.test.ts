@@ -112,6 +112,7 @@ async function fillWithData(db: SqlDriver) {
     end: { kind: 'ongoing' },
     notes: '',
   });
+  await repos.days.markSymptomFree('2026-12-09', '2026-12-10');
   await db.run('INSERT INTO app_state (key, value) VALUES (?, ?)', [
     'notice_accepted_at_utc',
     String(NOW),
@@ -126,6 +127,7 @@ async function counts(db: SqlDriver) {
     items: await count('meal_item'),
     symptoms: await count('symptom'),
     state: await count('app_state'),
+    marks: await count('symptom_free_day'),
     suggestions: (
       await createRepositories(db, { newId: () => 'x', now: () => NOW }).suggestions.search(
         'sopa',
@@ -135,8 +137,8 @@ async function counts(db: SqlDriver) {
   };
 }
 
-const EMPTY = { meals: 0, items: 0, symptoms: 0, state: 0, suggestions: 0 };
-const FULL = { meals: 1, items: 1, symptoms: 1, state: 1, suggestions: 1 };
+const EMPTY = { meals: 0, items: 0, symptoms: 0, state: 0, marks: 0, suggestions: 0 };
+const FULL = { meals: 1, items: 1, symptoms: 1, state: 1, marks: 1, suggestions: 1 };
 
 describe('DatabaseLifecycle.wipeAll (FR-028 to FR-030)', () => {
   let current: ReturnType<typeof device>;

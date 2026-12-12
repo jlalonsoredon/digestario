@@ -78,6 +78,14 @@ export const es = {
 
   'diary.settings': 'Ajustes',
 
+  'day.status.with_symptoms': 'Día con síntomas',
+  'day.status.symptom_free': 'Día sin molestias',
+  'day.status.no_data': 'Sin datos de molestias',
+  'day.mark': 'Marcar sin molestias',
+  'day.unmark': 'Quitar la marca',
+  'day.cannotMark': 'Un día con síntomas anotados no se puede marcar como sin molestias.',
+  'day.markError': 'No se ha podido cambiar la marca. Inténtalo de nuevo.',
+
   'settings.title': 'Ajustes',
   'settings.deleteAll': 'Borrar todos mis datos',
   'settings.back': 'Volver',
@@ -123,6 +131,10 @@ export const es = {
   'symptomForm.notes': 'Notas (opcional)',
   'symptomForm.save': 'Guardar',
   'symptomForm.cancel': 'Cancelar',
+  'symptomForm.symptomFreeConflict':
+    'Este día está marcado como sin molestias. Si guardas el síntoma, se quitará la marca.',
+  'symptomForm.symptomFreeConfirm': 'Guardar y quitar la marca',
+  'symptomForm.symptomFreeCancel': 'No guardar',
   'symptomForm.saveError': 'No se ha podido guardar. Lo escrito se conserva; inténtalo de nuevo.',
 
   'symptomType.abdominal_pain': 'Dolor abdominal',
@@ -152,7 +164,10 @@ export const es = {
   'error.symptom.endNotAfterStart': 'El final debe ser posterior al inicio.',
   'error.symptom.durationTooLong': 'Un síntoma puede durar como máximo 72 horas.',
   'error.symptom.notesTooLong': 'Las notas admiten como máximo 1000 caracteres.',
-  'error.day.hasSymptoms': 'Este día tiene síntomas anotados.',
+  'error.day.hasSymptoms':
+    'No se puede marcar como sin molestias: este día tiene síntomas que empezaron ese día.',
+  'error.day.inFuture': 'No se puede marcar un día que aún no ha llegado.',
+  'error.symptom.dayMarkedSymptomFree': 'Este día está marcado como sin molestias.',
 } as const;
 
 export type TextKey = keyof typeof es;

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 
+import { DomainError } from '@/domain/errors';
 import type { SymptomInput } from '@/domain/symptom';
 import type { RecordedTime } from '@/domain/time';
 import { t } from '@/i18n';
@@ -211,5 +212,48 @@ describe('SymptomFormScreen', () => {
     await fireEvent.changeText(screen.getByTestId('symptom-type'), 'other');
     expect(screen.getByLabelText(t('symptomForm.otherDescription')).props.maxLength).toBe(60);
     expect(screen.getByLabelText(t('symptomForm.notes')).props.maxLength).toBe(1000);
+  });
+
+  describe('on a day marked as symptom free (FR-021)', () => {
+    const conflict = () => new DomainError('symptom.dayMarkedSymptomFree');
+
+    it('warns, and saves removing the mark only if the user confirms', async () => {
+      const save = jest
+        .fn<Promise<void>, [SymptomInput, { clearSymptomFree: boolean }?]>()
+        .mockRejectedValueOnce(conflict())
+        .mockResolvedValueOnce(undefined);
+      const { props, rendering } = setup({ save });
+      await rendering;
+      await fillBloatingAt14();
+      await pressSave();
+
+      expect(await screen.findByText(t('symptomForm.symptomFreeConflict'))).toBeOnTheScreen();
+      expect(props.onSaved).not.toHaveBeenCalled();
+
+      await fireEvent.press(
+        screen.getByRole('button', { name: t('symptomForm.symptomFreeConfirm') }),
+      );
+      expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'bloating' }), {
+        clearSymptomFree: true,
+      });
+      expect(props.onSaved).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not save if the user cancels', async () => {
+      const save = jest.fn(async () => {
+        throw conflict();
+      });
+      const { props, rendering } = setup({ save });
+      await rendering;
+      await fillBloatingAt14();
+      await pressSave();
+      await fireEvent.press(
+        await screen.findByRole('button', { name: t('symptomForm.symptomFreeCancel') }),
+      );
+
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(screen.queryByText(t('symptomForm.symptomFreeConflict'))).toBeNull();
+      expect(props.onSaved).not.toHaveBeenCalled();
+    });
   });
 });

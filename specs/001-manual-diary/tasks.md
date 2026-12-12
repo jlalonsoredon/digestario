@@ -168,15 +168,15 @@ distingue; intentar marcar un día con síntomas o futuro es rechazado.
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T043 [P] [US5] Pruebas de `src/domain/day.test.ts`: estado del día (data-model.md "Datos derivados"), reglas FR-019 a FR-021 y caso del síntoma que empieza a las 23:00 y acaba al día siguiente
-- [ ] T044 [P] [US5] Pruebas de `src/storage/repositories/day-repository.test.ts` (node:sqlite): `status`, `markSymptomFree` rechaza con `day.hasSymptoms` y días futuros (`symptom_free_day.local_date` de data-model.md), `unmarkSymptomFree`; crear un síntoma en un día marcado borra `symptom_free_day.local_date` en la misma transacción
-- [ ] T045 [P] [US5] Pruebas de `src/screens/diary/day-status.test.tsx` (RNTL): los tres estados se distinguen; marcar/desmarcar; aviso y confirmación al anotar un síntoma en un día marcado (cancelar no guarda)
+- [x] T043 [P] [US5] Pruebas de `src/domain/day.test.ts`: estado del día (data-model.md "Datos derivados"), reglas FR-019 a FR-021 y caso del síntoma que empieza a las 23:00 y acaba al día siguiente
+- [x] T044 [P] [US5] Pruebas de `src/storage/repositories/day-repository.test.ts` (node:sqlite): `status`, `markSymptomFree` rechaza con `day.hasSymptoms` y días futuros (`symptom_free_day.local_date` de data-model.md), `unmarkSymptomFree`; crear un síntoma en un día marcado borra `symptom_free_day.local_date` en la misma transacción
+- [x] T045 [P] [US5] Pruebas de `src/screens/diary/day-status.test.tsx` (RNTL): los tres estados se distinguen; marcar/desmarcar; aviso y confirmación al anotar un síntoma en un día marcado (cancelar no guarda)
 
 ### Implementation for User Story 5
 
-- [ ] T046 [P] [US5] Implementar `src/domain/day.ts`
-- [ ] T047 [US5] Implementar `src/storage/repositories/day-repository.ts` y ampliar `symptom-repository.ts` (`create` con quitar la marca confirmado)
-- [ ] T048 [US5] Implementar `src/components/day-status.tsx` en la cabecera del diario y el aviso de conflicto en `src/screens/symptom-form/index.tsx`
+- [x] T046 [P] [US5] Implementar `src/domain/day.ts`
+- [x] T047 [US5] Implementar `src/storage/repositories/day-repository.ts` y ampliar `symptom-repository.ts` (`create` con quitar la marca confirmado)
+- [x] T048 [US5] Implementar `src/components/day-status.tsx` en la cabecera del diario y el aviso de conflicto en `src/screens/symptom-form/index.tsx`
 
 **Checkpoint**: US5 verificable por sí sola.
 
