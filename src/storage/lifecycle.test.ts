@@ -2,6 +2,7 @@ import { createMemoryKeyStore } from '../../test/memory-key-store';
 import { openNodeSqlite } from '../../test/node-sqlite-driver';
 import { DATABASE_KEY_NAME } from './key-store';
 import { createDatabaseLifecycle } from './lifecycle';
+import { MIGRATIONS } from './migrations';
 import type { RawSqlConnection } from './sql-driver';
 import { StorageError } from './storage-error';
 
@@ -134,7 +135,7 @@ describe('DatabaseLifecycle.open', () => {
     }).open();
 
     const version = await db.get<{ user_version: number }>('PRAGMA user_version');
-    expect(version?.user_version).toBe(1);
+    expect(version?.user_version).toBe(MIGRATIONS.length);
     const fk = await db.get<{ foreign_keys: number }>('PRAGMA foreign_keys');
     expect(fk?.foreign_keys).toBe(1);
   });

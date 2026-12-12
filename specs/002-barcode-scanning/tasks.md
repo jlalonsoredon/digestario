@@ -48,22 +48,22 @@ nombre. Bloquea todas las historias.
 
 ### Pruebas (escribir primero, deben fallar)
 
-- [ ] T005 [P] Pruebas en `src/domain/barcode.test.ts`: dígito de control de EAN-13, EAN-8, UPC-A y UPC-E; normalización (UPC-A → `0`+12, UPC-E → EAN-13, EAN-8 sin cambios); entrada manual de 8 dígitos (EAN-8 primero, luego UPC-E); rechazo de longitudes y caracteres no válidos con `barcode.invalid` (research R4, FR-008, FR-010)
-- [ ] T006 [P] Pruebas en `src/storage/migrations.test.ts`: la migración 2 sobre una BD v1 con tomas ficticias deja `meal_item.barcode` nulo, crea `off_product` y `barcode_name` (data-model.md) y pone `user_version = 2`; una BD nueva llega a la versión 2
-- [ ] T007 [P] Pruebas en `src/network/off-client.test.ts` con `fetch` simulado y las respuestas de T004: URL v3 con `fields`, cabecera `User-Agent` exacta y ninguna otra con datos, `found` con campos ausentes → `null` e `ingredients_text_es` preferido, `not_found` en 404, `failed: server` en 503 y JSON no válido, `failed: network` en error de red, `failed: timeout` a los 10 s (temporizadores simulados), sin reintentos (contracts/off-client.md, FR-016, FR-019, FR-020)
-- [ ] T008 [P] Pruebas en `src/storage/repositories/off-product-repository.test.ts` y `barcode-name-repository.test.ts`: guardar y leer un producto (listas JSON, nulos), sustituir al actualizar con nueva `fetched_at_utc`; leer un nombre propio (contracts/storage.md)
-- [ ] T009 [P] Pruebas en `src/storage/repositories/app-state-repository.test.ts`: `lookupPreference()` es `null` sin respuesta; `setLookupPreference('enabled'|'disabled')` se guarda y se lee
-- [ ] T010 [P] Pruebas en `src/domain/product-name.test.ts`: nombre propuesto (`product_name_es` no vacío, si no `product_name`, si no `null`) y decisión de guardar nombre propio (FR-014: difiere, no hay producto, ya existía nombre propio; coincide y no existía → no guardar) comparando nombres normalizados
-- [ ] T011 Pruebas en `src/services/resolve-barcode.test.ts` (repositorios sobre `node:sqlite`, cliente simulado): orden nombre propio → producto guardado → consulta; sin consulta si `allowNetwork` es falso; un `found` se guarda en `off_product`; `not_found` y `failed` no guardan nada (FR-011, contracts/off-client.md)
+- [x] T005 [P] Pruebas en `src/domain/barcode.test.ts`: dígito de control de EAN-13, EAN-8, UPC-A y UPC-E; normalización (UPC-A → `0`+12, UPC-E → EAN-13, EAN-8 sin cambios); entrada manual de 8 dígitos (EAN-8 primero, luego UPC-E); rechazo de longitudes y caracteres no válidos con `barcode.invalid` (research R4, FR-008, FR-010)
+- [x] T006 [P] Pruebas en `src/storage/migrations.test.ts`: la migración 2 sobre una BD v1 con tomas ficticias deja `meal_item.barcode` nulo, crea `off_product` y `barcode_name` (data-model.md) y pone `user_version = 2`; una BD nueva llega a la versión 2
+- [x] T007 [P] Pruebas en `src/network/off-client.test.ts` con `fetch` simulado y las respuestas de T004: URL v3 con `fields`, cabecera `User-Agent` exacta y ninguna otra con datos, `found` con campos ausentes → `null` e `ingredients_text_es` preferido, `not_found` en 404, `failed: server` en 503 y JSON no válido, `failed: network` en error de red, `failed: timeout` a los 10 s (temporizadores simulados), sin reintentos (contracts/off-client.md, FR-016, FR-019, FR-020)
+- [x] T008 [P] Pruebas en `src/storage/repositories/off-product-repository.test.ts` y `barcode-name-repository.test.ts`: guardar y leer un producto (listas JSON, nulos), sustituir al actualizar con nueva `fetched_at_utc`; leer un nombre propio (contracts/storage.md)
+- [x] T009 [P] Pruebas en `src/storage/repositories/app-state-repository.test.ts`: `lookupPreference()` es `null` sin respuesta; `setLookupPreference('enabled'|'disabled')` se guarda y se lee
+- [x] T010 [P] Pruebas en `src/domain/product-name.test.ts`: nombre propuesto (`product_name_es` no vacío, si no `product_name`, si no `null`) y decisión de guardar nombre propio (FR-014: difiere, no hay producto, ya existía nombre propio; coincide y no existía → no guardar) comparando nombres normalizados
+- [x] T011 Pruebas en `src/services/resolve-barcode.test.ts` (repositorios sobre `node:sqlite`, cliente simulado): orden nombre propio → producto guardado → consulta; sin consulta si `allowNetwork` es falso; un `found` se guarda en `off_product`; `not_found` y `failed` no guardan nada (FR-011, contracts/off-client.md)
 
 ### Implementación
 
-- [ ] T012 [P] Implementar `src/domain/barcode.ts` y el código de error `barcode.invalid` en `src/domain/errors.ts` (pasa T005)
-- [ ] T013 [P] Añadir la migración 2 a `src/storage/migrations.ts` (pasa T006)
-- [ ] T014 [P] Implementar `src/network/off-client.ts` con `fetch` y reloj inyectables, versión de la app desde `expo-constants` (pasa T007)
-- [ ] T015 [P] Implementar `off-product-repository.ts`, `barcode-name-repository.ts`, las operaciones nuevas de `app-state-repository.ts` y registrarlos en `src/storage/repositories/index.ts` (pasa T008-T009)
-- [ ] T016 [P] Implementar `src/domain/product-name.ts` (pasa T010)
-- [ ] T017 Implementar `src/services/resolve-barcode.ts` (pasa T011)
+- [x] T012 [P] Implementar `src/domain/barcode.ts` y el código de error `barcode.invalid` en `src/domain/errors.ts` (pasa T005)
+- [x] T013 [P] Añadir la migración 2 a `src/storage/migrations.ts` (pasa T006)
+- [x] T014 [P] Implementar `src/network/off-client.ts` con `fetch` y reloj inyectables, versión de la app desde `expo-constants` (pasa T007)
+- [x] T015 [P] Implementar `off-product-repository.ts`, `barcode-name-repository.ts`, las operaciones nuevas de `app-state-repository.ts` y registrarlos en `src/storage/repositories/index.ts` (pasa T008-T009)
+- [x] T016 [P] Implementar `src/domain/product-name.ts` (pasa T010)
+- [x] T017 Implementar `src/services/resolve-barcode.ts` (pasa T011)
 
 **Checkpoint**: `npm run check` en verde; la app arranca y migra una BD v1 del emulador sin
 perder datos.

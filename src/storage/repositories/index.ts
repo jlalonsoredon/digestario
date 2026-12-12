@@ -4,15 +4,19 @@ import { useMemo } from 'react';
 import { useDatabase } from '../database-context';
 import type { SqlDriver } from '../sql-driver';
 import { type AppStateRepository, createAppStateRepository } from './app-state-repository';
+import { type BarcodeNameRepository, createBarcodeNameRepository } from './barcode-name-repository';
 import { createDayRepository, type DayRepository } from './day-repository';
 import { createMealRepository, type MealRepository, type RepositoryDeps } from './meal-repository';
+import { createOffProductRepository, type OffProductRepository } from './off-product-repository';
 import { createSuggestionRepository, type SuggestionRepository } from './suggestion-repository';
 import { createSymptomRepository, type SymptomRepository } from './symptom-repository';
 
 export interface Repositories {
   appState: AppStateRepository;
+  barcodeNames: BarcodeNameRepository;
   days: DayRepository;
   meals: MealRepository;
+  offProducts: OffProductRepository;
   suggestions: SuggestionRepository;
   symptoms: SymptomRepository;
 }
@@ -20,8 +24,10 @@ export interface Repositories {
 export function createRepositories(db: SqlDriver, deps: RepositoryDeps): Repositories {
   return {
     appState: createAppStateRepository(db, deps),
+    barcodeNames: createBarcodeNameRepository(db),
     days: createDayRepository(db, deps),
     meals: createMealRepository(db, deps),
+    offProducts: createOffProductRepository(db, deps),
     suggestions: createSuggestionRepository(db, deps),
     symptoms: createSymptomRepository(db, deps),
   };

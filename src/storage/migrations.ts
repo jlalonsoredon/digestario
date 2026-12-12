@@ -64,12 +64,37 @@ export const MIGRATIONS: readonly string[] = [
     value TEXT NOT NULL
   );
   `,
+  // 2 · Spec 2: barcode of a meal food, Open Food Facts products, my names for codes.
+  `
+  ALTER TABLE meal_item ADD COLUMN barcode TEXT;
+  CREATE INDEX meal_item_barcode ON meal_item (barcode);
+
+  CREATE TABLE off_product (
+    barcode TEXT PRIMARY KEY NOT NULL,
+    product_name TEXT,
+    product_name_es TEXT,
+    brands TEXT,
+    quantity TEXT,
+    ingredients_text TEXT,
+    allergens_tags TEXT,
+    traces_tags TEXT,
+    fetched_at_utc INTEGER NOT NULL
+  );
+
+  CREATE TABLE barcode_name (
+    barcode TEXT PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    updated_at_utc INTEGER NOT NULL
+  );
+  `,
 ];
 
-export async function migrate(db: SqlDriver): Promise<void> {
+/** Applies pending migrations, up to `to` (default: the latest; a lower one is for tests). */
+export async function migrate(db: SqlDriver, options: { to?: number } = {}): Promise<void> {
+  const target = Math.min(options.to ?? MIGRATIONS.length, MIGRATIONS.length);
   const row = await db.get<{ user_version: number }>('PRAGMA user_version');
   const current = row?.user_version ?? 0;
-  for (let version = current + 1; version <= MIGRATIONS.length; version += 1) {
+  for (let version = current + 1; version <= target; version += 1) {
     const sql = MIGRATIONS[version - 1];
     if (sql === undefined) break;
     await db.transaction(async (tx) => {

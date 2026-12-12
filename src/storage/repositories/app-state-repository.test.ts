@@ -34,3 +34,15 @@ describe('AppStateRepository (FR-002)', () => {
     expect(row?.n).toBe(1);
   });
 });
+
+describe('lookup preference (FR-017, FR-018)', () => {
+  it('is unanswered at first, then keeps what the user chose', async () => {
+    const db = await openTestDatabase();
+    const repo = createAppStateRepository(db, { now: () => 0 });
+    expect(await repo.lookupPreference()).toBeNull();
+    await repo.setLookupPreference('disabled');
+    expect(await repo.lookupPreference()).toBe('disabled');
+    await repo.setLookupPreference('enabled');
+    expect(await repo.lookupPreference()).toBe('enabled');
+  });
+});

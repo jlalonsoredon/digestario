@@ -183,6 +183,8 @@ export const es = {
     'No se puede marcar como sin molestias: este día tiene síntomas que empezaron ese día.',
   'error.day.inFuture': 'No se puede marcar un día que aún no ha llegado.',
   'error.symptom.dayMarkedSymptomFree': 'Este día está marcado como sin molestias.',
+  'error.barcode.invalid':
+    'El código no es válido. Revisa los números: deben ser 8, 12 o 13 y el último es de control.',
 } as const;
 
 export type TextKey = keyof typeof es;

@@ -27,7 +27,10 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 - [x] Fase 1 de la spec 2 (T001-T004): módulo `modules/barcode-scanner` (zxing-cpp 3.1.1 +
   CameraX 1.5.2) compila; `npm run check:android-deps` sin ML Kit ni `datatransport`.
 
-**Siguiente paso:** fase 2 de la spec 2 (T005-T017): códigos, migración 2, cliente y repositorios.
+- [x] Fase 2 de la spec 2 (T005-T017): códigos, migración 2, cliente de Open Food Facts,
+  repositorios y resolución del nombre; migración probada en el emulador con una toma v1.
+
+**Siguiente paso:** fase 3 de la spec 2 (US3, T018-T024): aviso de consultas y ajustes.
 
 ## Decisiones
 
@@ -54,6 +57,7 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 | 2026-12-12 | Plugin `with-no-data-extraction` y `expo-secure-store` con `configureAndroidBackup: false` | Sus reglas incluían preferencias compartidas en la copia; `allowBackup=false` no cubre la transferencia entre dispositivos (Android 12+) |
 | 2026-12-12 | Escáner propio con CameraX + ZXing, sin `expo-camera` ni ML Kit | ML Kit envía telemetría con un identificador de instalación, sin forma de desactivarla |
 | 2026-12-12 | Spec 2: aviso y ajuste de consultas, caché sin caducidad conservada, nombres propios por código, sin nutrientes ni imágenes, sin linterna | Decisiones de la entrevista |
+| 2026-12-12 | Pruebas de una migración aplican solo hasta su versión (`migrate(db, { to })`); "BD migrada" se compara con `MIGRATIONS.length` | Que cada migración nueva no rompa las pruebas de las anteriores (decidido por el usuario) |
 | 2026-12-10 | No usar `supermemory`, `impeccable`, `web-design-guidelines` | Servicio externo de memoria; guías solo para web |
 
 ## Pendiente
@@ -67,32 +71,30 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
   (plantilla de Expo), `USE_BIOMETRIC`/`USE_FINGERPRINT` (`expo-secure-store`) y almacenamiento
   (hasta API 32). Red local y `datatransport` de Google solo están en la de desarrollo.
 - Condiciones de uso de BEDCA / USDA FoodData Central.
-- Revisar los comandos `npx … @latest` de la skill `expo-upgrade` antes de usarla
-  (marcada como riesgo crítico por Snyk).
+- Revisar los comandos `npx … @latest` de la skill `expo-upgrade` (riesgo crítico según Snyk).
 
 ## Problemas conocidos y soluciones
 
-- Las rutas tipadas de Expo Router (`.expo/types`) solo se regeneran al arrancar Metro: tras
-  crear una ruta, `npm run typecheck` falla hasta ejecutar `npx expo start` una vez.
+- Las rutas tipadas (`.expo/types`) solo se regeneran al arrancar Metro: tras crear una ruta,
+  `npm run typecheck` falla hasta ejecutar `npx expo start` una vez.
 - Jest en Windows: filtrar con `--testPathPatterns "carpeta"`; una ruta con `/` no coincide.
 - `npm audit` avisa de vulnerabilidades moderadas en `glob`/`minimatch` dentro de las
   herramientas de Expo (no en la app). No usar `npm audit fix --force`: rebaja Expo.
 - ESLint 9 figura como obsoleto, pero es la versión que exige `eslint-config-expo` 58.
-
 - La compilación nativa falla en Windows con CMake 3.22.1 (rutas de más de 260 caracteres):
   usar CMake 4.1.2 (ninja 1.12). El plugin `plugins/with-android-cmake.js` escribe `cmake.dir`
   en `android/local.properties` al generar `android/` (o `ANDROID_CMAKE_DIR`). También añade
   `-DCMAKE_POLICY_VERSION_MINIMUM=3.5`, porque CMake 4 rechaza el mínimo 3.4.1 de `expo-sqlite`.
 - Tras cambiar plugins en `app.json`, regenerar `android/` (`npx expo prebuild --clean`):
   `expo run:android` no lo hace si la carpeta ya existe.
-- `expo run:android` falla con "unauthorized" si el emulador no ha terminado de arrancar:
-  esperar a `sys.boot_completed=1`.
+- adb: "unauthorized" si el emulador no ha terminado de arrancar (esperar a
+  `sys.boot_completed=1`); si deja de responder, terminar los `adb.exe` y `adb start-server`, y si
+  ni así, reiniciar el emulador en frío (`-no-snapshot-load`).
 - Una vez (2026-12-11), tras arrancar el emulador desde una instantánea, el diario apareció
   sin aceptar el aviso después de pulsar Atrás y reabrir; no se ha reproducido en 5 intentos.
   Volver a probarlo con el emulador recién arrancado.
-- En el cliente de desarrollo, la burbuja "Tools" tapa el botón "Día siguiente"; al probar
-  con adb, pulsar su borde derecho (1045,110).
+- En el cliente de desarrollo, la burbuja "Tools" tapa "Día siguiente" y pulsar cerca abre el
+  menú de desarrollo: pulsar el botón por su descripción.
 - `grill-me` solo redirige a la skill `grilling`: hay que tener ambas instaladas.
-- Si adb deja de responder ("ADB device discovery"), terminar los `adb.exe` y `adb start-server`.
 - Para comprobar que compila sin dispositivo: `android\gradlew.bat :app:assembleDebug`.
 - `adb shell input text` no escribe tildes: usar textos ficticios sin tilde en las pruebas manuales.
