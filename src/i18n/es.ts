@@ -111,7 +111,6 @@ export const es = {
   'allergen.molluscs': 'Moluscos',
 
   'scanner.title': 'Escanear código de barras',
-  'scanner.hint': 'Apunta al código de barras del envase.',
   'scanner.permissionWhy':
     'La cámara se usa solo para leer el código de barras en el móvil. No se guardan ni se envían imágenes.',
   'scanner.allowCamera': 'Usar la cámara',
@@ -194,7 +193,6 @@ export const es = {
     'Si no quieres, escribes el nombre a mano. Puedes cambiarlo cuando quieras en Ajustes.',
   'lookupNotice.accept': 'Consultar',
   'lookupNotice.reject': 'No consultar',
-  'lookupNotice.saveError': 'No se ha podido guardar tu respuesta. Inténtalo de nuevo.',
 
   'dataSources.title': 'Fuentes de datos',
   'dataSources.origin':

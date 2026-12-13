@@ -214,11 +214,11 @@ llega al formulario.
 
 ## Phase 10: Polish & Cross-Cutting Concerns
 
-- [ ] T048 [P] Ampliar `src/i18n/es.test.ts` si hace falta y revisar que todos los textos nuevos están en `es.ts` (FR-031)
-- [ ] T049 Verificar en el móvil que ningún código ni nombre aparece en `adb logcat` y que el único tráfico de la app es hacia `world.openfoodfacts.org` (quickstart §4, FR-032, SC-004)
-- [ ] T050 Generar el manifiesto de publicación y comprobar que el único permiso nuevo es `CAMERA`; ejecutar `npm run check:android-deps` (SC-004)
-- [ ] T051 Recorrido completo del quickstart §3 en el móvil y `npm run check` en verde; medir SC-001 a SC-003 y SC-007
-- [ ] T052 Actualizar `README.md` (estado, puesta en marcha con el módulo) y `docs/MEMORIA.md` (estado, decisiones, problemas conocidos)
+- [x] T048 [P] Ampliar `src/i18n/es.test.ts` si hace falta y revisar que todos los textos nuevos están en `es.ts` (FR-031)
+- [x] T049 Verificar en el móvil que ningún código ni nombre aparece en `adb logcat` y que el único tráfico de la app es hacia `world.openfoodfacts.org` (quickstart §4, FR-032, SC-004)
+- [x] T050 Generar el manifiesto de publicación y comprobar que el único permiso nuevo es `CAMERA`; ejecutar `npm run check:android-deps` (SC-004)
+- [x] T051 Recorrido completo del quickstart §3 en el móvil y `npm run check` en verde; medir SC-001 a SC-003 y SC-007
+- [x] T052 Actualizar `README.md` (estado, puesta en marcha con el módulo) y `docs/MEMORIA.md` (estado, decisiones, problemas conocidos)
 
 ---
 

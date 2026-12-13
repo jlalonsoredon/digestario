@@ -18,14 +18,14 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 - [x] Cierre (T057-T063): cargar un día con un año de datos < 100 ms en Node; textos sin
   palabras prohibidas; cabecera de la BD ilegible; copia de seguridad y transferencia entre
   dispositivos excluidas; sin tráfico propio (solo Metro por `lo`) ni datos en logcat.
-- [x] Especificación 2 (`specs/002-barcode-scanning`): escaneo y Open Food Facts (entrevistas
-  de 16 y 14 preguntas); 63 tareas (TDD).
-- [x] Spec 2, fases 1-9: escáner propio (zxing-cpp 3.1.1 + CameraX 1.5.2, sin ML Kit), lectura
-  confirmada, migración 2, aviso y ajuste de consultas, nombres propios, ficha, borrado
-  completo y escáner a pantalla completa con linterna y panel de resultado; probado en un
-  realme GT 6.
+- [x] **Spec 2 (`specs/002-barcode-scanning`) terminada: 63/63 tareas, 448 pruebas**
+  (entrevistas de 16 y 14 preguntas). Escáner propio (zxing-cpp 3.1.1 + CameraX 1.5.2, sin
+  ML Kit) con lectura confirmada, pantalla completa, linterna y panel de resultado; aviso y
+  ajuste de consultas, nombres propios, ficha y borrado completo; probado en un realme GT 6.
+  Cierre: único permiso nuevo `CAMERA`; sin ML Kit ni Play Services en publicación; la app
+  solo se conecta a Open Food Facts (y a Metro en desarrollo); sin códigos ni nombres en logcat.
 
-**Siguiente paso:** fase 10 de la spec 2 (T048-T052): cierre.
+**Siguiente paso:** entrevista (`grill-me`) para la especificación 3: recetas con ingredientes.
 
 ## Decisiones
 
@@ -64,8 +64,7 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 - Licencia y visibilidad del repositorio; registrar dominios.
 - Versión mínima de Android.
 - Antes de publicar, revisar permisos de la compilación de publicación: `SYSTEM_ALERT_WINDOW`
-  (plantilla de Expo), `USE_BIOMETRIC`/`USE_FINGERPRINT` (`expo-secure-store`) y almacenamiento
-  (hasta API 32). Red local y `datatransport` de Google solo están en la de desarrollo.
+  y `VIBRATE` (plantilla de Expo), `USE_BIOMETRIC`/`USE_FINGERPRINT` (`expo-secure-store`).
 - Condiciones de uso de BEDCA / USDA FoodData Central. Open Food Facts no tiene todos los
   productos; otra base de datos exigiría cambiar la regla 4 (una sola conexión).
 - Revisar los comandos `npx … @latest` de la skill `expo-upgrade` (riesgo crítico según Snyk).
@@ -87,9 +86,8 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 - adb: "unauthorized" si el emulador no ha terminado de arrancar (esperar a
   `sys.boot_completed=1`); si deja de responder, terminar los `adb.exe` y `adb start-server`, y si
   ni así, reiniciar el emulador en frío (`-no-snapshot-load`).
-- Una vez (2026-12-11), tras arrancar el emulador desde una instantánea, el diario apareció
-  sin aceptar el aviso después de pulsar Atrás y reabrir; no se ha reproducido en 5 intentos.
-  Volver a probarlo con el emulador recién arrancado.
+- Una vez (2026-12-11), con el emulador arrancado desde una instantánea, el diario apareció sin
+  aceptar el aviso tras pulsar Atrás y reabrir; no se ha reproducido (5 intentos).
 - En el cliente de desarrollo, la burbuja "Tools" tapa "Día siguiente" y pulsar cerca abre el
   menú de desarrollo: pulsar el botón por su descripción.
 - `grill-me` solo redirige a la skill `grilling`: hay que tener ambas instaladas.
@@ -97,3 +95,5 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 - Vista nativa con hijos Android (p. ej. `PreviewView`): `shouldUseAndroidLayout = true` en la
   `ExpoView`; si no, la superficie no se crea y la cámara no llega a configurarse.
 - `adb shell input text` no escribe tildes: usar textos ficticios sin tilde en las pruebas manuales.
+- realme: logcat guarda ~2,5 min (grabarlo en el PC durante la prueba); tras reconectar, volver
+  a autorizar adb, arrancar Metro y hacer `adb reverse tcp:8081 tcp:8081`.
