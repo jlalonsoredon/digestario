@@ -1,0 +1,109 @@
+# Contrato: almacenamiento de recetas, catálogo y platos
+
+Repositorios en `src/storage/repositories/`, probados con `node:sqlite` sobre la base migrada
+(`migrate(db)`; las pruebas de la migración 3 usan `migrate(db, { to: 3 })`). Validación en el
+dominio; los repositorios lanzan `DomainError` con clave de traducción.
+
+## Tipos compartidos (`src/domain/recipe.ts`, `src/domain/dish.ts`)
+
+```ts
+type Unit = 'g' | 'ml' | 'unit';
+interface Amount { quantity: number; unit: Unit }
+
+interface RecipeInput {
+  name: string;
+  ingredients: { ingredient: IngredientRef; amount: Amount | null }[]; // en orden
+  finalWeightG: number | null;
+  notes: string;
+}
+/** Un ingrediente ya del catálogo, o uno nuevo que se da de alta al guardar (FR-007). */
+type IngredientRef =
+  | { kind: 'existing'; id: string }
+  | { kind: 'new'; name: string; barcode?: string };
+
+interface DishSnapshot {
+  recipeId: string;
+  finalWeightG: number | null;
+  modified: boolean;
+  ingredients: DishIngredient[]; // ≥ 1
+}
+interface DishIngredient {
+  ingredientId: string | null;   // null solo para uno nuevo añadido en la toma, hasta guardar
+  newIngredient?: { name: string; barcode?: string };
+  name: string;
+  barcode?: string;
+  amount: Amount | null;
+  off?: OffCopy;                  // solo si tiene código y había datos guardados
+}
+interface OffCopy {
+  ingredientsText: string | null;
+  allergens: string[] | null;
+  traces: string[] | null;
+  breakdown: OffIngredientPart[] | null; // null = desglose no disponible
+  fetchedAtUtc: number;
+}
+interface OffIngredientPart {
+  position: number; parentPosition: number | null; depth: number;
+  offId: string | null; text: string | null; percentEstimate: number | null;
+  inTaxonomy: boolean | null;
+}
+```
+
+## `RecipeRepository`
+
+| Método | Contrato |
+|---|---|
+| `create(input)` | Valida; da de alta los ingredientes nuevos (o reutiliza el activo sin código con ese nombre normalizado / el del mismo código); nombre ocupado → `recipe.nameTaken`. Devuelve la receta. |
+| `update(id, input)` | Igual; reemplaza las filas de `recipe_ingredient`; no toca ninguna toma (FR-005). Receta desactivada → `recipe.archived`. |
+| `get(id)` | Receta con ingredientes en orden (nombre actual del catálogo, código, cantidad, marca "desactivado") y, por ingrediente con código, `OffProduct` y desglose guardados. |
+| `listActive()` / `listArchived()` | Orden alfabético por nombre normalizado. |
+| `archive(id)` / `reactivate(id, newName?)` | FR-011, FR-012 (`recipe.nameTaken` si choca y no hay nombre nuevo). |
+| `usage(id)` | `{ meals: number }` (tomas que la usan). |
+| `deletePermanently(id)` | Solo desactivada y sin usos; si no → `recipe.inUse` / `recipe.notArchived`. |
+| `searchActive(text, limit)` | Para las sugerencias de la toma (R7). |
+
+## `IngredientRepository`
+
+| Método | Contrato |
+|---|---|
+| `search(text, limit)` | `{ kind: 'ingredient', id, name, barcode? } \| { kind: 'food', name }` (R7, FR-008). |
+| `listActive()` / `listArchived()` | Con `recipes: number` (recetas activas que lo usan). |
+| `rename(id, name)` | Nombre ocupado → `ingredient.nameTaken`; con código, actualiza `barcode_name` (R6). |
+| `archive(id)` / `reactivate(id, newName?)` | FR-011, FR-012. |
+| `usage(id)` | `{ recipes: string[]; meals: number }` (nombres de recetas para explicar, FR-013). |
+| `deletePermanently(id)` | Solo desactivado y sin usos → si no, `ingredient.inUse` / `ingredient.notArchived`. |
+| `findOrCreate(ref, tx)` | Uso interno de recetas y tomas. |
+
+## `MealRepository` (cambios)
+
+- `MealInput.items[]` gana `dish?: DishSnapshot`. Con `dish`: el alimento es un plato;
+  `validateMeal` exige ≥ 1 ingrediente y el nombre se valida igual que hoy.
+- `create` / `update`: insertan `meal_item` con `recipe_id`, `recipe_final_weight_g` y
+  `modified`, y las filas de copia; dan de alta los `newIngredient` en el catálogo (FR-007,
+  Assumptions). Todo en la transacción existente.
+- `get(id)`: los alimentos que son plato traen `dish` reconstruido desde las copias.
+- `listByLocalDate`: cada alimento trae `recipe: boolean` y `modified: boolean`, sin
+  ingredientes (R10).
+- `rememberNames` (spec 2, FR-014) también actualiza el `name` del ingrediente con ese código
+  (R6).
+
+## `OffProductRepository` (cambios)
+
+- `save(product)` guarda `ingredients_requested = 1` y reemplaza `off_product_ingredient`.
+- `get(barcode)` devuelve además `breakdown: OffIngredientPart[] | null` y
+  `ingredientsRequested: boolean`.
+
+## `SuggestionRepository` (cambios)
+
+- `search(text, limit)` devuelve `{ kind: 'recipe', id, name } | { kind: 'food', name }`:
+  recetas activas primero (R7).
+
+## Servicio `ensureBreakdown(barcode, { allowNetwork })` (`src/services/`)
+
+1. Sin fila en `off_product` → `{ status: 'none' }` (sin consulta).
+2. `ingredients_requested = 1` → devuelve los datos guardados.
+3. `ingredients_requested = 0` y `allowNetwork` → una consulta (cliente de la spec 2); si va
+   bien, guarda y devuelve; si falla → `{ status: 'failed', reason }`.
+4. `ingredients_requested = 0` y sin permiso → `{ status: 'unavailable' }`, sin conexión.
+
+"Volver a consultar" llama al mismo cliente que "Actualizar datos" (spec 2, FR-029).

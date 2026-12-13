@@ -6,26 +6,24 @@ Actualizar al cerrar cada fase o al tomar una decisión.
 
 Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No repetirlos aquí.
 
-## Estado actual (2026-12-12)
+## Estado actual (2026-12-14)
 
 - [x] Base: `CLAUDE.md`, Spec Kit, constitución 1.2.0, skills, repositorio en GitHub
-  (`origin`, `master`), Expo SDK 58 con TS estricto, Expo Router, ESLint, Prettier y Jest.
-- [x] Compilación de desarrollo local en el emulador (JDK 17, CMake 4.1.2).
+  (`origin`, `master`), Expo SDK 58 con TS estricto, Expo Router, ESLint, Prettier y Jest;
+  compilación de desarrollo local (JDK 17, CMake 4.1.2).
 - [x] **Spec 1 (`specs/001-manual-diary`) terminada: 63/63 tareas, 242 pruebas.** Tomas,
   síntomas (en curso y cierre automático a 10 h), días sin molestias, edición y eliminación,
   ir a una fecha, aviso inicial y borrado completo criptográfico; todo verificado en el
   emulador.
-- [x] Cierre (T057-T063): cargar un día con un año de datos < 100 ms en Node; textos sin
-  palabras prohibidas; cabecera de la BD ilegible; copia de seguridad y transferencia entre
-  dispositivos excluidas; sin tráfico propio (solo Metro por `lo`) ni datos en logcat.
+- [x] Cierre spec 1: rendimiento, textos, cifrado, copias excluidas, sin tráfico ni logs.
 - [x] **Spec 2 (`specs/002-barcode-scanning`) terminada: 63/63 tareas, 448 pruebas**
   (entrevistas de 16 y 14 preguntas). Escáner propio (zxing-cpp 3.1.1 + CameraX 1.5.2, sin
   ML Kit) con lectura confirmada, pantalla completa, linterna y panel de resultado; aviso y
-  ajuste de consultas, nombres propios, ficha y borrado completo; probado en un realme GT 6.
-  Cierre: único permiso nuevo `CAMERA`; sin ML Kit ni Play Services en publicación; la app
-  solo se conecta a Open Food Facts (y a Metro en desarrollo); sin códigos ni nombres en logcat.
+  ajuste de consultas, nombres propios, ficha y borrado; probado en un realme GT 6. Solo
+  permiso `CAMERA`, sin ML Kit ni Play Services, solo Open Food Facts como red, logcat limpio.
+- [ ] **Spec 3 (`specs/003-recipes`) aprobada** (entrevista de 15 preguntas) y plan hecho.
 
-**Siguiente paso:** entrevista (`grill-me`) para la especificación 3: recetas con ingredientes.
+**Siguiente paso:** `/speckit-tasks` de la spec 3.
 
 ## Decisiones
 
@@ -55,14 +53,17 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 | 2026-12-12 | Escáner a pantalla completa con panel propio (`Animated`), linterna, código en dos lecturas iguales y `minLineCount` 4 | Lecturas erróneas con dígito válido (bote curvo); `BottomSheet` de `@expo/ui` recortaba el contenido |
 | 2026-12-12 | Pruebas de una migración aplican solo hasta su versión (`migrate(db, { to })`); "BD migrada" se compara con `MIGRATIONS.length` | Que cada migración nueva no rompa las pruebas de las anteriores (decidido por el usuario) |
 | 2026-12-12 | Ficha: lista vacía de alérgenos o trazas = "Open Food Facts no indica ninguno" | Distinguirla de "Sin información" sin afirmar que no los contiene |
+| 2026-12-14 | Spec 3: receta = un alimento de la toma con copia de ingredientes; catálogo de ingredientes compartido; cantidades y peso final opcionales; ajustes por toma | Decisiones de la entrevista |
+| 2026-12-14 | Productos escaneados con lista estructurada de ingredientes de Open Food Facts en tabla propia; se reconsulta una vez al usarlos sin ella | Ver dentro de los compuestos sin mezclar fuentes (amplía la spec 2) |
+| 2026-12-14 | Recetas e ingredientes se desactivan (borrado lógico); eliminar definitivamente solo lo no usado | Que las tomas no queden con enlaces rotos; "desactivar" para no engañar sobre lo que se guarda |
+| 2026-12-14 | Componentes (gluten, lactosa…) en una especificación propia, antes o junto al análisis | Acotar la spec 3; sus decisiones dependen unas de otras |
 | 2026-12-10 | No usar `supermemory`, `impeccable`, `web-design-guidelines` | Servicio externo de memoria; guías solo para web |
 
 ## Pendiente
 
-- Confirmar el identificador del paquete Android antes de publicar.
 - `User-Agent` de Open Food Facts con la URL del repositorio: revisarlo si no es público.
 - Licencia y visibilidad del repositorio; registrar dominios.
-- Versión mínima de Android.
+- Versión mínima de Android; confirmar el identificador del paquete antes de publicar.
 - Antes de publicar, revisar permisos de la compilación de publicación: `SYSTEM_ALERT_WINDOW`
   y `VIBRATE` (plantilla de Expo), `USE_BIOMETRIC`/`USE_FINGERPRINT` (`expo-secure-store`).
 - Condiciones de uso de BEDCA / USDA FoodData Central. Open Food Facts no tiene todos los

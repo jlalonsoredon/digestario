@@ -13,6 +13,11 @@ abajo, linterna y entrada manual que aparece cuando hace falta (segunda entrevis
 preguntas). Cambian US1, US2, US3, US4, FR-003, FR-007, FR-021 y FR-022; se añaden US7 y
 FR-034 a FR-040.
 
+**Ampliación 2026-12-14 (spec 3, recetas)**: las consultas piden y guardan también la lista
+estructurada de ingredientes, y añadir a una receta un producto guardado sin ella provoca una
+consulta (con los mismos permisos). Ver FR-024 a FR-028 de `specs/003-recipes/spec.md`, que
+amplían FR-016, FR-019, FR-023 y FR-024 de esta especificación.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Escanear un producto al anotar una toma (Priority: P1)
