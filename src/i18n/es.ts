@@ -289,6 +289,16 @@ export const es = {
   'error.symptom.dayMarkedSymptomFree': 'Este día está marcado como sin molestias.',
   'error.barcode.invalid':
     'El código no es válido. Revisa los números: deben ser 8, 12 o 13 y el último es de control.',
+  'error.recipe.nameEmpty': 'Escribe el nombre de la receta.',
+  'error.recipe.nameTooLong': 'El nombre de la receta admite como máximo 100 caracteres.',
+  'error.recipe.noIngredients': 'Añade al menos un ingrediente.',
+  'error.recipe.ingredientNameEmpty': 'Escribe el nombre del ingrediente o quítalo.',
+  'error.recipe.ingredientNameTooLong':
+    'El nombre del ingrediente admite como máximo 100 caracteres.',
+  'error.recipe.quantityInvalid': 'La cantidad debe ser un número mayor que 0 y hasta 100 000.',
+  'error.recipe.finalWeightInvalid':
+    'El peso final debe ser un número de gramos mayor que 0 y hasta 100 000.',
+  'error.recipe.notesTooLong': 'Las notas admiten como máximo 1000 caracteres.',
 } as const;
 
 export type TextKey = keyof typeof es;

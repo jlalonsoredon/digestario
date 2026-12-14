@@ -31,7 +31,7 @@ describe('Open Food Facts request (FR-016, contracts/off-client.md)', () => {
     expect(url).toBe(
       `https://world.openfoodfacts.org/api/v3/product/${FULL}` +
         '?fields=code,product_name,product_name_es,brands,quantity,ingredients_text,' +
-        'ingredients_text_es,allergens_tags,traces_tags',
+        'ingredients_text_es,allergens_tags,traces_tags,ingredients',
     );
     expect(init.method).toBe('GET');
     expect(init.headers).toEqual({
@@ -56,6 +56,7 @@ describe('Open Food Facts results', () => {
         ingredientsText: 'Leche, fermentos lácticos',
         allergens: ['en:milk'],
         traces: ['en:nuts'],
+        breakdown: null,
       },
     });
   });
@@ -75,6 +76,7 @@ describe('Open Food Facts results', () => {
         ingredientsText: null,
         allergens: ['en:gluten'],
         traces: null,
+        breakdown: null,
       },
     });
   });
@@ -109,6 +111,59 @@ describe('Open Food Facts results', () => {
       Promise.reject(new TypeError('Network request failed')),
     ).lookup(FULL);
     expect(result).toEqual({ kind: 'failed', reason: 'network' });
+  });
+});
+
+describe('structured ingredients (spec 3, FR-024, contracts/off-client.md)', () => {
+  const FLAT = '2000000000053';
+  const NESTED = '2000000000060';
+  const EMPTY = '2000000000077';
+
+  it('adds the breakdown of the product, in order', async () => {
+    const result = await client(() => respond(200, fixture('product-breakdown-flat.json'))).lookup(
+      FLAT,
+    );
+    expect(result).toMatchObject({
+      kind: 'found',
+      product: { barcode: FLAT, productName: 'Tomate frito de prueba' },
+    });
+    const breakdown = result.kind === 'found' ? result.product.breakdown : undefined;
+    expect(breakdown?.map((part) => part.offId)).toEqual([
+      'en:tomato',
+      'en:sunflower-oil',
+      'en:sugar',
+      'en:onion',
+      'es:sal marina fina',
+    ]);
+    expect(breakdown?.[0]).toEqual({
+      position: 0,
+      parentPosition: null,
+      depth: 0,
+      offId: 'en:tomato',
+      text: 'Tomate',
+      percentEstimate: 80,
+      inTaxonomy: true,
+    });
+  });
+
+  it('keeps sub-ingredients under their ingredient', async () => {
+    const result = await client(() =>
+      respond(200, fixture('product-breakdown-nested.json')),
+    ).lookup(NESTED);
+    const breakdown = result.kind === 'found' ? result.product.breakdown : undefined;
+    expect(breakdown?.filter((part) => part.parentPosition === 1).map((part) => part.text)).toEqual(
+      ['cacao', 'azúcar', 'emulsionante'],
+    );
+  });
+
+  it('says "no breakdown" (null) for an empty list, keeping the ingredients text', async () => {
+    const result = await client(() => respond(200, fixture('product-breakdown-empty.json'))).lookup(
+      EMPTY,
+    );
+    expect(result).toMatchObject({
+      kind: 'found',
+      product: { ingredientsText: 'Agua, verduras', breakdown: null },
+    });
   });
 });
 

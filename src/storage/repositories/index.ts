@@ -6,6 +6,7 @@ import type { SqlDriver } from '../sql-driver';
 import { type AppStateRepository, createAppStateRepository } from './app-state-repository';
 import { type BarcodeNameRepository, createBarcodeNameRepository } from './barcode-name-repository';
 import { createDayRepository, type DayRepository } from './day-repository';
+import { createIngredientRepository, type IngredientRepository } from './ingredient-repository';
 import { createMealRepository, type MealRepository, type RepositoryDeps } from './meal-repository';
 import { createOffProductRepository, type OffProductRepository } from './off-product-repository';
 import { createSuggestionRepository, type SuggestionRepository } from './suggestion-repository';
@@ -15,6 +16,7 @@ export interface Repositories {
   appState: AppStateRepository;
   barcodeNames: BarcodeNameRepository;
   days: DayRepository;
+  ingredients: IngredientRepository;
   meals: MealRepository;
   offProducts: OffProductRepository;
   suggestions: SuggestionRepository;
@@ -26,6 +28,7 @@ export function createRepositories(db: SqlDriver, deps: RepositoryDeps): Reposit
     appState: createAppStateRepository(db, deps),
     barcodeNames: createBarcodeNameRepository(db),
     days: createDayRepository(db, deps),
+    ingredients: createIngredientRepository(db, deps),
     meals: createMealRepository(db, deps),
     offProducts: createOffProductRepository(db, deps),
     suggestions: createSuggestionRepository(db, deps),

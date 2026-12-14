@@ -20,6 +20,14 @@ export const DOMAIN_ERROR_CODES = [
   'day.hasSymptoms',
   'day.inFuture',
   'barcode.invalid',
+  'recipe.nameEmpty',
+  'recipe.nameTooLong',
+  'recipe.noIngredients',
+  'recipe.ingredientNameEmpty',
+  'recipe.ingredientNameTooLong',
+  'recipe.quantityInvalid',
+  'recipe.finalWeightInvalid',
+  'recipe.notesTooLong',
 ] as const;
 
 export type DomainErrorCode = (typeof DOMAIN_ERROR_CODES)[number];

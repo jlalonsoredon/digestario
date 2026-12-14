@@ -72,7 +72,7 @@ interface OffIngredientPart {
 | `archive(id)` / `reactivate(id, newName?)` | FR-011, FR-012. |
 | `usage(id)` | `{ recipes: string[]; meals: number }` (nombres de recetas para explicar, FR-013). |
 | `deletePermanently(id)` | Solo desactivado y sin usos → si no, `ingredient.inUse` / `ingredient.notArchived`. |
-| `findOrCreate(ref, tx)` | Uso interno de recetas y tomas. |
+| `findOrCreate(tx, ref)` | Uso interno de recetas y tomas, dentro de su transacción. `ref` ya validada (`ValidIngredientRef`). Un código usado de nuevo reactiva su ingrediente. |
 
 ## `MealRepository` (cambios)
 
@@ -89,21 +89,28 @@ interface OffIngredientPart {
 
 ## `OffProductRepository` (cambios)
 
-- `save(product)` guarda `ingredients_requested = 1` y reemplaza `off_product_ingredient`.
-- `get(barcode)` devuelve además `breakdown: OffIngredientPart[] | null` y
-  `ingredientsRequested: boolean`.
+- `OffProductData.breakdown?: OffIngredientPart[] | null`: `null` = Open Food Facts no da
+  desglose; ausente = no se pidió (datos de la spec 2). El cliente siempre lo rellena.
+- `save(product)`: con `breakdown` (aunque sea `null`) pone `ingredients_requested = 1` y
+  reemplaza `off_product_ingredient` en la misma transacción; sin él, los conserva.
+- `get(barcode)` no cambia (los datos de la spec 2).
+- `getBreakdown(barcode)` → `{ requested: boolean; parts: OffIngredientPart[] | null } | null`
+  (`null` si el producto no está guardado).
 
 ## `SuggestionRepository` (cambios)
 
 - `search(text, limit)` devuelve `{ kind: 'recipe', id, name } | { kind: 'food', name }`:
   recetas activas primero (R7).
 
-## Servicio `ensureBreakdown(barcode, { allowNetwork })` (`src/services/`)
+## Servicio `ensureBreakdown(barcode, { force? })` (`src/services/ensure-breakdown.ts`)
+
+Se crea con `createEnsureBreakdown({ offProducts, client, allowNetwork })`; `allowNetwork` es la
+puerta de consultas de la spec 2 y solo se llama cuando hace falta consultar.
 
 1. Sin fila en `off_product` → `{ status: 'none' }` (sin consulta).
-2. `ingredients_requested = 1` → devuelve los datos guardados.
-3. `ingredients_requested = 0` y `allowNetwork` → una consulta (cliente de la spec 2); si va
-   bien, guarda y devuelve; si falla → `{ status: 'failed', reason }`.
-4. `ingredients_requested = 0` y sin permiso → `{ status: 'unavailable' }`, sin conexión.
-
-"Volver a consultar" llama al mismo cliente que "Actualizar datos" (spec 2, FR-029).
+2. `ingredients_requested = 1` → `{ status: 'available', product, parts }` sin consulta.
+3. `ingredients_requested = 0` (o `force`, "Volver a consultar") y con permiso → una consulta;
+   si va bien, guarda y devuelve `available`; si falla o no la encuentra →
+   `{ status: 'failed', product, reason: 'network' | 'timeout' | 'server' | 'not_found' }`,
+   sin reintentos y sin cambiar lo guardado.
+4. Sin permiso → `{ status: 'unavailable', product }`, sin conexión.

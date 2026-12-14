@@ -1,5 +1,6 @@
-// The app's only network access (constitution I, spec 2 FR-016): one Open Food Facts product
+// The app's only network access (constitution I, spec 2 FR-016, spec 3 FR-024): one Open Food Facts product
 // lookup, sending the barcode and the app's identification and nothing else.
+import { parseOffIngredients } from '@/domain/off-ingredients';
 import type { OffProductData } from '@/domain/off-product';
 
 const BASE_URL = 'https://world.openfoodfacts.org/api/v3/product/';
@@ -13,6 +14,8 @@ const FIELDS = [
   'ingredients_text_es',
   'allergens_tags',
   'traces_tags',
+  // Spec 3 (FR-024): structured ingredient list.
+  'ingredients',
 ].join(',');
 const CONTACT = 'https://github.com/jlalonsoredon/digestario';
 const TIMEOUT_MS = 10_000;
@@ -56,6 +59,7 @@ function toProduct(barcode: string, raw: Record<string, unknown>): OffProductDat
     ingredientsText: text(raw.ingredients_text_es) ?? text(raw.ingredients_text),
     allergens: tags(raw.allergens_tags),
     traces: tags(raw.traces_tags),
+    breakdown: parseOffIngredients(raw.ingredients),
   };
 }
 
