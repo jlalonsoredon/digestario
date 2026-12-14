@@ -46,6 +46,8 @@ export default function EditRecipeRoute() {
           }}
           onSaved={() => router.back()}
           onCancel={() => router.back()}
+          archive={() => recipes.archive(recipe.id)}
+          onArchived={() => router.back()}
         />
       ) : (
         <ActivityIndicator style={{ flex: 1 }} />

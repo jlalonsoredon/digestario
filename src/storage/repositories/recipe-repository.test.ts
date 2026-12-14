@@ -1,3 +1,4 @@
+import { buildDishSnapshot } from '@/domain/dish';
 import { DomainError } from '@/domain/errors';
 import type { RecipeInput } from '@/domain/recipe';
 
@@ -10,7 +11,9 @@ import {
 import { openTestDatabase, sequentialIds } from '../../../test/test-database';
 import type { SqlDriver } from '../sql-driver';
 import { createIngredientRepository } from './ingredient-repository';
+import { createMealRepository } from './meal-repository';
 import { createRecipeRepository } from './recipe-repository';
+import { createSuggestionRepository } from './suggestion-repository';
 
 const NOW = Date.parse('2026-12-14T12:00:00Z');
 const TOMATO_CODE = '2000000000053';
@@ -215,5 +218,89 @@ describe('RecipeRepository.listActive', () => {
       'Macarrones de prueba',
       'Sopa de prueba',
     ]);
+  });
+});
+
+describe('RecipeRepository · deactivate, reactivate and delete (FR-011 to FR-013, US5)', () => {
+  async function withMeal() {
+    const { db, recipes } = await setup();
+    const used = await recipes.create(lentilsRecipe());
+    const unused = await recipes.create(lentilsRecipe({ name: 'Crema de prueba' }));
+    const meals = createMealRepository(db, { newId: sequentialIds('m'), now: () => NOW });
+    const meal = await meals.create({
+      eatenAt: { utc: NOW - 3_600_000, tz: 'Europe/Madrid', offsetMin: 60 },
+      mealType: 'lunch',
+      items: [{ name: used.name, portion: 'normal', dish: buildDishSnapshot(used, {}) }],
+      notes: '',
+    });
+    return { db, recipes, meals, meal, used, unused };
+  }
+
+  it('"Desactivar" takes it out of the list and the meal suggestions; meals keep it (US5.1)', async () => {
+    const { db, recipes, meals, meal, used } = await withMeal();
+    await recipes.archive(used.id);
+    expect((await recipes.listActive()).map((recipe) => recipe.name)).toEqual(['Crema de prueba']);
+    expect(await recipes.listArchived()).toEqual([{ id: used.id, name: 'Lentejas de prueba' }]);
+    const found = await createSuggestionRepository(db).searchForMeal('lentejas', 5);
+    expect(found).not.toContainEqual(expect.objectContaining({ kind: 'recipe' }));
+    const after = await meals.get(meal.id);
+    expect(after?.items[0]?.dish).toEqual(meal.items[0]?.dish);
+    expect(after?.items[0]?.recipe).toEqual({ modified: false, active: false });
+    expect((await recipes.get(used.id))?.archived).toBe(true);
+  });
+
+  it('"Reactivar" brings it back (US5.3)', async () => {
+    const { recipes, used } = await withMeal();
+    await recipes.archive(used.id);
+    await recipes.reactivate(used.id);
+    expect((await recipes.listActive()).map((recipe) => recipe.name)).toContain(
+      'Lentejas de prueba',
+    );
+    expect(await recipes.listArchived()).toEqual([]);
+  });
+
+  it('a name taken meanwhile needs a new one to reactivate (US5.4, FR-012)', async () => {
+    const { recipes, used } = await withMeal();
+    await recipes.archive(used.id);
+    await recipes.create(lentilsRecipe({ name: 'LENTEJAS de prueba' }));
+    await expectDomainError(recipes.reactivate(used.id), 'recipe.nameTaken');
+    await expectDomainError(
+      recipes.reactivate(used.id, ' lentejas  DE prueba '),
+      'recipe.nameTaken',
+    );
+    await expectDomainError(recipes.reactivate(used.id, '  '), 'recipe.nameEmpty');
+    await recipes.reactivate(used.id, 'Lentejas de antes');
+    expect((await recipes.get(used.id))?.name).toBe('Lentejas de antes');
+    expect((await recipes.get(used.id))?.archived).toBe(false);
+  });
+
+  it('counts the meals that use it', async () => {
+    const { recipes, used, unused } = await withMeal();
+    expect(await recipes.usage(used.id)).toEqual({ meals: 1 });
+    expect(await recipes.usage(unused.id)).toEqual({ meals: 0 });
+  });
+
+  it('deletes for good only a deactivated recipe no meal uses (US5.5, US5.6, FR-013)', async () => {
+    const { db, recipes, used, unused } = await withMeal();
+    await expectDomainError(recipes.deletePermanently(unused.id), 'recipe.notArchived');
+    await recipes.archive(used.id);
+    await expectDomainError(recipes.deletePermanently(used.id), 'recipe.inUse');
+    await recipes.archive(unused.id);
+    await recipes.deletePermanently(unused.id);
+    expect(await recipes.get(unused.id)).toBeNull();
+    expect(
+      await db.get('SELECT COUNT(*) AS n FROM recipe_ingredient WHERE recipe_id = ?', [unused.id]),
+    ).toEqual({ n: 0 });
+    // Its ingredients stay in the catalog: they are managed apart (US6).
+    expect(await db.get('SELECT COUNT(*) AS n FROM ingredient')).toEqual({ n: 3 });
+  });
+
+  it('a deactivated recipe cannot be edited', async () => {
+    const { recipes, unused } = await withMeal();
+    await recipes.archive(unused.id);
+    await expectDomainError(
+      recipes.update(unused.id, lentilsRecipe({ name: 'Crema' })),
+      'recipe.archived',
+    );
   });
 });

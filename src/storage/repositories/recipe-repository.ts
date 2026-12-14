@@ -1,5 +1,12 @@
 import { DomainError } from '@/domain/errors';
-import { type Amount, type RecipeInput, type Unit, validateRecipe } from '@/domain/recipe';
+import {
+  type Amount,
+  canDeleteRecipe,
+  type RecipeInput,
+  type Unit,
+  validateRecipe,
+  validateRecipeName,
+} from '@/domain/recipe';
 import type { Instant } from '@/domain/time';
 
 import type { SqlDriver, SqlExecutor } from '../sql-driver';
@@ -37,6 +44,16 @@ export interface RecipeRepository {
   get(id: string): Promise<Recipe | null>;
   /** Active recipes by normalized name. */
   listActive(): Promise<RecipeSummary[]>;
+  /** Deactivated recipes by normalized name (US5.2). */
+  listArchived(): Promise<RecipeSummary[]>;
+  /** FR-011: out of the list and the suggestions; meals keep their copy and link. */
+  archive(id: string): Promise<void>;
+  /** FR-012: with `newName` when another active recipe has its name. */
+  reactivate(id: string, newName?: string): Promise<void>;
+  /** Meals that use the recipe (FR-013). */
+  usage(id: string): Promise<{ meals: number }>;
+  /** FR-013: only deactivated and used by no meal. Cannot be undone. */
+  deletePermanently(id: string): Promise<void>;
 }
 
 type RecipeRow = {
@@ -156,7 +173,7 @@ export function createRecipeRepository(
     async update(id, input) {
       const valid = validateRecipe(input);
       return db.transaction(async (tx) => {
-        await mustRead(tx, id);
+        if ((await mustRead(tx, id)).archived) throw new DomainError('recipe.archived');
         await ensureNameFree(tx, valid.nameNormalized, id);
         await tx.run(
           `UPDATE recipe SET name = ?, name_normalized = ?, final_weight_g = ?, notes = ?,
@@ -176,6 +193,59 @@ export function createRecipeRepository(
         `SELECT id, name FROM recipe WHERE archived_at_utc IS NULL
          ORDER BY name_normalized, name`,
       );
+    },
+
+    async listArchived() {
+      return db.all<{ id: string; name: string }>(
+        `SELECT id, name FROM recipe WHERE archived_at_utc IS NOT NULL
+         ORDER BY name_normalized, name`,
+      );
+    },
+
+    async archive(id) {
+      const now = deps.now();
+      await db.run(
+        `UPDATE recipe SET archived_at_utc = ?, updated_at_utc = ?
+         WHERE id = ? AND archived_at_utc IS NULL`,
+        [now, now, id],
+      );
+    },
+
+    async reactivate(id, newName) {
+      await db.transaction(async (tx) => {
+        const recipe = await mustRead(tx, id);
+        const { name, nameNormalized } = validateRecipeName(newName ?? recipe.name);
+        await ensureNameFree(tx, nameNormalized, id);
+        await tx.run(
+          `UPDATE recipe SET name = ?, name_normalized = ?, archived_at_utc = NULL,
+             updated_at_utc = ?
+           WHERE id = ?`,
+          [name, nameNormalized, deps.now(), id],
+        );
+      });
+    },
+
+    async usage(id) {
+      const row = await db.get<{ meals: number }>(
+        'SELECT COUNT(DISTINCT meal_id) AS meals FROM meal_item WHERE recipe_id = ?',
+        [id],
+      );
+      return { meals: row?.meals ?? 0 };
+    },
+
+    async deletePermanently(id) {
+      await db.transaction(async (tx) => {
+        const recipe = await mustRead(tx, id);
+        const used = await tx.get<{ n: number }>(
+          'SELECT COUNT(*) AS n FROM meal_item WHERE recipe_id = ?',
+          [id],
+        );
+        if (!canDeleteRecipe({ archived: recipe.archived, meals: used?.n ?? 0 })) {
+          throw new DomainError(recipe.archived ? 'recipe.inUse' : 'recipe.notArchived');
+        }
+        await tx.run('DELETE FROM recipe_ingredient WHERE recipe_id = ?', [id]);
+        await tx.run('DELETE FROM recipe WHERE id = ?', [id]);
+      });
     },
   };
 }

@@ -32,6 +32,9 @@ export const DOMAIN_ERROR_CODES = [
   'meal.dishWithoutIngredients',
   'ingredient.nameTaken',
   'dish.lastIngredient',
+  'recipe.archived',
+  'recipe.inUse',
+  'recipe.notArchived',
 ] as const;
 
 export type DomainErrorCode = (typeof DOMAIN_ERROR_CODES)[number];

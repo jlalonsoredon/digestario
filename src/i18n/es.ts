@@ -286,6 +286,26 @@ export const es = {
   'recipes.new': 'Nueva receta',
   'recipes.archived': 'Desactivadas',
   'recipes.ingredients': 'Ingredientes',
+  'recipes.archivedTitle': 'Recetas desactivadas',
+  'recipes.archivedEmpty': 'No tienes recetas desactivadas.',
+  'recipes.deactivateQuestion':
+    'Se quitará «{name}» de la lista de recetas y de las sugerencias. Las tomas guardadas no cambian y podrás reactivarla en «Desactivadas».',
+  'recipes.inUseOne':
+    'No se puede eliminar definitivamente: la usa 1 toma guardada. Puedes dejarla desactivada.',
+  'recipes.inUseMany':
+    'No se puede eliminar definitivamente: la usan {count} tomas guardadas. Puedes dejarla desactivada.',
+  'archive.deactivate': 'Desactivar {name}',
+  'archive.deactivateShort': 'Desactivar',
+  'archive.confirmDeactivate': 'Desactivar',
+  'archive.reactivate': 'Reactivar {name}',
+  'archive.reactivateShort': 'Reactivar',
+  'archive.newName': 'Nombre nuevo para {name}',
+  'archive.reactivateWithName': 'Reactivar con este nombre',
+  'archive.delete': 'Eliminar definitivamente {name}',
+  'archive.deleteShort': 'Eliminar definitivamente',
+  'archive.deleteQuestion': 'Se eliminará «{name}» para siempre. No se puede deshacer.',
+  'archive.confirmDelete': 'Eliminar definitivamente',
+  'archive.error': 'No se ha podido completar. Inténtalo de nuevo.',
   'recipe.title': 'Nueva receta',
   'recipe.editTitle': 'Editar receta',
   'recipe.name': 'Nombre de la receta',
@@ -364,6 +384,9 @@ export const es = {
   'error.meal.dishWithoutIngredients': 'Un plato de receta necesita al menos un ingrediente.',
   'error.ingredient.nameTaken': 'Ya tienes un ingrediente con ese nombre. Elige otro.',
   'error.dish.lastIngredient': 'Un plato necesita al menos un ingrediente.',
+  'error.recipe.archived': 'Esta receta está desactivada. Reactívala para editarla.',
+  'error.recipe.inUse': 'No se puede eliminar definitivamente: la usan tomas guardadas.',
+  'error.recipe.notArchived': 'Desactiva la receta antes de eliminarla definitivamente.',
 } as const;
 
 export type TextKey = keyof typeof es;

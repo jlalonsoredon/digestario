@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { DomainError } from '@/domain/errors';
 import type { OffIngredientPart } from '@/domain/off-ingredients';
@@ -551,5 +551,33 @@ describe('RecipeFormScreen · editing a recipe with a product', () => {
     await setup({ initial, ensureBreakdown }).rendering;
     expect(await screen.findByText(t('breakdown.unavailable'))).toBeOnTheScreen();
     expect(ensureBreakdown).toHaveBeenCalledWith(CODE, { offline: true });
+  });
+});
+
+describe('RecipeFormScreen · "Desactivar" (US5.1)', () => {
+  const initial: Recipe = {
+    id: 'r1',
+    name: 'Guiso de prueba',
+    finalWeightG: null,
+    notes: null,
+    archived: false,
+    ingredients: [
+      { ingredientId: 'ing-1', name: 'Garbanzos', barcode: null, amount: null, archived: false },
+    ],
+  };
+
+  it('a saved recipe can be deactivated, after confirming, and the form closes', async () => {
+    const archive = jest.fn(async () => {});
+    const onArchived = jest.fn();
+    await setup({ initial, archive, onArchived }).rendering;
+    await press(t('archive.deactivate', { name: 'Guiso de prueba' }));
+    await press(t('archive.confirmDeactivate'));
+    await waitFor(() => expect(onArchived).toHaveBeenCalledTimes(1));
+    expect(archive).toHaveBeenCalledTimes(1);
+  });
+
+  it('a new recipe has nothing to deactivate', async () => {
+    await setup({ archive: jest.fn(), onArchived: jest.fn() }).rendering;
+    expect(screen.queryByRole('button', { name: /^desactivar/i })).toBeNull();
   });
 });

@@ -82,10 +82,16 @@ export function validateIngredientRef(ref: IngredientRef): ValidIngredientRef {
   return { ...valid, barcode: ref.barcode };
 }
 
-export function validateRecipe(input: RecipeInput): ValidRecipe {
-  const name = cleanFoodName(input.name);
+/** FR-002: a clean, non-empty recipe name of at most RECIPE_NAME_MAX characters. */
+export function validateRecipeName(raw: string): { name: string; nameNormalized: string } {
+  const name = cleanFoodName(raw);
   if (name === '') throw new DomainError('recipe.nameEmpty');
   if (name.length > RECIPE_NAME_MAX) throw new DomainError('recipe.nameTooLong');
+  return { name, nameNormalized: normalizeFoodName(name) };
+}
+
+export function validateRecipe(input: RecipeInput): ValidRecipe {
+  const { name } = validateRecipeName(input.name);
   if (input.ingredients.length === 0) throw new DomainError('recipe.noIngredients');
 
   const ingredients = input.ingredients.map((line) => ({

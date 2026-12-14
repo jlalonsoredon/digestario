@@ -191,10 +191,10 @@ usadas.
 **Independent Test**: desactivar una receta usada y otra sin usar, reactivar y eliminar (spec
 US5).
 
-- [ ] T057 [P] [US5] Pruebas en `src/storage/repositories/recipe-repository.test.ts` (estado): `archive` fija `recipe.archived_at_utc` y la quita de `listActive` y de las sugerencias; `listArchived`; `reactivate` con nombre libre o con `newName` si choca (`recipe.nameTaken` sin él); `usage`; `deletePermanently` solo desactivada y sin tomas (`recipe.inUse`, `recipe.notArchived`); las tomas que la usan no cambian (FR-011 a FR-013, US5)
-- [ ] T058 [P] [US5] Pruebas en `src/components/archive-actions.test.tsx` y `src/screens/recipes/archived.test.tsx`: "Desactivar" con confirmación (nunca la palabra "eliminar", FR-014); "Reactivar" pide nombre si choca; "Eliminar definitivamente" con confirmación solo si no hay usos, y si los hay, la explicación; un plato con receta desactivada no ofrece "Ver receta" (US5.1-US5.7)
-- [ ] T059 [US5] Implementar el estado en `recipe-repository.ts`, `src/components/archive-actions.tsx`, `src/screens/recipes/archived.tsx`, la ruta `src/app/recipes/archived.tsx` y "Desactivar" en el formulario, hasta pasar T057-T058
-- [ ] T060 [US5] Verificar en el emulador el paso 11 del quickstart §3
+- [x] T057 [P] [US5] Pruebas en `src/storage/repositories/recipe-repository.test.ts` (estado): `archive` fija `recipe.archived_at_utc` y la quita de `listActive` y de las sugerencias; `listArchived`; `reactivate` con nombre libre o con `newName` si choca (`recipe.nameTaken` sin él); `usage`; `deletePermanently` solo desactivada y sin tomas (`recipe.inUse`, `recipe.notArchived`); las tomas que la usan no cambian (FR-011 a FR-013, US5)
+- [x] T058 [P] [US5] Pruebas en `src/components/archive-actions.test.tsx` y `src/screens/recipes/archived.test.tsx`: "Desactivar" con confirmación (nunca la palabra "eliminar", FR-014); "Reactivar" pide nombre si choca; "Eliminar definitivamente" con confirmación solo si no hay usos, y si los hay, la explicación; un plato con receta desactivada no ofrece "Ver receta" (US5.1-US5.7)
+- [x] T059 [US5] Implementar el estado en `recipe-repository.ts`, `src/components/archive-actions.tsx`, `src/screens/recipes/archived.tsx`, la ruta `src/app/recipes/archived.tsx` y "Desactivar" en el formulario, hasta pasar T057-T058
+- [x] T060 [US5] Verificar en el emulador el paso 11 del quickstart §3
 
 ---
 

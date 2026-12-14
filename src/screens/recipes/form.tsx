@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { PrimaryButton, SecondaryButton } from '@/components/buttons';
+import { ArchiveActions } from '@/components/archive-actions';
 import { IngredientRow } from '@/components/ingredient-row';
 import { LengthCounter } from '@/components/length-counter';
 import { OffBreakdown } from '@/components/off-breakdown';
@@ -30,6 +31,9 @@ interface Props {
   save: (input: RecipeInput) => Promise<void>;
   onSaved: () => void;
   onCancel: () => void;
+  /** US5.1: "Desactivar" a saved recipe; then `onArchived` closes the form. */
+  archive?: () => Promise<void>;
+  onArchived?: () => void;
   /** Opens the scanner for an ingredient (US4.1); resolves with the panel's answer or null. */
   scanBarcode?: () => Promise<ScanAnswer | null>;
   /** Saved breakdown of a code, looked up once if allowed (FR-026, FR-027). */
@@ -374,6 +378,17 @@ export function RecipeFormScreen(props: Props) {
         <SecondaryButton label={t('recipe.cancel')} onPress={props.onCancel} />
         <PrimaryButton label={t('recipe.save')} onPress={() => void submit()} disabled={saving} />
       </View>
+      {initial && props.archive && (
+        <ArchiveActions
+          name={initial.name}
+          archived={false}
+          archiveMessage={t('recipes.deactivateQuestion', { name: initial.name })}
+          onArchive={async () => {
+            await props.archive?.();
+            props.onArchived?.();
+          }}
+        />
+      )}
     </ScrollView>
   );
 }
