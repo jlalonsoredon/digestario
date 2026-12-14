@@ -1,0 +1,69 @@
+{
+  "code": "2000000000060",
+  "status": "success",
+  "result": {
+    "id": "product_found"
+  },
+  "product": {
+    "code": "2000000000060",
+    "product_name": "Galletas de prueba",
+    "ingredients_text": "Harina de trigo, chocolate (cacao, azúcar, emulsionante (lecitina de soja)), mantequilla",
+    "allergens_tags": [],
+    "traces_tags": [],
+    "ingredients": [
+      {
+        "id": "en:wheat-flour",
+        "is_in_taxonomy": 1,
+        "text": "Harina de trigo",
+        "percent_estimate": 50,
+        "quantity_estimate": 50
+      },
+      {
+        "id": "en:chocolate",
+        "is_in_taxonomy": 1,
+        "text": "chocolate",
+        "percent_estimate": 30,
+        "quantity_estimate": 30,
+        "ingredients": [
+          {
+            "id": "en:cocoa",
+            "is_in_taxonomy": 1,
+            "text": "cacao",
+            "percent_estimate": 15,
+            "quantity_estimate": 15
+          },
+          {
+            "id": "en:sugar",
+            "is_in_taxonomy": 1,
+            "text": "azúcar",
+            "percent_estimate": 12,
+            "quantity_estimate": 12
+          },
+          {
+            "id": "en:emulsifier",
+            "is_in_taxonomy": 1,
+            "text": "emulsionante",
+            "percent_estimate": 3,
+            "quantity_estimate": 3,
+            "ingredients": [
+              {
+                "id": "en:soya-lecithin",
+                "is_in_taxonomy": 1,
+                "text": "lecitina de soja",
+                "percent_estimate": 3,
+                "quantity_estimate": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "en:butter",
+        "is_in_taxonomy": 1,
+        "text": "mantequilla",
+        "percent_estimate": 20,
+        "quantity_estimate": 20
+      }
+    ]
+  }
+}

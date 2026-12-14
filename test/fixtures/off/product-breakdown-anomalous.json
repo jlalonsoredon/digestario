@@ -1,0 +1,57 @@
+{
+  "code": "2000000000084",
+  "status": "success",
+  "result": {
+    "id": "product_found"
+  },
+  "product": {
+    "code": "2000000000084",
+    "product_name": "Arroz de prueba",
+    "ingredients_text": "Arroz, agua, pimienta, ajo, perejil",
+    "allergens_tags": [],
+    "traces_tags": [],
+    "ingredients": [
+      {
+        "is_in_taxonomy": 1,
+        "percent_estimate": 10,
+        "ingredients": [
+          {
+            "id": "en:salt",
+            "is_in_taxonomy": 1,
+            "text": "sal",
+            "percent_estimate": 5,
+            "quantity_estimate": 5
+          }
+        ]
+      },
+      {
+        "id": "en:rice",
+        "is_in_taxonomy": 1,
+        "text": "arroz",
+        "percent_estimate": 150,
+        "quantity_estimate": 150
+      },
+      {
+        "id": "en:water",
+        "is_in_taxonomy": 1,
+        "text": "agua",
+        "percent_estimate": "abc"
+      },
+      {
+        "id": "en:pepper",
+        "text": "pimienta",
+        "percent_estimate": 1
+      },
+      {
+        "id": "en:garlic",
+        "is_in_taxonomy": 0
+      },
+      {
+        "text": "perejil",
+        "is_in_taxonomy": 0,
+        "percent_estimate": -2
+      },
+      "no es un objeto"
+    ]
+  }
+}

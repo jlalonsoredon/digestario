@@ -1,0 +1,15 @@
+{
+  "code": "2000000000077",
+  "status": "success",
+  "result": {
+    "id": "product_found"
+  },
+  "product": {
+    "code": "2000000000077",
+    "product_name": "Caldo de prueba",
+    "ingredients_text": "Agua, verduras",
+    "allergens_tags": [],
+    "traces_tags": [],
+    "ingredients": []
+  }
+}

@@ -31,8 +31,8 @@ simuladas en `test/`. Migraciones probadas con `migrate(db, { to })` (decisión 
 
 **Purpose**: datos de prueba de Open Food Facts con la forma comprobada en research R1.
 
-- [ ] T001 [P] Crear en `test/fixtures/off/` respuestas ficticias v3 con `ingredients`: desglose plano con porcentajes e `is_in_taxonomy` 0/1; un ingrediente compuesto con subingredientes anidados en `ingredients`; `ingredients: []`; sin el campo `ingredients`; elementos anómalos (sin `id` ni `text`, `percent_estimate` 150 y no numérico, `is_in_taxonomy` ausente); un árbol de 6 niveles y otro de 210 elementos (contracts/off-client.md)
-- [ ] T002 [P] Crear `test/recipe-builders.ts`, con constructores (recetas, ingredientes y copias de plato inventados) para reutilizar en las pruebas de repositorios y pantallas
+- [x] T001 [P] Crear en `test/fixtures/off/` respuestas ficticias v3 con `ingredients`: desglose plano con porcentajes e `is_in_taxonomy` 0/1; un ingrediente compuesto con subingredientes anidados en `ingredients`; `ingredients: []`; sin el campo `ingredients`; elementos anómalos (sin `id` ni `text`, `percent_estimate` 150 y no numérico, `is_in_taxonomy` ausente); un árbol de 6 niveles y otro de 210 elementos (contracts/off-client.md)
+- [x] T002 [P] Crear `test/recipe-builders.ts`, con constructores (recetas, ingredientes y copias de plato inventados) para reutilizar en las pruebas de repositorios y pantallas
 
 **Checkpoint**: `npm run check` sigue en verde.
 

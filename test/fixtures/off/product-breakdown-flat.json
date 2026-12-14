@@ -1,0 +1,51 @@
+{
+  "code": "2000000000053",
+  "status": "success",
+  "result": {
+    "id": "product_found"
+  },
+  "product": {
+    "code": "2000000000053",
+    "product_name": "Tomate frito de prueba",
+    "ingredients_text": "Tomate, aceite de girasol, azúcar, cebolla, sal",
+    "allergens_tags": [],
+    "traces_tags": [],
+    "ingredients": [
+      {
+        "id": "en:tomato",
+        "is_in_taxonomy": 1,
+        "text": "Tomate",
+        "percent_estimate": 80,
+        "quantity_estimate": 80
+      },
+      {
+        "id": "en:sunflower-oil",
+        "is_in_taxonomy": 1,
+        "text": "aceite de girasol",
+        "percent_estimate": 10,
+        "quantity_estimate": 10
+      },
+      {
+        "id": "en:sugar",
+        "is_in_taxonomy": 1,
+        "text": "azúcar",
+        "percent_estimate": 5,
+        "quantity_estimate": 5
+      },
+      {
+        "id": "en:onion",
+        "is_in_taxonomy": 1,
+        "text": "cebolla",
+        "percent_estimate": 3,
+        "quantity_estimate": 3
+      },
+      {
+        "id": "es:sal marina fina",
+        "is_in_taxonomy": 0,
+        "text": "sal",
+        "percent_estimate": 2,
+        "quantity_estimate": 2
+      }
+    ]
+  }
+}

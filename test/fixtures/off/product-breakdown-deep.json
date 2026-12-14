@@ -1,0 +1,68 @@
+{
+  "code": "2000000000091",
+  "status": "success",
+  "result": {
+    "id": "product_found"
+  },
+  "product": {
+    "code": "2000000000091",
+    "product_name": "Plato compuesto de prueba",
+    "ingredients_text": "Nivel 1 (nivel 2 (...))",
+    "allergens_tags": [],
+    "traces_tags": [],
+    "ingredients": [
+      {
+        "id": "es:nivel 1",
+        "is_in_taxonomy": 1,
+        "text": "nivel 1",
+        "percent_estimate": 1,
+        "quantity_estimate": 1,
+        "ingredients": [
+          {
+            "id": "es:nivel 2",
+            "is_in_taxonomy": 1,
+            "text": "nivel 2",
+            "percent_estimate": 1,
+            "quantity_estimate": 1,
+            "ingredients": [
+              {
+                "id": "es:nivel 3",
+                "is_in_taxonomy": 1,
+                "text": "nivel 3",
+                "percent_estimate": 1,
+                "quantity_estimate": 1,
+                "ingredients": [
+                  {
+                    "id": "es:nivel 4",
+                    "is_in_taxonomy": 1,
+                    "text": "nivel 4",
+                    "percent_estimate": 1,
+                    "quantity_estimate": 1,
+                    "ingredients": [
+                      {
+                        "id": "es:nivel 5",
+                        "is_in_taxonomy": 1,
+                        "text": "nivel 5",
+                        "percent_estimate": 1,
+                        "quantity_estimate": 1,
+                        "ingredients": [
+                          {
+                            "id": "es:nivel 6",
+                            "is_in_taxonomy": 1,
+                            "text": "nivel 6",
+                            "percent_estimate": 1,
+                            "quantity_estimate": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
