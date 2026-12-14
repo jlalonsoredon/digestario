@@ -170,6 +170,7 @@ export const es = {
   'diary.settings': 'Ajustes',
   'diary.recipes': 'Recetas',
   'diary.recipeMark': 'receta',
+  'diary.modifiedMark': 'modificado',
   'diary.goToDate': 'Ir a una fecha',
 
   'confirm.cancel': 'Cancelar',
@@ -313,6 +314,13 @@ export const es = {
   'dish.showRecipe': 'Ver receta',
   'dish.finalWeight': 'Peso final: {grams} g',
   'dish.showProduct': 'Ver producto {name}',
+  'dish.modified': 'Modificado en esta toma',
+  'dish.removeIngredient': 'Quitar {name} del plato',
+  'dish.newIngredient': 'Ingrediente para añadir a {name}',
+  'dish.newIngredientPlaceholder': 'Añadir un ingrediente',
+  'dish.add': 'Añadir al plato',
+  'dish.scan': 'Escanear un ingrediente para {name}',
+  'dish.scanShort': 'Escanear',
   'dish.showProductShort': 'Ver producto',
   'recipe.scan': 'Escanear el ingrediente {number}',
   'recipe.scanShort': 'Escanear',
@@ -355,6 +363,7 @@ export const es = {
   'error.recipe.nameTaken': 'Ya tienes una receta con ese nombre. Elige otro.',
   'error.meal.dishWithoutIngredients': 'Un plato de receta necesita al menos un ingrediente.',
   'error.ingredient.nameTaken': 'Ya tienes un ingrediente con ese nombre. Elige otro.',
+  'error.dish.lastIngredient': 'Un plato necesita al menos un ingrediente.',
 } as const;
 
 export type TextKey = keyof typeof es;

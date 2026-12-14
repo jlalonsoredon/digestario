@@ -6,11 +6,12 @@ import {
   validateMeal,
   type ValidMeal,
 } from '@/domain/meal';
-import type { Unit } from '@/domain/recipe';
+import { type Unit, validateIngredientRef } from '@/domain/recipe';
 import type { Instant, LocalDate, RecordedTime } from '@/domain/time';
 
 import type { SqlDriver, SqlExecutor } from '../sql-driver';
 import { PART_COLUMNS, partValues, toPart } from './off-product-repository';
+import { findOrCreateIngredient } from './ingredient-repository';
 import { rememberBarcodeName } from './remember-barcode-name';
 
 export interface MealItem {
@@ -164,10 +165,22 @@ async function insertDish(
   tx: SqlExecutor,
   mealItemId: string,
   dish: DishSnapshot,
-  newId: () => string,
+  deps: { newId: () => string; now: () => Instant },
 ): Promise<void> {
   for (const [position, line] of dish.ingredients.entries()) {
-    const id = newId();
+    const id = deps.newId();
+    // Added in this meal (US3.2): it joins the catalog when the meal is saved (Assumptions).
+    const ingredientId =
+      line.ingredientId ??
+      (await findOrCreateIngredient(
+        tx,
+        validateIngredientRef(
+          line.barcode === null
+            ? { kind: 'new', name: line.name }
+            : { kind: 'new', name: line.name, barcode: line.barcode },
+        ),
+        deps,
+      ));
     await tx.run(
       `INSERT INTO meal_item_ingredient
          (id, meal_item_id, ingredient_id, position, name, barcode, quantity, unit)
@@ -175,7 +188,7 @@ async function insertDish(
       [
         id,
         mealItemId,
-        line.ingredientId,
+        ingredientId,
         position,
         line.name,
         line.barcode,
@@ -225,10 +238,10 @@ async function insertItems(
   tx: SqlExecutor,
   mealId: string,
   items: ValidMeal['items'],
-  newId: () => string,
+  deps: { newId: () => string; now: () => Instant },
 ): Promise<void> {
   for (const [position, item] of items.entries()) {
-    const id = newId();
+    const id = deps.newId();
     await tx.run(
       `INSERT INTO meal_item (id, meal_id, position, name, name_normalized, portion, barcode,
          recipe_id, recipe_final_weight_g, modified)
@@ -246,7 +259,7 @@ async function insertItems(
         item.dish?.modified === true ? 1 : 0,
       ],
     );
-    if (item.dish !== undefined) await insertDish(tx, id, item.dish, newId);
+    if (item.dish !== undefined) await insertDish(tx, id, item.dish, deps);
   }
 }
 
@@ -316,7 +329,7 @@ export function createMealRepository(db: SqlDriver, deps: RepositoryDeps): MealR
             now,
           ],
         );
-        await insertItems(tx, meal.id, valid.items, deps.newId);
+        await insertItems(tx, meal.id, valid.items, deps);
         await rememberNames(tx, valid.items, now);
         return (await readMeal(tx, meal.id)) as Meal;
       });
@@ -346,7 +359,7 @@ export function createMealRepository(db: SqlDriver, deps: RepositoryDeps): MealR
           ],
         );
         await tx.run('DELETE FROM meal_item WHERE meal_id = ?', [id]);
-        await insertItems(tx, id, valid.items, deps.newId);
+        await insertItems(tx, id, valid.items, deps);
         await rememberNames(tx, valid.items, now);
         await forgetUnusedHiddenSuggestions(tx);
         return (await readMeal(tx, id)) as Meal;

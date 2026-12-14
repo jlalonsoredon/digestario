@@ -1,4 +1,4 @@
-import { buildDishSnapshot } from '@/domain/dish';
+import { addDishIngredient, buildDishSnapshot, removeDishIngredient } from '@/domain/dish';
 import type { MealInput } from '@/domain/meal';
 import type { SqlDriver } from '@/storage/sql-driver';
 
@@ -369,6 +369,51 @@ describe('MealRepository · recipe dishes (spec 3, FR-016, FR-017, SC-003, resea
       });
     return { db, repo, recipes, recipe, dish, dishMeal };
   }
+
+  it('an adjusted dish keeps its copy and mark; the recipe does not change (US3.1-US3.3)', async () => {
+    const { db, repo, recipes, recipe, dish, dishMeal } = await dishSetup();
+    const adjusted = addDishIngredient(removeDishIngredient(dish, 0), {
+      ingredientId: null,
+      name: 'Chorizo de prueba',
+      barcode: null,
+      amount: null,
+      off: null,
+    });
+    const created = await repo.create(
+      dishMeal({ items: [{ name: 'Guiso de prueba', portion: 'normal', dish: adjusted }] }),
+    );
+    const saved = created.items[0]!;
+    expect(saved.recipe).toEqual({ modified: true, active: true });
+    expect(saved.dish?.modified).toBe(true);
+    expect(saved.dish?.ingredients.map((line) => line.name)).toEqual([
+      'Tomate frito de prueba',
+      'Chorizo de prueba',
+    ]);
+    // The new ingredient is now in the catalog (FR-007, Assumptions) and the copy points to it.
+    const chorizo = await db.get<{ id: string }>(
+      "SELECT id FROM ingredient WHERE name = 'Chorizo de prueba'",
+    );
+    expect(saved.dish?.ingredients[1]?.ingredientId).toBe(chorizo?.id);
+    expect((await recipes.get(recipe.id))?.ingredients.map((line) => line.name)).toEqual([
+      'Garbanzos',
+      'Tomate frito de prueba',
+    ]);
+    const [listed] = await repo.listByLocalDate('2026-12-10');
+    expect(listed?.items[0]?.recipe).toEqual({ modified: true, active: true });
+  });
+
+  it('an added ingredient with a name already in the catalog reuses it', async () => {
+    const { db, repo, dish, dishMeal } = await dishSetup();
+    const adjusted = addDishIngredient(dish, {
+      ingredientId: null,
+      name: 'garbanzos',
+      barcode: null,
+      amount: null,
+      off: null,
+    });
+    await repo.create(dishMeal({ items: [{ name: 'Guiso', portion: null, dish: adjusted }] }));
+    expect(await count(db, 'ingredient')).toBe(2);
+  });
 
   it('stores the dish copy and reads it back with get', async () => {
     const { repo, dish, dishMeal } = await dishSetup();

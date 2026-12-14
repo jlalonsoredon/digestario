@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import type { DishSnapshot } from '@/domain/dish';
 import { t } from '@/i18n';
+import type { IngredientSuggestion } from '@/storage/repositories/ingredient-repository';
 
 import { DishPanel } from './dish-panel';
 
@@ -126,5 +127,116 @@ describe('DishPanel (spec 3, US2.6, US2.7, FR-018, FR-020)', () => {
     expect(
       screen.queryByRole('button', { name: t('dish.showProduct', { name: 'Lentejas' }) }),
     ).toBeNull();
+  });
+});
+
+describe('DishPanel · adjusting the dish in this meal (spec 3, US3, FR-018)', () => {
+  function editable(
+    dish: DishSnapshot = DISH,
+    search = jest.fn(async (_text: string): Promise<IngredientSuggestion[]> => []),
+  ) {
+    const props = {
+      name: 'Lentejas de prueba',
+      dish,
+      onRemoveIngredient: jest.fn(),
+      onAddIngredient: jest.fn(),
+      onScanIngredient: jest.fn(),
+      searchIngredients: search,
+    };
+    return { props, rendering: render(<DishPanel {...props} />) };
+  }
+  const unfold = () =>
+    fireEvent.press(
+      screen.getByRole('button', { name: t('dish.toggle', { name: 'Lentejas de prueba' }) }),
+    );
+
+  it('removes an ingredient by its position', async () => {
+    const { props, rendering } = editable();
+    await rendering;
+    await unfold();
+    await fireEvent.press(
+      screen.getByRole('button', { name: t('dish.removeIngredient', { name: 'Cebolla' }) }),
+    );
+    expect(props.onRemoveIngredient).toHaveBeenCalledWith(1);
+  });
+
+  it('with one ingredient left there is nothing to remove (US3.5)', async () => {
+    await editable({ ...DISH, ingredients: [DISH.ingredients[0]!] }).rendering;
+    await unfold();
+    expect(
+      screen.queryByRole('button', { name: t('dish.removeIngredient', { name: 'Lentejas' }) }),
+    ).toBeNull();
+  });
+
+  it('adds a typed ingredient as a new one for the catalog (US3.2)', async () => {
+    const { props, rendering } = editable();
+    await rendering;
+    await unfold();
+    await fireEvent.changeText(
+      screen.getByLabelText(t('dish.newIngredient', { name: 'Lentejas de prueba' })),
+      '  Chorizo de prueba ',
+    );
+    await fireEvent.press(screen.getByRole('button', { name: t('dish.add') }));
+    expect(props.onAddIngredient).toHaveBeenCalledWith({
+      ingredientId: null,
+      name: 'Chorizo de prueba',
+      barcode: null,
+      amount: null,
+      off: null,
+    });
+    expect(
+      screen.getByLabelText(t('dish.newIngredient', { name: 'Lentejas de prueba' })).props.value,
+    ).toBe('');
+  });
+
+  it('an empty name adds nothing', async () => {
+    const { props, rendering } = editable();
+    await rendering;
+    await unfold();
+    await fireEvent.press(screen.getByRole('button', { name: t('dish.add') }));
+    expect(props.onAddIngredient).not.toHaveBeenCalled();
+  });
+
+  it('adds a catalog suggestion with its id and code', async () => {
+    const search = jest.fn(async (_text: string): Promise<IngredientSuggestion[]> => [
+      { kind: 'ingredient' as const, id: 'ing-9', name: 'Chorizo', barcode: '2000000000077' },
+    ]);
+    const { props, rendering } = editable(DISH, search);
+    await rendering;
+    await unfold();
+    await fireEvent.changeText(
+      screen.getByLabelText(t('dish.newIngredient', { name: 'Lentejas de prueba' })),
+      'chor',
+    );
+    await fireEvent.press(await screen.findByRole('button', { name: 'Chorizo' }));
+    expect(props.onAddIngredient).toHaveBeenCalledWith({
+      ingredientId: 'ing-9',
+      name: 'Chorizo',
+      barcode: '2000000000077',
+      amount: null,
+      off: null,
+    });
+  });
+
+  it('"Escanear" asks for a product for the dish', async () => {
+    const { props, rendering } = editable();
+    await rendering;
+    await unfold();
+    await fireEvent.press(
+      screen.getByRole('button', { name: t('dish.scan', { name: 'Lentejas de prueba' }) }),
+    );
+    expect(props.onScanIngredient).toHaveBeenCalledTimes(1);
+  });
+
+  it('an adjusted dish says it was modified in this meal (US3.3)', async () => {
+    await render(<DishPanel name="Lentejas de prueba" dish={{ ...DISH, modified: true }} />);
+    expect(screen.getByText(t('dish.modified'))).toBeOnTheScreen();
+  });
+
+  it('without the editing actions it is read only', async () => {
+    await render(<DishPanel name="Lentejas de prueba" dish={DISH} />);
+    await unfold();
+    expect(screen.queryByRole('button', { name: t('dish.add') })).toBeNull();
+    expect(screen.queryByText(t('dish.modified'))).toBeNull();
   });
 });

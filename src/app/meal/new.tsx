@@ -11,9 +11,9 @@ import { useRepositories } from '@/storage/repositories';
 const SUGGESTION_LIMIT = 5;
 
 export default function NewMealRoute() {
-  const { meals, suggestions, recipes, offProducts } = useRepositories();
+  const { meals, suggestions, recipes, offProducts, ingredients } = useRepositories();
   const loadDish = useMemo(() => createLoadDish({ recipes, offProducts }), [recipes, offProducts]);
-  const { scanBarcode } = useBarcodeLookup();
+  const { scanBarcode, ensureBreakdown } = useBarcodeLookup();
   const [initialTime] = useState(() => deviceRecordedTime());
 
   return (
@@ -29,6 +29,8 @@ export default function NewMealRoute() {
         }
         hideSuggestion={(name) => suggestions.hide(name)}
         scanBarcode={scanBarcode}
+        searchIngredients={(text) => ingredients.search(text, SUGGESTION_LIMIT)}
+        ensureBreakdown={(code) => ensureBreakdown(code)}
         showProduct={(code) =>
           router.push({ pathname: '/product/[barcode]', params: { barcode: code } })
         }

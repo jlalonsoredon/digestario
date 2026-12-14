@@ -1,9 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import type { DishSnapshot } from '@/domain/dish';
+import { type DishSnapshot, offCopyOf } from '@/domain/dish';
+import type { OffProduct } from '@/domain/off-product';
 import type { MealInput } from '@/domain/meal';
 import type { RecordedTime } from '@/domain/time';
 import { t } from '@/i18n';
+import type { BreakdownResult } from '@/services/ensure-breakdown';
 import type { Meal } from '@/storage/repositories/meal-repository';
 
 import { MealFormScreen } from './index';
@@ -184,5 +186,87 @@ describe('MealFormScreen · recipe dishes (spec 3, US2.1-US2.3, research R4)', (
     expect(props.save.mock.calls[0]![0].items).toEqual([
       { name: 'Tomate frito de prueba', portion: null, barcode: '2000000000053' },
     ]);
+  });
+});
+
+describe('MealFormScreen · adjusting a dish in this meal (spec 3, US3, FR-018)', () => {
+  const unfold = () =>
+    fireEvent.press(
+      screen.getByRole('button', { name: t('dish.toggle', { name: 'Lentejas de prueba' }) }),
+    );
+  const newIngredientField = () =>
+    screen.getByLabelText(t('dish.newIngredient', { name: 'Lentejas de prueba' }));
+
+  it('removing and adding change only this copy, marked as modified (US3.1, US3.2)', async () => {
+    const { props, view } = setup({ searchIngredients: jest.fn(async () => []) });
+    await view;
+    await pickRecipe();
+    await unfold();
+    await fireEvent.press(
+      screen.getByRole('button', { name: t('dish.removeIngredient', { name: 'Ajo' }) }),
+    );
+    await fireEvent.changeText(newIngredientField(), 'Chorizo de prueba');
+    await fireEvent.press(screen.getByRole('button', { name: t('dish.add') }));
+    expect(screen.getByText(t('dish.modified'))).toBeOnTheScreen();
+    await pressSave();
+
+    const dish = props.save.mock.calls[0]![0].items[0]!.dish!;
+    expect(dish.modified).toBe(true);
+    expect(dish.recipeId).toBe('recipe-1');
+    expect(dish.ingredients).toEqual([
+      DISH.ingredients[0],
+      { ingredientId: null, name: 'Chorizo de prueba', barcode: null, amount: null, off: null },
+    ]);
+    expect(DISH.modified).toBe(false); // the loaded copy was not touched
+  });
+
+  it('scanning for the dish adds the product with its saved data (US3.2, FR-022, FR-026)', async () => {
+    const CODE = '2000000000053';
+    const product: OffProduct = {
+      barcode: CODE,
+      productName: 'Tomate frito de prueba',
+      productNameEs: null,
+      brands: null,
+      quantity: null,
+      ingredientsText: 'Tomate',
+      allergens: null,
+      traces: null,
+      fetchedAtUtc: 0,
+    };
+    const scanBarcode = jest.fn(async () => ({ code: CODE, name: 'Mi tomate' }));
+    const ensureBreakdown = jest.fn(async (): Promise<BreakdownResult> => ({
+      status: 'available',
+      product,
+      parts: null,
+    }));
+    const { props, view } = setup({
+      scanBarcode,
+      ensureBreakdown,
+      searchIngredients: jest.fn(async () => []),
+    });
+    await view;
+    await pickRecipe();
+    await unfold();
+    await fireEvent.press(
+      screen.getByRole('button', { name: t('dish.scan', { name: 'Lentejas de prueba' }) }),
+    );
+    expect(scanBarcode).toHaveBeenCalledWith('dish');
+    expect(ensureBreakdown).toHaveBeenCalledWith(CODE);
+    expect(await screen.findByText('Mi tomate')).toBeOnTheScreen();
+    await pressSave();
+    expect(props.save.mock.calls[0]![0].items[0]!.dish!.ingredients.at(-1)).toEqual({
+      ingredientId: null,
+      name: 'Mi tomate',
+      barcode: CODE,
+      amount: null,
+      off: offCopyOf(product, null),
+    });
+  });
+
+  it('without the catalog search the dish cannot be adjusted', async () => {
+    await setup().view;
+    await pickRecipe();
+    await unfold();
+    expect(screen.queryByRole('button', { name: t('dish.add') })).toBeNull();
   });
 });

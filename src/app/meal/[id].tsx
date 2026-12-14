@@ -15,9 +15,9 @@ const SUGGESTION_LIMIT = 5;
 /** Edits or deletes a saved meal (FR-024 to FR-026). */
 export default function EditMealRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { meals, suggestions, recipes, offProducts } = useRepositories();
+  const { meals, suggestions, recipes, offProducts, ingredients } = useRepositories();
   const loadDish = useMemo(() => createLoadDish({ recipes, offProducts }), [recipes, offProducts]);
-  const { scanBarcode } = useBarcodeLookup();
+  const { scanBarcode, ensureBreakdown } = useBarcodeLookup();
   const [meal, setMeal] = useState<Meal | null | undefined>(undefined);
   const [initialTime] = useState(() => deviceRecordedTime());
 
@@ -51,6 +51,8 @@ export default function EditMealRoute() {
           }
           hideSuggestion={(name) => suggestions.hide(name)}
           scanBarcode={scanBarcode}
+          searchIngredients={(text) => ingredients.search(text, SUGGESTION_LIMIT)}
+          ensureBreakdown={(code) => ensureBreakdown(code)}
           showProduct={(code) =>
             router.push({ pathname: '/product/[barcode]', params: { barcode: code } })
           }

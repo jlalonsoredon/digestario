@@ -8,7 +8,14 @@ import { DishPanel } from '@/components/dish-panel';
 import { FoodItemInput } from '@/components/food-item-input';
 import { LengthCounter } from '@/components/length-counter';
 import { Select, type SelectOption } from '@/components/select';
-import type { DishSnapshot } from '@/domain/dish';
+import {
+  addDishIngredient,
+  type DishIngredient,
+  type DishSnapshot,
+  offCopyOf,
+  type OffCopy,
+  removeDishIngredient,
+} from '@/domain/dish';
 import { DomainError } from '@/domain/errors';
 import {
   MEAL_NOTES_MAX,
@@ -21,7 +28,9 @@ import {
 } from '@/domain/meal';
 import { type Instant, localDateOf, localTimeOf, type RecordedTime } from '@/domain/time';
 import { errorText, formatHourMinute, formatLocalDate, t } from '@/i18n';
-import type { ScanAnswer } from '@/services/scan-result';
+import type { ScanAnswer, ScanTarget } from '@/services/scan-result';
+import type { BreakdownResult } from '@/services/ensure-breakdown';
+import type { IngredientSuggestion } from '@/storage/repositories/ingredient-repository';
 import type { Meal } from '@/storage/repositories/meal-repository';
 import type { MealSuggestion } from '@/storage/repositories/suggestion-repository';
 
@@ -45,7 +54,11 @@ interface Props {
   deleteRecord?: () => Promise<void>;
   onDeleted?: () => void;
   /** Opens the scanner; resolves with the panel's answer, or null if cancelled (FR-039). */
-  scanBarcode?: () => Promise<ScanAnswer | null>;
+  scanBarcode?: (target?: ScanTarget) => Promise<ScanAnswer | null>;
+  /** Catalog suggestions for adding an ingredient to a dish (spec 3, US3.2). */
+  searchIngredients?: (text: string) => Promise<IngredientSuggestion[]>;
+  /** Saved product data of a code added to a dish, looked up once if allowed (FR-026). */
+  ensureBreakdown?: (barcode: string) => Promise<BreakdownResult>;
   /** Opens the product sheet of a code (FR-027). */
   showProduct?: (code: string) => void;
 }
@@ -160,6 +173,61 @@ export function MealFormScreen(props: Props) {
     const { showProduct } = props;
     if (code === undefined || !showProduct) return undefined;
     return () => showProduct(code);
+  }
+
+  /** US3: this meal's copy of the row's dish, changed by `change`. */
+  function changeDish(key: number, change: (dish: DishSnapshot) => DishSnapshot) {
+    setRows((current) =>
+      current.map((row) =>
+        row.key === key && row.dish !== undefined ? { ...row, dish: change(row.dish) } : row,
+      ),
+    );
+  }
+
+  function removeFromDish(key: number, index: number) {
+    const dish = rows.find((row) => row.key === key)?.dish;
+    if (dish === undefined) return;
+    try {
+      updateRow(key, { dish: removeDishIngredient(dish, index) });
+    } catch (failure) {
+      // The panel hides "Quitar" on the last one; this only guards it (US3.5).
+      if (failure instanceof DomainError) setError(errorText(failure.code));
+      else throw failure;
+    }
+  }
+
+  /** A product added to a dish takes its saved data, as the copy does (FR-016, FR-026). */
+  async function offFor(barcode: string): Promise<OffCopy | null> {
+    if (!props.ensureBreakdown) return null;
+    try {
+      const result = await props.ensureBreakdown(barcode);
+      if (result.status === 'available') return offCopyOf(result.product, result.parts);
+      if (result.status === 'missing' || result.product === null) return null;
+      return offCopyOf(result.product, null);
+    } catch {
+      return null;
+    }
+  }
+
+  async function addToDish(key: number, line: DishIngredient) {
+    const off = line.barcode === null ? null : await offFor(line.barcode);
+    if (!mounted.current) return;
+    changeDish(key, (dish) => addDishIngredient(dish, { ...line, off }));
+  }
+
+  /** US3.2, FR-022: "Añadir al plato" from the scanner. */
+  async function scanForDish(key: number) {
+    if (!scanBarcode) return;
+    const answer = await scanBarcode('dish');
+    if (answer === null || !mounted.current) return;
+    await addToDish(key, {
+      ingredientId: null,
+      // Without a name from the panel the code stands for it.
+      name: answer.name ?? answer.code,
+      barcode: answer.code,
+      amount: null,
+      off: null,
+    });
   }
 
   /** Spec 3, US2.2: a picked recipe brings its copy; if it cannot be built the food stays loose. */
@@ -278,6 +346,14 @@ export function MealFormScreen(props: Props) {
                   : undefined
               }
               onShowProduct={props.showProduct}
+              {...(props.searchIngredients
+                ? {
+                    searchIngredients: props.searchIngredients,
+                    onRemoveIngredient: (index: number) => removeFromDish(row.key, index),
+                    onAddIngredient: (line: DishIngredient) => void addToDish(row.key, line),
+                    onScanIngredient: scanBarcode ? () => void scanForDish(row.key) : undefined,
+                  }
+                : {})}
             />
           )}
         </View>

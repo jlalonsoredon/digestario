@@ -176,10 +176,10 @@ uno sin conexión (spec US4).
 **Independent Test**: ajustar un plato y comprobar que la receta y otras tomas no cambian (spec
 US3).
 
-- [ ] T053 [P] [US3] Pruebas en `src/domain/dish.test.ts`: `removeDishIngredient` y `addDishIngredient` devuelven la copia con `modified: true`; quitar el último → `dish.lastIngredient`; volver a dejarlo igual mantiene `modified` (US3.4, data-model.md `meal_item.modified`)
-- [ ] T054 [P] [US3] Pruebas en `src/components/dish-panel.test.tsx` y `meal-repository.test.ts`: quitar y añadir (escrito, sugerido o escaneado con `target=dish`) en el plato desplegado; un ingrediente nuevo se da de alta en el catálogo al guardar; la receta y otras tomas no cambian; el diario y la toma muestran "modificado" (US3.1-US3.3, US3.5, FR-018, FR-019)
-- [ ] T055 [US3] Implementar `removeDishIngredient`/`addDishIngredient` en `src/domain/dish.ts`, la edición en `src/components/dish-panel.tsx`, el alta de `newIngredient` en `meal-repository.ts` y la marca "modificado" en el diario, hasta pasar T053-T054
-- [ ] T056 [US3] Verificar en el emulador el paso 8 del quickstart §3
+- [x] T053 [P] [US3] Pruebas en `src/domain/dish.test.ts`: `removeDishIngredient` y `addDishIngredient` devuelven la copia con `modified: true`; quitar el último → `dish.lastIngredient`; volver a dejarlo igual mantiene `modified` (US3.4, data-model.md `meal_item.modified`)
+- [x] T054 [P] [US3] Pruebas en `src/components/dish-panel.test.tsx` y `meal-repository.test.ts`: quitar y añadir (escrito, sugerido o escaneado con `target=dish`) en el plato desplegado; un ingrediente nuevo se da de alta en el catálogo al guardar; la receta y otras tomas no cambian; el diario y la toma muestran "modificado" (US3.1-US3.3, US3.5, FR-018, FR-019)
+- [x] T055 [US3] Implementar `removeDishIngredient`/`addDishIngredient` en `src/domain/dish.ts`, la edición en `src/components/dish-panel.tsx`, el alta de `newIngredient` en `meal-repository.ts` y la marca "modificado" en el diario, hasta pasar T053-T054
+- [x] T056 [US3] Verificar en el emulador el paso 8 del quickstart §3
 
 ---
 

@@ -11,6 +11,7 @@ export function mealToTimelineEntry(meal: Meal): TimelineEntry {
       const marks = [
         ...(item.portion === null ? [] : [t(`portion.${item.portion}`).toLowerCase()]),
         ...(item.recipe ? [t('diary.recipeMark')] : []),
+        ...(item.recipe?.modified === true ? [t('diary.modifiedMark')] : []),
       ];
       return marks.length === 0 ? item.name : `${item.name} (${marks.join(', ')})`;
     })

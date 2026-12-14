@@ -107,4 +107,20 @@ describe('mealToTimelineEntry · recipe dishes (spec 3, US2.5, FR-019)', () => {
     });
     expect(entry.title).toBe('Lentejas de prueba (receta)');
   });
+
+  it('an adjusted dish also says "modificado" (US3.3, FR-019)', () => {
+    const entry = mealToTimelineEntry({
+      ...base,
+      mealType: null,
+      items: [
+        {
+          id: 'i1',
+          name: 'Lentejas de prueba',
+          portion: 'normal',
+          recipe: { modified: true, active: true },
+        },
+      ],
+    });
+    expect(entry.title).toBe('Lentejas de prueba (normal, receta, modificado)');
+  });
 });

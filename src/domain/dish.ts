@@ -1,3 +1,4 @@
+import { DomainError } from './errors';
 import type { OffIngredientPart } from './off-ingredients';
 import type { OffProduct } from './off-product';
 import type { Amount } from './recipe';
@@ -14,7 +15,8 @@ export interface OffCopy {
 
 /** One ingredient of a dish copy; keeps its catalog id even if renamed or deactivated (FR-017). */
 export interface DishIngredient {
-  ingredientId: string;
+  /** null = added in this meal and not in the catalog yet: created when saved (US3.2). */
+  ingredientId: string | null;
   name: string;
   barcode: string | null;
   amount: Amount | null;
@@ -48,13 +50,14 @@ export type OffDataByBarcode = Readonly<
   Record<string, { product: OffProduct; breakdown: OffIngredientPart[] | null }>
 >;
 
-function copyOff(data: OffDataByBarcode[string]): OffCopy {
+/** Saved product data as a dish keeps it (FR-016). */
+export function offCopyOf(product: OffProduct, breakdown: OffIngredientPart[] | null): OffCopy {
   return {
-    ingredientsText: data.product.ingredientsText,
-    allergens: data.product.allergens === null ? null : [...data.product.allergens],
-    traces: data.product.traces === null ? null : [...data.product.traces],
-    breakdown: data.breakdown === null ? null : data.breakdown.map((part) => ({ ...part })),
-    fetchedAtUtc: data.product.fetchedAtUtc,
+    ingredientsText: product.ingredientsText,
+    allergens: product.allergens === null ? null : [...product.allergens],
+    traces: product.traces === null ? null : [...product.traces],
+    breakdown: breakdown === null ? null : breakdown.map((part) => ({ ...part })),
+    fetchedAtUtc: product.fetchedAtUtc,
   };
 }
 
@@ -71,8 +74,23 @@ export function buildDishSnapshot(recipe: RecipeForDish, off: OffDataByBarcode):
         name: line.name,
         barcode: line.barcode,
         amount: line.amount === null ? null : { ...line.amount },
-        off: data === undefined ? null : copyOff(data),
+        off: data === undefined ? null : offCopyOf(data.product, data.breakdown),
       };
     }),
   };
+}
+
+/** US3: this meal's copy without the ingredient at `index`; at least one stays (US3.5). */
+export function removeDishIngredient(dish: DishSnapshot, index: number): DishSnapshot {
+  if (dish.ingredients.length <= 1) throw new DomainError('dish.lastIngredient');
+  return {
+    ...dish,
+    modified: true,
+    ingredients: dish.ingredients.filter((_, position) => position !== index),
+  };
+}
+
+/** US3: this meal's copy with one more ingredient, last. The mark is never cleared (US3.4). */
+export function addDishIngredient(dish: DishSnapshot, line: DishIngredient): DishSnapshot {
+  return { ...dish, modified: true, ingredients: [...dish.ingredients, line] };
 }

@@ -28,60 +28,76 @@ export interface IngredientRepository {
 
 type CatalogRow = { id: string; name: string; barcode: string | null };
 
+type IdDeps = { newId: () => string; now: () => Instant };
+
+async function insertIngredient(
+  tx: SqlExecutor,
+  deps: IdDeps,
+  name: string,
+  normalized: string,
+  barcode: string | null,
+) {
+  const id = deps.newId();
+  const now = deps.now();
+  await tx.run(
+    `INSERT INTO ingredient (id, name, name_normalized, barcode, archived_at_utc,
+       created_at_utc, updated_at_utc)
+     VALUES (?, ?, ?, ?, NULL, ?, ?)`,
+    [id, name, normalized, barcode, now, now],
+  );
+  return id;
+}
+
+/**
+ * The catalog id for a recipe or dish ingredient, created if needed (FR-007, FR-009, R6).
+ * Inside the caller's transaction; `ref` already validated.
+ */
+export async function findOrCreateIngredient(
+  tx: SqlExecutor,
+  ref: ValidIngredientRef,
+  deps: IdDeps,
+): Promise<string> {
+  if (ref.kind === 'existing') {
+    const row = await tx.get<{ id: string }>('SELECT id FROM ingredient WHERE id = ?', [ref.id]);
+    if (row === null) throw new Error('Ingredient not found');
+    return row.id;
+  }
+
+  if (ref.barcode !== undefined) {
+    // One ingredient per code, active or not; using it again reactivates it.
+    const row = await tx.get<{ id: string }>('SELECT id FROM ingredient WHERE barcode = ?', [
+      ref.barcode,
+    ]);
+    // The name given to the code is mine, as in meals (spec 3 Edge Cases, FR-009).
+    const named = { barcode: ref.barcode, name: ref.name, nameNormalized: ref.nameNormalized };
+    if (row === null) {
+      const id = await insertIngredient(tx, deps, ref.name, ref.nameNormalized, ref.barcode);
+      await rememberBarcodeName(tx, named, deps.now());
+      return id;
+    }
+    await rememberBarcodeName(tx, named, deps.now());
+    await tx.run(
+      `UPDATE ingredient SET archived_at_utc = NULL, updated_at_utc = ?
+       WHERE id = ? AND archived_at_utc IS NOT NULL`,
+      [deps.now(), row.id],
+    );
+    return row.id;
+  }
+
+  const row = await tx.get<{ id: string }>(
+    `SELECT id FROM ingredient
+     WHERE name_normalized = ? AND barcode IS NULL AND archived_at_utc IS NULL`,
+    [ref.nameNormalized],
+  );
+  return row?.id ?? insertIngredient(tx, deps, ref.name, ref.nameNormalized, null);
+}
+
 export function createIngredientRepository(
   db: SqlDriver,
   deps: { newId: () => string; now: () => Instant },
 ): IngredientRepository {
-  async function insert(tx: SqlExecutor, name: string, normalized: string, barcode: string | null) {
-    const id = deps.newId();
-    const now = deps.now();
-    await tx.run(
-      `INSERT INTO ingredient (id, name, name_normalized, barcode, archived_at_utc,
-         created_at_utc, updated_at_utc)
-       VALUES (?, ?, ?, ?, NULL, ?, ?)`,
-      [id, name, normalized, barcode, now, now],
-    );
-    return id;
-  }
-
   return {
-    async findOrCreate(tx, ref) {
-      if (ref.kind === 'existing') {
-        const row = await tx.get<{ id: string }>('SELECT id FROM ingredient WHERE id = ?', [
-          ref.id,
-        ]);
-        if (row === null) throw new Error('Ingredient not found');
-        return row.id;
-      }
-
-      if (ref.barcode !== undefined) {
-        // One ingredient per code, active or not; using it again reactivates it.
-        const row = await tx.get<{ id: string }>('SELECT id FROM ingredient WHERE barcode = ?', [
-          ref.barcode,
-        ]);
-        // The name given to the code is mine, as in meals (spec 3 Edge Cases, FR-009).
-        const named = { barcode: ref.barcode, name: ref.name, nameNormalized: ref.nameNormalized };
-        if (row === null) {
-          const id = await insert(tx, ref.name, ref.nameNormalized, ref.barcode);
-          await rememberBarcodeName(tx, named, deps.now());
-          return id;
-        }
-        await rememberBarcodeName(tx, named, deps.now());
-        await tx.run(
-          `UPDATE ingredient SET archived_at_utc = NULL, updated_at_utc = ?
-           WHERE id = ? AND archived_at_utc IS NOT NULL`,
-          [deps.now(), row.id],
-        );
-        return row.id;
-      }
-
-      const row = await tx.get<{ id: string }>(
-        `SELECT id FROM ingredient
-         WHERE name_normalized = ? AND barcode IS NULL AND archived_at_utc IS NULL`,
-        [ref.nameNormalized],
-      );
-      return row?.id ?? insert(tx, ref.name, ref.nameNormalized, null);
-    },
+    findOrCreate: (tx, ref) => findOrCreateIngredient(tx, ref, deps),
 
     async rename(id, name) {
       const valid = validateIngredientRef({ kind: 'new', name });

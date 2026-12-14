@@ -1,4 +1,12 @@
-import { buildDishSnapshot, type RecipeForDish } from './dish';
+import {
+  addDishIngredient,
+  buildDishSnapshot,
+  type DishIngredient,
+  offCopyOf,
+  type RecipeForDish,
+  removeDishIngredient,
+} from './dish';
+import { DomainError } from './errors';
 import type { OffIngredientPart } from './off-ingredients';
 import type { OffProduct } from './off-product';
 
@@ -112,5 +120,62 @@ describe('buildDishSnapshot (FR-016, FR-017, contracts/storage.md DishSnapshot)'
       amount: { quantity: 250, unit: 'g' },
     });
     expect(dish.ingredients[1]?.off?.breakdown).toHaveLength(1);
+  });
+});
+
+describe('removeDishIngredient / addDishIngredient (US3, data-model.md meal_item.modified)', () => {
+  const dish = () => buildDishSnapshot(recipe, {});
+  const chorizo: DishIngredient = {
+    ingredientId: null,
+    name: 'Chorizo de prueba',
+    barcode: null,
+    amount: null,
+    off: null,
+  };
+
+  it('removing one returns a modified copy without it and leaves the original as it was', () => {
+    const original = dish();
+    const adjusted = removeDishIngredient(original, 0);
+    expect(adjusted.modified).toBe(true);
+    expect(adjusted.ingredients.map((line) => line.name)).toEqual([
+      'Tomate frito de prueba',
+      'Salsa sin datos',
+    ]);
+    expect(original.modified).toBe(false);
+    expect(original.ingredients).toHaveLength(3);
+  });
+
+  it('adding one puts it last, as a new catalog ingredient when it has no id (US3.2)', () => {
+    const adjusted = addDishIngredient(dish(), chorizo);
+    expect(adjusted.modified).toBe(true);
+    expect(adjusted.ingredients.at(-1)).toEqual(chorizo);
+    expect(adjusted.ingredients).toHaveLength(4);
+  });
+
+  it('never removes the last ingredient (US3.5)', () => {
+    let adjusted = removeDishIngredient(dish(), 0);
+    adjusted = removeDishIngredient(adjusted, 0);
+    expect(() => removeDishIngredient(adjusted, 0)).toThrow(new DomainError('dish.lastIngredient'));
+  });
+
+  it('leaving it as the recipe was keeps the mark: touching is recorded, not compared (US3.4)', () => {
+    const original = dish();
+    const removed = removeDishIngredient(original, 2);
+    const back = addDishIngredient(removed, original.ingredients[2]!);
+    expect(back.ingredients).toEqual(original.ingredients);
+    expect(back.modified).toBe(true);
+  });
+});
+
+describe('offCopyOf (a product added to a dish, FR-016)', () => {
+  it('copies the saved product data with its breakdown, or "not available"', () => {
+    expect(offCopyOf(product, parts)).toEqual({
+      ingredientsText: 'Tomate, aceite, azúcar',
+      allergens: [],
+      traces: null,
+      breakdown: parts,
+      fetchedAtUtc: product.fetchedAtUtc,
+    });
+    expect(offCopyOf(product, null).breakdown).toBeNull();
   });
 });

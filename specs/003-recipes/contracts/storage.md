@@ -28,7 +28,7 @@ interface DishSnapshot {
   ingredients: DishIngredient[]; // ≥ 1
 }
 interface DishIngredient {
-  ingredientId: string;          // US3 decidirá cómo llega uno nuevo añadido en la toma
+  ingredientId: string | null;   // null: añadido en la toma (US3.2), se da de alta al guardar
   name: string;
   barcode: string | null;
   amount: Amount | null;
