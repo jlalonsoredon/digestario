@@ -277,6 +277,7 @@ export function MealFormScreen(props: Props) {
                     }
                   : undefined
               }
+              onShowProduct={props.showProduct}
             />
           )}
         </View>

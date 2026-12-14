@@ -31,12 +31,12 @@ Textos en `src/i18n/es.ts` (claves nuevas `recipes.*`, `recipe.*`, `ingredients.
 
 | Componente | Uso |
 |---|---|
-| `ingredient-row.tsx` | Fila de ingrediente en receta: nombre con sugerencias, "Escanear", cantidad + unidad, subir/bajar, quitar |
+| `ingredient-row.tsx` | Fila de ingrediente en receta: nombre con sugerencias, "Escanear", cantidad + unidad, quitar (sin reordenar) |
 | `off-breakdown.tsx` | Desglose en árbol (sangría por `depth`, porcentaje si hay), "Desglose no disponible" + texto, atribución ODbL, "Volver a consultar" opcional |
 | `dish-panel.tsx` | Plato desplegado en la toma |
 | `archive-actions.tsx` | Desactivar / Reactivar / Eliminar definitivamente con confirmación y explicación de usos |
 
 ## Accesibilidad
 
-Cada botón con etiqueta; "Subir"/"Bajar" con el nombre del ingrediente; el desplegable del plato
+Cada botón con etiqueta; el desplegable del plato
 anuncia "desplegado"/"plegado"; las marcas "Receta" y "modificado" se leen con el alimento.

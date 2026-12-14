@@ -6,12 +6,12 @@ import {
   validateMeal,
   type ValidMeal,
 } from '@/domain/meal';
-import { shouldRememberName } from '@/domain/product-name';
 import type { Unit } from '@/domain/recipe';
 import type { Instant, LocalDate, RecordedTime } from '@/domain/time';
 
 import type { SqlDriver, SqlExecutor } from '../sql-driver';
 import { PART_COLUMNS, partValues, toPart } from './off-product-repository';
+import { rememberBarcodeName } from './remember-barcode-name';
 
 export interface MealItem {
   id: string;
@@ -274,20 +274,7 @@ async function readMeal(tx: Pick<SqlExecutor, 'get' | 'all'>, id: string): Promi
 async function rememberNames(tx: SqlExecutor, items: ValidMeal['items'], now: Instant) {
   for (const item of items) {
     if (item.barcode === undefined) continue;
-    const mine = await tx.get<{ name: string }>('SELECT name FROM barcode_name WHERE barcode = ?', [
-      item.barcode,
-    ]);
-    const off = await tx.get<{ product_name: string | null; product_name_es: string | null }>(
-      'SELECT product_name, product_name_es FROM off_product WHERE barcode = ?',
-      [item.barcode],
-    );
-    const product = off && { productName: off.product_name, productNameEs: off.product_name_es };
-    if (!shouldRememberName(item.name, product, mine?.name ?? null)) continue;
-    await tx.run(
-      `INSERT INTO barcode_name (barcode, name, updated_at_utc) VALUES (?, ?, ?)
-       ON CONFLICT(barcode) DO UPDATE SET name = excluded.name, updated_at_utc = excluded.updated_at_utc`,
-      [item.barcode, item.name, now],
-    );
+    await rememberBarcodeName(tx, { ...item, barcode: item.barcode }, now);
   }
 }
 

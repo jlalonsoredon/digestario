@@ -190,3 +190,32 @@ describe('ResultPanel (spec 2 US7, FR-036, FR-037)', () => {
     expect(props.onRescan).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('ResultPanel · where the product goes (spec 3, FR-022, research R8)', () => {
+  const found: ScanOutcome = { kind: 'found', name: 'Yogur natural de prueba', product: PRODUCT };
+
+  it.each([
+    ['meal', 'panel.add'],
+    ['recipe', 'panel.addToRecipe'],
+    ['dish', 'panel.addToDish'],
+  ] as const)('target "%s" offers %s', async (target, key) => {
+    const props = {
+      code: CODE,
+      outcome: found,
+      onAdd: jest.fn(),
+      onRescan: jest.fn(),
+      onRetry: jest.fn(),
+      onTypeCode: jest.fn(),
+      target,
+    };
+    await render(<ResultPanel {...props} />);
+    await fireEvent.press(button(key)!);
+    expect(props.onAdd).toHaveBeenCalledWith('Yogur natural de prueba');
+  });
+
+  it('without a target it adds to the meal, as in spec 2', async () => {
+    await setup(found).rendering;
+    expect(button('panel.add')).not.toBeNull();
+    expect(button('panel.addToRecipe')).toBeNull();
+  });
+});

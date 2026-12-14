@@ -4,21 +4,22 @@ import type { OffClient } from '@/network/off-client';
 import type { OffProductRepository } from '@/storage/repositories/off-product-repository';
 
 export type BreakdownResult =
-  /** No saved product data for the code: nothing to complete, no lookup (research R3). */
-  | { status: 'none' }
+  /** No saved product data for the code: only "Volver a consultar" looks it up (research R3). */
+  | { status: 'missing' }
   /** `parts` null = Open Food Facts gives no breakdown ("Desglose no disponible"). */
   | { status: 'available'; product: OffProduct; parts: OffIngredientPart[] | null }
-  /** Never requested and lookups are not allowed: no connection was made. */
-  | { status: 'unavailable'; product: OffProduct }
+  /** Lookups are not allowed: no connection was made. null = no saved product data. */
+  | { status: 'unavailable'; product: OffProduct | null }
   | {
       status: 'failed';
-      product: OffProduct;
+      product: OffProduct | null;
       reason: 'network' | 'timeout' | 'server' | 'not_found';
     };
 
 export type EnsureBreakdown = (
   barcode: string,
-  options?: { force?: boolean },
+  /** `force`: "Volver a consultar". `offline`: only what is saved, never a connection. */
+  options?: { force?: boolean; offline?: boolean },
 ) => Promise<BreakdownResult>;
 
 /**
@@ -35,11 +36,14 @@ export function createEnsureBreakdown(deps: {
   return async (barcode, options = {}) => {
     const product = await deps.offProducts.get(barcode);
     const saved = await deps.offProducts.getBreakdown(barcode);
-    if (product === null || saved === null) return { status: 'none' };
+    const known = product !== null && saved !== null;
+    if (!known && options.force !== true) return { status: 'missing' };
 
-    if (saved.requested && options.force !== true) {
+    if (known && saved.requested && options.force !== true) {
       return { status: 'available', product, parts: saved.parts };
     }
+    // Opening a saved recipe shows what is stored; only adding a product may look it up.
+    if (options.offline === true) return { status: 'unavailable', product };
     if (!(await deps.allowNetwork())) return { status: 'unavailable', product };
 
     const result = await deps.client.lookup(barcode);
@@ -47,7 +51,8 @@ export function createEnsureBreakdown(deps: {
     if (result.kind === 'failed') return { status: 'failed', product, reason: result.reason };
 
     await deps.offProducts.save(result.product);
-    const updated = (await deps.offProducts.get(barcode)) ?? product;
+    const updated = await deps.offProducts.get(barcode);
+    if (updated === null) return { status: 'failed', product, reason: 'server' };
     return { status: 'available', product: updated, parts: result.product.breakdown ?? null };
   };
 }

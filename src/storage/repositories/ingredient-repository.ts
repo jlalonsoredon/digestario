@@ -1,8 +1,10 @@
+import { DomainError } from '@/domain/errors';
 import { normalizeFoodName } from '@/domain/food-name';
-import type { ValidIngredientRef } from '@/domain/recipe';
+import { validateIngredientRef, type ValidIngredientRef } from '@/domain/recipe';
 import type { Instant } from '@/domain/time';
 
 import type { SqlDriver, SqlExecutor } from '../sql-driver';
+import { rememberBarcodeName } from './remember-barcode-name';
 
 /** A suggestion while typing an ingredient (FR-008, research R7). */
 export type IngredientSuggestion =
@@ -17,6 +19,11 @@ export interface IngredientRepository {
   findOrCreate(tx: SqlExecutor, ref: ValidIngredientRef): Promise<string>;
   /** Active catalog ingredients (alphabetical), then history foods not in the catalog. */
   search(text: string, limit: number): Promise<IngredientSuggestion[]>;
+  /**
+   * Changes the name in every recipe, never in past meals (FR-010). With a code, the name
+   * becomes mine for that code (FR-009, research R6).
+   */
+  rename(id: string, name: string): Promise<void>;
 }
 
 type CatalogRow = { id: string; name: string; barcode: string | null };
@@ -52,7 +59,14 @@ export function createIngredientRepository(
         const row = await tx.get<{ id: string }>('SELECT id FROM ingredient WHERE barcode = ?', [
           ref.barcode,
         ]);
-        if (row === null) return insert(tx, ref.name, ref.nameNormalized, ref.barcode);
+        // The name given to the code is mine, as in meals (spec 3 Edge Cases, FR-009).
+        const named = { barcode: ref.barcode, name: ref.name, nameNormalized: ref.nameNormalized };
+        if (row === null) {
+          const id = await insert(tx, ref.name, ref.nameNormalized, ref.barcode);
+          await rememberBarcodeName(tx, named, deps.now());
+          return id;
+        }
+        await rememberBarcodeName(tx, named, deps.now());
         await tx.run(
           `UPDATE ingredient SET archived_at_utc = NULL, updated_at_utc = ?
            WHERE id = ? AND archived_at_utc IS NOT NULL`,
@@ -67,6 +81,39 @@ export function createIngredientRepository(
         [ref.nameNormalized],
       );
       return row?.id ?? insert(tx, ref.name, ref.nameNormalized, null);
+    },
+
+    async rename(id, name) {
+      const valid = validateIngredientRef({ kind: 'new', name });
+      if (valid.kind !== 'new') return;
+      await db.transaction(async (tx) => {
+        const row = await tx.get<{ barcode: string | null }>(
+          'SELECT barcode FROM ingredient WHERE id = ?',
+          [id],
+        );
+        if (row === null) throw new Error('Ingredient not found');
+        if (row.barcode === null) {
+          const taken = await tx.get<{ id: string }>(
+            `SELECT id FROM ingredient
+             WHERE name_normalized = ? AND barcode IS NULL AND archived_at_utc IS NULL AND id <> ?`,
+            [valid.nameNormalized, id],
+          );
+          if (taken !== null) throw new DomainError('ingredient.nameTaken');
+        }
+        const now = deps.now();
+        await tx.run(
+          'UPDATE ingredient SET name = ?, name_normalized = ?, updated_at_utc = ? WHERE id = ?',
+          [valid.name, valid.nameNormalized, now, id],
+        );
+        if (row.barcode !== null) {
+          await tx.run(
+            `INSERT INTO barcode_name (barcode, name, updated_at_utc) VALUES (?, ?, ?)
+             ON CONFLICT(barcode) DO UPDATE SET name = excluded.name,
+               updated_at_utc = excluded.updated_at_utc`,
+            [row.barcode, valid.name, now],
+          );
+        }
+      });
     },
 
     async search(text, limit) {

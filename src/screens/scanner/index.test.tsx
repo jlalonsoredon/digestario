@@ -335,3 +335,20 @@ describe('ScannerScreen: result panel (US7, FR-022, FR-036, FR-038, FR-039)', ()
     expect(screen.getByRole('header', { name: t('manualEntry.title') })).toBeOnTheScreen();
   });
 });
+
+describe('ScannerScreen · target (spec 3, FR-022)', () => {
+  it('opened for a recipe offers "Añadir a la receta" and hands back the code and name', async () => {
+    mockPermission(true, 'granted');
+    const props = {
+      lookup: jest.fn(async () => FOUND),
+      onAdd: jest.fn(),
+      onCancel: jest.fn(),
+      target: 'recipe' as const,
+    };
+    await render(<ScannerScreen {...props} />);
+    await screen.findByTestId('scanner-view');
+    await readTwice(CODE);
+    await fireEvent.press(button('panel.addToRecipe')!);
+    expect(props.onAdd).toHaveBeenCalledWith({ code: CODE, name: 'Yogur natural de prueba' });
+  });
+});

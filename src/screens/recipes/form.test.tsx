@@ -1,8 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { DomainError } from '@/domain/errors';
+import type { OffIngredientPart } from '@/domain/off-ingredients';
+import type { OffProduct } from '@/domain/off-product';
 import type { RecipeInput } from '@/domain/recipe';
 import { errorText, t } from '@/i18n';
+import type { BreakdownResult } from '@/services/ensure-breakdown';
 import type { IngredientSuggestion } from '@/storage/repositories/ingredient-repository';
 import type { Recipe } from '@/storage/repositories/recipe-repository';
 
@@ -107,19 +110,24 @@ describe('RecipeFormScreen · new recipe (US1.2, US1.4, US1.5)', () => {
 });
 
 describe('RecipeFormScreen · order (US1.6, research R9)', () => {
-  it('saves the ingredients in the order left by moving and removing', async () => {
+  it('saves the remaining ingredients in the order they were added', async () => {
     const { props, rendering } = setup();
     await rendering;
     await fillLentils();
-    await press(t('recipe.moveUp', { name: 'Ajo' }));
-    await press(t('recipe.removeIngredient', { name: 'Lentejas' }));
+    await press(t('recipe.removeIngredient', { name: 'Cebolla' }));
     await press(t('recipe.save'));
 
     expect(
       props.save.mock.calls[0]![0].ingredients.map((line) =>
         line.ingredient.kind === 'new' ? line.ingredient.name : line.ingredient.id,
       ),
-    ).toEqual(['Ajo', 'Cebolla']);
+    ).toEqual(['Lentejas', 'Ajo']);
+  });
+
+  it('offers no way to reorder the ingredients', async () => {
+    await setup().rendering;
+    await fillLentils();
+    expect(screen.queryByRole('button', { name: /^(subir|bajar) /i })).toBeNull();
   });
 });
 
@@ -261,5 +269,287 @@ describe('RecipeFormScreen · opened from a meal (spec 3, FR-020)', () => {
   it('says nothing about meals when opened from the recipe list', async () => {
     await setup({ initial }).rendering;
     expect(screen.queryByText(t('recipe.fromMealNotice'))).toBeNull();
+  });
+});
+
+describe('RecipeFormScreen · scanned products (spec 3, US4.1-US4.6, FR-026, FR-027)', () => {
+  const CODE = '2000000000053';
+  const PRODUCT: OffProduct = {
+    barcode: CODE,
+    productName: 'Tomate frito de prueba',
+    productNameEs: null,
+    brands: null,
+    quantity: null,
+    ingredientsText: 'Tomate, aceite',
+    allergens: [],
+    traces: null,
+    fetchedAtUtc: 0,
+  };
+  const PARTS: OffIngredientPart[] = [
+    {
+      position: 0,
+      parentPosition: null,
+      depth: 0,
+      offId: 'en:tomato',
+      text: 'Tomate',
+      percentEstimate: 90,
+      inTaxonomy: true,
+    },
+  ];
+
+  function scanSetup(results: BreakdownResult[], overrides = {}) {
+    const ensureBreakdown = jest.fn(async (_code: string, _options?: { force?: boolean }) => {
+      const next = results.shift();
+      if (next === undefined) throw new Error('unexpected lookup');
+      return next;
+    });
+    const scanBarcode = jest.fn(async () => ({ code: CODE, name: 'Mi tomate frito' }));
+    return {
+      ...setup({ ensureBreakdown, scanBarcode, ...overrides }),
+      ensureBreakdown,
+      scanBarcode,
+    };
+  }
+
+  async function scanFirstRow() {
+    await fireEvent.changeText(nameField(), 'Guiso de prueba');
+    await press(t('recipe.scan', { number: 1 }));
+  }
+
+  it('scans into an ingredient with the code and the panel name, and shows its breakdown', async () => {
+    const { props, rendering, ensureBreakdown } = scanSetup([
+      { status: 'available', product: PRODUCT, parts: PARTS },
+    ]);
+    await rendering;
+    await scanFirstRow();
+    expect(ingredientField(1).props.value).toBe('Mi tomate frito');
+    expect(ensureBreakdown).toHaveBeenCalledWith(CODE, undefined);
+    expect(
+      await screen.findByLabelText(
+        t('breakdown.partWithPercent', { name: 'Tomate', percent: '90' }),
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.getByText(t('product.attribution'))).toBeOnTheScreen();
+
+    await press(t('recipe.save'));
+    expect(props.save.mock.calls[0]![0].ingredients).toEqual([
+      { ingredient: { kind: 'new', name: 'Mi tomate frito', barcode: CODE }, amount: null },
+    ]);
+  });
+
+  it('a product Open Food Facts gives no breakdown for says so, with its text, never "no ingredients"', async () => {
+    const { rendering } = scanSetup([{ status: 'available', product: PRODUCT, parts: null }]);
+    await rendering;
+    await scanFirstRow();
+    expect(await screen.findByText(t('breakdown.unavailable'))).toBeOnTheScreen();
+    expect(screen.getByText('Tomate, aceite')).toBeOnTheScreen();
+    expect(screen.queryByText(/sin ingredientes/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: t('breakdown.requery') })).toBeNull();
+  });
+
+  it('with lookups off there is no breakdown and no way to look it up from here (US4.4)', async () => {
+    const { rendering } = scanSetup([{ status: 'unavailable', product: PRODUCT }]);
+    await rendering;
+    await scanFirstRow();
+    expect(await screen.findByText(t('breakdown.unavailable'))).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: t('breakdown.requery') })).toBeNull();
+  });
+
+  it('a failed lookup keeps the ingredient and offers "Volver a consultar", only on demand (US4.5)', async () => {
+    const { props, rendering, ensureBreakdown } = scanSetup([
+      { status: 'failed', product: PRODUCT, reason: 'network' },
+      { status: 'available', product: PRODUCT, parts: PARTS },
+    ]);
+    await rendering;
+    await scanFirstRow();
+    const requery = await screen.findByRole('button', { name: t('breakdown.requery') });
+    expect(ensureBreakdown).toHaveBeenCalledTimes(1); // no automatic retries
+
+    await fireEvent.press(requery);
+    expect(ensureBreakdown).toHaveBeenLastCalledWith(CODE, { force: true });
+    expect(
+      await screen.findByLabelText(
+        t('breakdown.partWithPercent', { name: 'Tomate', percent: '90' }),
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: t('breakdown.requery') })).toBeNull();
+
+    await press(t('recipe.save'));
+    expect(props.save).toHaveBeenCalledTimes(1);
+  });
+
+  it('a product whose lookup failed in the scanner can be looked up from the recipe (FR-027, R3)', async () => {
+    const { rendering, ensureBreakdown } = scanSetup(
+      [{ status: 'missing' }, { status: 'available', product: PRODUCT, parts: PARTS }],
+      { scanBarcode: jest.fn(async () => ({ code: CODE, name: null })) },
+    );
+    await rendering;
+    await scanFirstRow();
+    expect(await screen.findByText(t('breakdown.unavailable'))).toBeOnTheScreen();
+    expect(ensureBreakdown).toHaveBeenCalledTimes(1); // nothing by itself
+
+    await press(t('breakdown.requery'));
+    expect(ensureBreakdown).toHaveBeenLastCalledWith(CODE, { force: true });
+    expect(
+      await screen.findByLabelText(
+        t('breakdown.partWithPercent', { name: 'Tomate', percent: '90' }),
+      ),
+    ).toBeOnTheScreen();
+  });
+
+  it('a code Open Food Facts does not know says so, with no "Volver a consultar"', async () => {
+    const { rendering } = scanSetup(
+      [{ status: 'missing' }, { status: 'failed', product: null, reason: 'not_found' }],
+      { scanBarcode: jest.fn(async () => ({ code: CODE, name: null })) },
+    );
+    await rendering;
+    await scanFirstRow();
+    await press(t('breakdown.requery'));
+    expect(await screen.findByText(t('product.refreshNotFound'))).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: t('breakdown.requery') })).toBeNull();
+  });
+
+  it('"Añadir sin nombre" keeps what was typed in the ingredient', async () => {
+    const { props, rendering } = scanSetup([{ status: 'missing' }], {
+      scanBarcode: jest.fn(async () => ({ code: CODE, name: null })),
+    });
+    await rendering;
+    await fireEvent.changeText(nameField(), 'Guiso de prueba');
+    await fireEvent.changeText(ingredientField(1), 'Tomate de bote');
+    await press(t('recipe.scan', { number: 1 }));
+    await press(t('recipe.save'));
+    expect(props.save.mock.calls[0]![0].ingredients).toEqual([
+      { ingredient: { kind: 'new', name: 'Tomate de bote', barcode: CODE }, amount: null },
+    ]);
+  });
+
+  it('a late answer for a row that was removed changes nothing', async () => {
+    let finish: (result: BreakdownResult) => void = () => undefined;
+    const ensureBreakdown = jest.fn(
+      () => new Promise<BreakdownResult>((resolve) => (finish = resolve)),
+    );
+    const { rendering } = setup({
+      ensureBreakdown,
+      scanBarcode: jest.fn(async () => ({ code: CODE, name: 'Mi tomate frito' })),
+    });
+    await rendering;
+    await fireEvent.changeText(nameField(), 'Guiso de prueba');
+    await press(t('recipe.addIngredient'));
+    await press(t('recipe.scan', { number: 1 }));
+    await press(t('recipe.removeIngredient', { name: 'Mi tomate frito' }));
+    await act(async () => finish({ status: 'available', product: PRODUCT, parts: PARTS }));
+    expect(screen.queryByText(t('product.attribution'))).toBeNull();
+    expect(screen.queryByDisplayValue('Mi tomate frito')).toBeNull();
+  });
+
+  it('typing over a scanned ingredient keeps its code: the text is my name for it (Edge Cases)', async () => {
+    const { props, rendering } = scanSetup([
+      { status: 'available', product: PRODUCT, parts: PARTS },
+    ]);
+    await rendering;
+    await scanFirstRow();
+    await fireEvent.changeText(ingredientField(1), 'Tomate casero');
+    expect(screen.getByText(t('product.attribution'))).toBeOnTheScreen();
+    await press(t('recipe.save'));
+    expect(props.save.mock.calls[0]![0].ingredients).toEqual([
+      { ingredient: { kind: 'new', name: 'Tomate casero', barcode: CODE }, amount: null },
+    ]);
+  });
+
+  it('after "Añadir sin nombre", naming the product keeps its code', async () => {
+    const { props, rendering } = scanSetup([{ status: 'missing' }], {
+      scanBarcode: jest.fn(async () => ({ code: CODE, name: null })),
+    });
+    await rendering;
+    await scanFirstRow();
+    await fireEvent.changeText(ingredientField(1), 'Mayonesa de prueba');
+    expect(screen.getByRole('button', { name: t('breakdown.requery') })).toBeOnTheScreen();
+    await press(t('recipe.save'));
+    expect(props.save.mock.calls[0]![0].ingredients).toEqual([
+      { ingredient: { kind: 'new', name: 'Mayonesa de prueba', barcode: CODE }, amount: null },
+    ]);
+  });
+
+  it('picking a suggestion over a scanned ingredient replaces it', async () => {
+    const { props, rendering } = scanSetup(
+      [{ status: 'available', product: PRODUCT, parts: PARTS }],
+      {
+        searchIngredients: jest.fn(async () => [{ kind: 'food' as const, name: 'Tomate casero' }]),
+      },
+    );
+    await rendering;
+    await scanFirstRow();
+    await fireEvent.changeText(ingredientField(1), 'Tomate c');
+    await fireEvent.press(await screen.findByText('Tomate casero'));
+    expect(screen.queryByText(t('product.attribution'))).toBeNull();
+    await press(t('recipe.save'));
+    expect(props.save.mock.calls[0]![0].ingredients).toEqual([
+      { ingredient: { kind: 'new', name: 'Tomate casero' }, amount: null },
+    ]);
+  });
+
+  it('without a scanner there is no "Escanear"', async () => {
+    await setup().rendering;
+    expect(screen.queryByRole('button', { name: t('recipe.scan', { number: 1 }) })).toBeNull();
+  });
+});
+
+describe('RecipeFormScreen · editing a recipe with a product without saved data (FR-027, R3)', () => {
+  it('offers "Volver a consultar" without connecting by itself', async () => {
+    const CODE = '2000000000060';
+    const ensureBreakdown = jest.fn(async (): Promise<BreakdownResult> => ({ status: 'missing' }));
+    const initial: Recipe = {
+      id: 'r1',
+      name: 'Guiso de prueba',
+      finalWeightG: null,
+      notes: null,
+      archived: false,
+      ingredients: [
+        { ingredientId: 'ing-1', name: 'Salsa', barcode: CODE, amount: null, archived: false },
+      ],
+    };
+    await setup({ initial, ensureBreakdown }).rendering;
+    expect(await screen.findByRole('button', { name: t('breakdown.requery') })).toBeOnTheScreen();
+    expect(ensureBreakdown).toHaveBeenCalledTimes(1);
+    expect(ensureBreakdown).toHaveBeenCalledWith(CODE, { offline: true });
+  });
+});
+
+describe('RecipeFormScreen · editing a recipe with a product', () => {
+  it('shows the saved breakdown without connecting', async () => {
+    const CODE = '2000000000053';
+    const ensureBreakdown = jest.fn(async (): Promise<BreakdownResult> => ({
+      status: 'unavailable',
+      product: {
+        barcode: CODE,
+        productName: null,
+        productNameEs: null,
+        brands: null,
+        quantity: null,
+        ingredientsText: 'Tomate',
+        allergens: null,
+        traces: null,
+        fetchedAtUtc: 0,
+      },
+    }));
+    const initial: Recipe = {
+      id: 'r1',
+      name: 'Guiso de prueba',
+      finalWeightG: null,
+      notes: null,
+      archived: false,
+      ingredients: [
+        {
+          ingredientId: 'ing-1',
+          name: 'Tomate frito',
+          barcode: CODE,
+          amount: null,
+          archived: false,
+        },
+      ],
+    };
+    await setup({ initial, ensureBreakdown }).rendering;
+    expect(await screen.findByText(t('breakdown.unavailable'))).toBeOnTheScreen();
+    expect(ensureBreakdown).toHaveBeenCalledWith(CODE, { offline: true });
   });
 });

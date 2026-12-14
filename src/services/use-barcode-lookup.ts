@@ -5,9 +5,10 @@ import { appOffClient } from '@/network/app-off-client';
 import type { RefreshResult } from '@/screens/product';
 import { useRepositories } from '@/storage/repositories';
 
+import { createEnsureBreakdown } from './ensure-breakdown';
 import { createLookupGate, type NoticeAnswer } from './lookup-gate';
 import { createScanLookup } from './scan-lookup';
-import { createAnswerChannel, scanChannel } from './scan-result';
+import { createAnswerChannel, scanChannel, type ScanTarget } from './scan-result';
 
 /** Answer to the lookup notice screen (spec 2, FR-017). */
 export const noticeChannel = createAnswerChannel<Exclude<NoticeAnswer, 'dismiss'>>();
@@ -36,11 +37,17 @@ export function useBarcodeLookup() {
     return {
       /** For the scanner's result panel (US7, FR-036). */
       lookupForPanel: (code: string) => scan.lookup(code),
-      scanBarcode: async () => {
+      scanBarcode: async (target: ScanTarget = 'meal') => {
         const request = scanChannel.request();
-        router.push({ pathname: '/scanner', params: { request: request.id } });
+        router.push({ pathname: '/scanner', params: { request: request.id, target } });
         return request.result;
       },
+      /** Breakdown of a product added to a recipe (spec 3, FR-026, FR-027). */
+      ensureBreakdown: createEnsureBreakdown({
+        offProducts,
+        client: appOffClient,
+        allowNetwork: () => gate.allowNetwork(),
+      }),
       /** "Actualizar datos": asks again even if the product is saved (FR-024, FR-029). */
       refreshProduct: async (code: string): Promise<RefreshResult> => {
         if (!(await gate.allowNetwork())) return { status: 'disabled' };

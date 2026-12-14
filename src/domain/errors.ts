@@ -30,6 +30,7 @@ export const DOMAIN_ERROR_CODES = [
   'recipe.notesTooLong',
   'recipe.nameTaken',
   'meal.dishWithoutIngredients',
+  'ingredient.nameTaken',
 ] as const;
 
 export type DomainErrorCode = (typeof DOMAIN_ERROR_CODES)[number];

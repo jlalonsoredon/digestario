@@ -73,4 +73,58 @@ describe('DishPanel (spec 3, US2.6, US2.7, FR-018, FR-020)', () => {
     );
     expect(screen.getByText('1 unidad')).toBeOnTheScreen();
   });
+
+  it('shows the copied breakdown of a scanned product and opens its sheet (US2.6, FR-021)', async () => {
+    const onShowProduct = jest.fn();
+    const scanned: DishSnapshot = {
+      ...DISH,
+      ingredients: [
+        {
+          ingredientId: 'ing-9',
+          name: 'Tomate frito de prueba',
+          barcode: '2000000000053',
+          amount: null,
+          off: {
+            ingredientsText: 'Tomate',
+            allergens: null,
+            traces: null,
+            breakdown: [
+              {
+                position: 0,
+                parentPosition: null,
+                depth: 0,
+                offId: 'en:tomato',
+                text: 'Tomate',
+                percentEstimate: 90,
+                inTaxonomy: true,
+              },
+            ],
+            fetchedAtUtc: 0,
+          },
+        },
+        { ...DISH.ingredients[2]!, barcode: '2000000000060', off: null },
+      ],
+    };
+    await render(<DishPanel name="Guiso de prueba" dish={scanned} onShowProduct={onShowProduct} />);
+    await fireEvent.press(
+      screen.getByRole('button', { name: t('dish.toggle', { name: 'Guiso de prueba' }) }),
+    );
+    expect(
+      screen.getByLabelText(t('breakdown.partWithPercent', { name: 'Tomate', percent: '90' })),
+    ).toBeOnTheScreen();
+    expect(screen.getByText(t('product.attribution'))).toBeOnTheScreen();
+    // A code without saved data: no breakdown copied.
+    expect(screen.getByText(t('breakdown.unavailable'))).toBeOnTheScreen();
+
+    await fireEvent.press(
+      screen.getByRole('button', {
+        name: t('dish.showProduct', { name: 'Tomate frito de prueba' }),
+      }),
+    );
+    expect(onShowProduct).toHaveBeenCalledWith('2000000000053');
+    // A typed ingredient has no product sheet.
+    expect(
+      screen.queryByRole('button', { name: t('dish.showProduct', { name: 'Lentejas' }) }),
+    ).toBeNull();
+  });
 });

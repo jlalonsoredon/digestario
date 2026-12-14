@@ -35,6 +35,9 @@ async function setup(history: string[] = []) {
   return { db, ingredients, create, suggestions: createSuggestionRepository(db) };
 }
 
+const myName = (db: SqlDriver) =>
+  db.get<{ name: string }>('SELECT name FROM barcode_name WHERE barcode = ?', [TOMATO_CODE]);
+
 async function rows(db: SqlDriver) {
   return db.all<{ id: string; name: string; barcode: string | null }>(
     'SELECT id, name, barcode FROM ingredient ORDER BY id',
@@ -56,6 +59,31 @@ describe('IngredientRepository.findOrCreate (FR-007, FR-009, research R6, data-m
     const again = await create('Otro nombre', TOMATO_CODE);
     expect(again).toBe(first);
     expect(await rows(db)).toHaveLength(1);
+  });
+
+  it('a new name for a known code renames its ingredient and becomes my name for the code (spec 3 Edge Cases)', async () => {
+    const { db, create } = await setup();
+    const id = await create('Tomate frito de prueba', TOMATO_CODE);
+    expect(await create('Mi tomate', TOMATO_CODE)).toBe(id);
+    expect(await rows(db)).toEqual([{ id, name: 'Mi tomate', barcode: TOMATO_CODE }]);
+    expect(await myName(db)).toEqual({ name: 'Mi tomate' });
+  });
+
+  it('a name typed for a code without data becomes my name for the code', async () => {
+    const { db, create } = await setup();
+    await create('Mayonesa de prueba', TOMATO_CODE);
+    expect(await myName(db)).toEqual({ name: 'Mayonesa de prueba' });
+  });
+
+  it('the Open Food Facts name is not saved as mine', async () => {
+    const { db, create } = await setup();
+    await db.run(
+      `INSERT INTO off_product (barcode, product_name, product_name_es, fetched_at_utc)
+       VALUES (?, ?, ?, ?)`,
+      [TOMATO_CODE, 'Fried tomato', 'Tomate frito de prueba', NOW],
+    );
+    await create('Tomate frito de prueba', TOMATO_CODE);
+    expect(await myName(db)).toBeNull();
   });
 
   it('keeps a scanned product apart from a typed ingredient with the same name', async () => {
@@ -144,5 +172,42 @@ describe('IngredientRepository.search (FR-008, research R7)', () => {
       { kind: 'ingredient', id: expect.any(String), name: 'Plátano macho' },
     ]);
     expect(await ingredients.search('   ', 10)).toEqual([]);
+  });
+});
+
+describe('IngredientRepository.rename (FR-009, research R6)', () => {
+  it('renaming an ingredient with a code makes that name mine for the code', async () => {
+    const { db, ingredients, create } = await setup();
+    const id = await create('Tomate frito de prueba', TOMATO_CODE);
+    await ingredients.rename(id, '  Mi tomate frito ');
+    expect(await rows(db)).toEqual([{ id, name: 'Mi tomate frito', barcode: TOMATO_CODE }]);
+    expect(await db.get('SELECT name FROM barcode_name WHERE barcode = ?', [TOMATO_CODE])).toEqual({
+      name: 'Mi tomate frito',
+    });
+  });
+
+  it('renaming a typed ingredient does not touch the names of codes', async () => {
+    const { db, ingredients, create } = await setup();
+    const id = await create('Cebolla');
+    await ingredients.rename(id, 'Cebolla morada');
+    expect(await rows(db)).toEqual([{ id, name: 'Cebolla morada', barcode: null }]);
+    expect(await db.get('SELECT COUNT(*) AS n FROM barcode_name')).toEqual({ n: 0 });
+  });
+
+  it('rejects the name of another active typed ingredient', async () => {
+    const { ingredients, create } = await setup();
+    await create('Cebolla');
+    const id = await create('Ajo');
+    await expect(ingredients.rename(id, 'CEBOLLA')).rejects.toMatchObject({
+      code: 'ingredient.nameTaken',
+    });
+  });
+
+  it('rejects an empty name', async () => {
+    const { ingredients, create } = await setup();
+    const id = await create('Ajo');
+    await expect(ingredients.rename(id, '  ')).rejects.toMatchObject({
+      code: 'recipe.ingredientNameEmpty',
+    });
   });
 });

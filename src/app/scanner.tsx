@@ -3,15 +3,16 @@ import { useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScannerScreen } from '@/screens/scanner';
-import { type ScanAnswer, scanChannel } from '@/services/scan-result';
+import { type ScanAnswer, scanChannel, type ScanTarget } from '@/services/scan-result';
 import { useBarcodeLookup } from '@/services/use-barcode-lookup';
 
 /**
- * Opened by a meal form: reads or takes a typed code, looks it up for the panel and hands the
+ * Opened by a meal or recipe form (`target`, spec 3 FR-022): reads or takes a typed code, looks it up for the panel and hands the
  * chosen answer back via `scanChannel` (spec 2, US7).
  */
 export default function ScannerRoute() {
-  const { request } = useLocalSearchParams<{ request: string }>();
+  const { request, target } = useLocalSearchParams<{ request: string; target?: string }>();
+  const scanTarget: ScanTarget = target === 'recipe' || target === 'dish' ? target : 'meal';
   const { lookupForPanel } = useBarcodeLookup();
   const insets = useSafeAreaInsets();
 
@@ -29,6 +30,7 @@ export default function ScannerRoute() {
       onAdd={deliver}
       onCancel={() => router.back()}
       insets={{ top: insets.top, bottom: insets.bottom }}
+      target={scanTarget}
     />
   );
 }

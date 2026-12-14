@@ -132,6 +132,8 @@ export const es = {
 
   'panel.searching': 'Buscando…',
   'panel.add': 'Añadir a la toma',
+  'panel.addToRecipe': 'Añadir a la receta',
+  'panel.addToDish': 'Añadir al plato',
   'panel.addWithoutName': 'Añadir sin nombre',
   'panel.rescan': 'Volver a escanear',
   'panel.retry': 'Reintentar',
@@ -293,8 +295,6 @@ export const es = {
   'recipe.quantity': 'Cantidad de {name} (opcional)',
   'recipe.quantityPlaceholder': 'Cantidad',
   'recipe.unit': 'Unidad de {name}',
-  'recipe.moveUp': 'Subir {name}',
-  'recipe.moveDown': 'Bajar {name}',
   'recipe.removeIngredient': 'Quitar {name}',
   'recipe.addIngredient': 'Añadir ingrediente',
   'recipe.finalWeight': 'Peso final cocinado en gramos (opcional)',
@@ -312,6 +312,16 @@ export const es = {
   'dish.toggle': 'Ingredientes de {name}',
   'dish.showRecipe': 'Ver receta',
   'dish.finalWeight': 'Peso final: {grams} g',
+  'dish.showProduct': 'Ver producto {name}',
+  'dish.showProductShort': 'Ver producto',
+  'recipe.scan': 'Escanear el ingrediente {number}',
+  'recipe.scanShort': 'Escanear',
+  'recipe.breakdownLoading': 'Buscando el desglose…',
+  'breakdown.title': 'Desglose del producto',
+  'breakdown.partWithPercent': '{name}, ≈ {percent} %',
+  'breakdown.partBelowPercent': '{name}, < {percent} %',
+  'breakdown.unavailable': 'Desglose no disponible',
+  'breakdown.requery': 'Volver a consultar',
 
   'error.time.inFuture': 'La hora no puede ser posterior a la actual.',
   'error.meal.noItems': 'Añade al menos un alimento.',
@@ -344,6 +354,7 @@ export const es = {
   'error.recipe.notesTooLong': 'Las notas admiten como máximo 1000 caracteres.',
   'error.recipe.nameTaken': 'Ya tienes una receta con ese nombre. Elige otro.',
   'error.meal.dishWithoutIngredients': 'Un plato de receta necesita al menos un ingrediente.',
+  'error.ingredient.nameTaken': 'Ya tienes un ingrediente con ese nombre. Elige otro.',
 } as const;
 
 export type TextKey = keyof typeof es;

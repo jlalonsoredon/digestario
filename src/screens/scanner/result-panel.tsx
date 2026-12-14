@@ -7,6 +7,7 @@ import { PrimaryButton, SecondaryButton } from '@/components/buttons';
 import type { OffProduct } from '@/domain/off-product';
 import { t } from '@/i18n';
 import type { ScanOutcome } from '@/services/scan-lookup';
+import type { ScanTarget } from '@/services/scan-result';
 
 import { ProductComposition } from '../product/details';
 
@@ -21,7 +22,15 @@ interface Props {
   onRetry: () => void;
   onTypeCode: () => void;
   insets?: { top: number; bottom: number };
+  /** Where the product goes; "meal" when absent (spec 3, FR-022). */
+  target?: ScanTarget;
 }
+
+const ADD_LABEL = {
+  meal: 'panel.add',
+  recipe: 'panel.addToRecipe',
+  dish: 'panel.addToDish',
+} as const;
 
 const FAILED = {
   network: 'panel.failedNetwork',
@@ -35,6 +44,7 @@ const FAILED = {
  */
 export function ResultPanel(props: Props) {
   const { code, outcome, onAdd, onRescan, onRetry, onTypeCode, insets } = props;
+  const addLabel = t(ADD_LABEL[props.target ?? 'meal']);
   const product =
     outcome !== null && (outcome.kind === 'found' || outcome.kind === 'mine')
       ? outcome.product
@@ -69,6 +79,7 @@ export function ResultPanel(props: Props) {
             code={code}
             title={outcome.name}
             product={outcome.product}
+            addLabel={addLabel}
             onAdd={() => onAdd(outcome.name)}
             onRescan={onRescan}
           />
@@ -125,6 +136,7 @@ function Product(props: {
   code: string;
   title: string | null;
   product: OffProduct | null;
+  addLabel: string;
   onAdd: () => void;
   onRescan: () => void;
 }) {
@@ -138,7 +150,7 @@ function Product(props: {
       {product?.quantity != null && <Text style={styles.detail}>{product.quantity}</Text>}
       <Code code={props.code} />
       <View style={styles.actions}>
-        <PrimaryButton label={t('panel.add')} onPress={props.onAdd} />
+        <PrimaryButton label={props.addLabel} onPress={props.onAdd} />
         <SecondaryButton label={t('panel.rescan')} onPress={props.onRescan} />
       </View>
     </>

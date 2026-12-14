@@ -47,3 +47,6 @@ export interface ScanAnswer {
 }
 
 export const scanChannel = createAnswerChannel<ScanAnswer>();
+
+/** Where a scanned product goes (spec 3, FR-022, research R8): the panel's main button. */
+export type ScanTarget = 'meal' | 'recipe' | 'dish';

@@ -71,7 +71,7 @@ interface OffIngredientPart {
 | `archive(id)` / `reactivate(id, newName?)` | FR-011, FR-012. |
 | `usage(id)` | `{ recipes: string[]; meals: number }` (nombres de recetas para explicar, FR-013). |
 | `deletePermanently(id)` | Solo desactivado y sin usos → si no, `ingredient.inUse` / `ingredient.notArchived`. |
-| `findOrCreate(tx, ref)` | Uso interno de recetas y tomas, dentro de su transacción. `ref` ya validada (`ValidIngredientRef`). Un código usado de nuevo reactiva su ingrediente. |
+| `findOrCreate(tx, ref)` | Uso interno de recetas y tomas, dentro de su transacción. `ref` ya validada (`ValidIngredientRef`). Un código usado de nuevo reactiva su ingrediente. Con código, el nombre dado pasa a ser mi nombre para el código y el del ingrediente si no es el ya propuesto (`rememberBarcodeName`, compartido con las tomas). |
 
 ## `MealRepository` (cambios)
 
@@ -110,15 +110,22 @@ interface OffIngredientPart {
 `loadDish(recipeId)` construye la copia (`buildDishSnapshot`) con la receta y los datos de
 Open Food Facts guardados en ese momento, sin consultar la red. Receta inexistente → error.
 
-## Servicio `ensureBreakdown(barcode, { force? })` (`src/services/ensure-breakdown.ts`)
+## Servicio `ensureBreakdown(barcode, { force?, offline? })` (`src/services/ensure-breakdown.ts`)
 
 Se crea con `createEnsureBreakdown({ offProducts, client, allowNetwork })`; `allowNetwork` es la
 puerta de consultas de la spec 2 y solo se llama cuando hace falta consultar.
 
-1. Sin fila en `off_product` → `{ status: 'none' }` (sin consulta).
+1. Sin fila en `off_product` → `{ status: 'missing' }`, sin consulta ("Volver a consultar");
+   con `force` y permiso, una consulta: si la encuentra, guarda y `available`; si no,
+   `failed` con `product: null` (`not_found` → sin "Volver a consultar"). Sin permiso →
+   `{ status: 'unavailable', product: null }`.
 2. `ingredients_requested = 1` → `{ status: 'available', product, parts }` sin consulta.
 3. `ingredients_requested = 0` (o `force`, "Volver a consultar") y con permiso → una consulta;
    si va bien, guarda y devuelve `available`; si falla o no la encuentra →
    `{ status: 'failed', product, reason: 'network' | 'timeout' | 'server' | 'not_found' }`,
    sin reintentos y sin cambiar lo guardado.
 4. Sin permiso → `{ status: 'unavailable', product }`, sin conexión.
+6. En la interfaz: `missing` y `failed` (salvo `not_found`) ofrecen "Volver a consultar";
+   `failed` con `not_found` dice "Open Food Facts no tiene este producto".
+5. `offline` (abrir una receta guardada): como 2, y si no se pidió nunca → `unavailable`, sin
+   llamar a `allowNetwork` ni consultar. Solo añadir un producto a la receta consulta (FR-026).

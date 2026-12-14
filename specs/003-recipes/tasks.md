@@ -87,7 +87,7 @@ app, y comprobar que sigue igual (spec US1).
 ### Implementación
 
 - [x] T022 [US1] Crear `src/storage/repositories/recipe-repository.ts` (`create`, `update`, `get`, `listActive`) usando `findOrCreate` de T017 en la misma transacción, y exponerlo en `index.ts`, hasta pasar T018
-- [x] T023 [P] [US1] Crear `src/components/ingredient-row.tsx` (nombre con sugerencias de `IngredientRepository.search`, cantidad, unidad, subir/bajar, quitar; "Escanear" queda oculto hasta US4)
+- [x] T023 [P] [US1] Crear `src/components/ingredient-row.tsx` (nombre con sugerencias de `IngredientRepository.search`, cantidad, unidad, subir/bajar, quitar —subir/bajar retirados el 2026-12-14, ver US1.6—; "Escanear" queda oculto hasta US4)
 - [x] T024 [US1] Crear `src/screens/recipes/list.tsx` y `src/screens/recipes/form.tsx` y las rutas `src/app/recipes/index.tsx`, `new.tsx` y `[id].tsx`, con los textos `recipes.*` / `recipe.*` en `src/i18n/es.ts`, hasta pasar T019-T020
 - [x] T025 [US1] Añadir el botón "Recetas" a la cabecera en `src/screens/diary/index.tsx` hasta pasar T021
 - [x] T026 [US1] Verificar en el emulador el recorrido 1-2 del quickstart §3 (sin el escáner) con datos ficticios
@@ -151,19 +151,19 @@ uno sin conexión (spec US4).
 
 ### Pruebas (escribir primero, deben fallar)
 
-- [ ] T043 [P] [US4] Pruebas en `src/screens/scanner/result-panel.test.tsx` y `src/screens/scanner/index.test.tsx`: `target=recipe` → "Añadir a la receta"; `target=dish` → "Añadir al plato"; sin `target` → "Añadir a la toma" (FR-022, research R8)
-- [ ] T044 [P] [US4] Pruebas en `src/components/off-breakdown.test.tsx`: árbol con sangría por `depth`, porcentaje si existe, atribución "Datos de Open Food Facts (ODbL)"; sin desglose → "Desglose no disponible" y el texto de ingredientes si existe, nunca "Sin ingredientes"; "Volver a consultar" solo si se le pasa la acción (FR-023, FR-027)
-- [ ] T045 [P] [US4] Pruebas en `src/screens/recipes/form.test.tsx` (escaneado): "Escanear" en un ingrediente abre el escáner con `target=recipe`; la respuesta crea un ingrediente con código y el nombre de la respuesta; se llama a `ensureBreakdown` con el permiso de consultas; `failed`/`unavailable` muestran "Desglose no disponible" y, en `failed`, "Volver a consultar", que consulta de nuevo solo al pulsarlo; la respuesta tardía tras salir no cambia nada (US4.1-US4.6, FR-026, FR-027)
-- [ ] T046 [P] [US4] Pruebas en `src/storage/repositories/ingredient-repository.test.ts` y `meal-repository.test.ts` (nombres con código): renombrar un ingrediente con código escribe `barcode_name`; guardar una toma que cambia el nombre propio de un código actualiza `ingredient.name` de ese código; el mismo código en dos recetas es un solo ingrediente (FR-009, US4.7, research R6)
-- [ ] T047 [P] [US4] Pruebas en `src/domain/dish.test.ts` y `meal-repository.test.ts`: la copia toma el desglose guardado en ese momento; conseguirlo después no cambia la toma guardada y la siguiente toma sí lo copia (US4.8, FR-028)
+- [x] T043 [P] [US4] Pruebas en `src/screens/scanner/result-panel.test.tsx` y `src/screens/scanner/index.test.tsx`: `target=recipe` → "Añadir a la receta"; `target=dish` → "Añadir al plato"; sin `target` → "Añadir a la toma" (FR-022, research R8)
+- [x] T044 [P] [US4] Pruebas en `src/components/off-breakdown.test.tsx`: árbol con sangría por `depth`, porcentaje si existe, atribución "Datos de Open Food Facts (ODbL)"; sin desglose → "Desglose no disponible" y el texto de ingredientes si existe, nunca "Sin ingredientes"; "Volver a consultar" solo si se le pasa la acción (FR-023, FR-027)
+- [x] T045 [P] [US4] Pruebas en `src/screens/recipes/form.test.tsx` (escaneado): "Escanear" en un ingrediente abre el escáner con `target=recipe`; la respuesta crea un ingrediente con código y el nombre de la respuesta; se llama a `ensureBreakdown` con el permiso de consultas; `failed`/`unavailable` muestran "Desglose no disponible" y, en `failed`, "Volver a consultar", que consulta de nuevo solo al pulsarlo; la respuesta tardía tras salir no cambia nada (US4.1-US4.6, FR-026, FR-027)
+- [x] T046 [P] [US4] Pruebas en `src/storage/repositories/ingredient-repository.test.ts` y `meal-repository.test.ts` (nombres con código): renombrar un ingrediente con código escribe `barcode_name`; guardar una toma que cambia el nombre propio de un código actualiza `ingredient.name` de ese código; el mismo código en dos recetas es un solo ingrediente (FR-009, US4.7, research R6)
+- [x] T047 [P] [US4] Pruebas en `src/domain/dish.test.ts` y `meal-repository.test.ts`: la copia toma el desglose guardado en ese momento; conseguirlo después no cambia la toma guardada y la siguiente toma sí lo copia (US4.8, FR-028)
 
 ### Implementación
 
-- [ ] T048 [US4] Añadir el parámetro `target` a `src/app/scanner.tsx` y el texto del botón en `src/screens/scanner/result-panel.tsx`, hasta pasar T043
-- [ ] T049 [P] [US4] Crear `src/components/off-breakdown.tsx` hasta pasar T044
-- [ ] T050 [US4] Mostrar "Escanear" en `src/components/ingredient-row.tsx` e integrar escáner, `ensureBreakdown`, desglose y "Volver a consultar" en `src/screens/recipes/form.tsx`, hasta pasar T045
-- [ ] T051 [US4] Sincronizar ingrediente ↔ `barcode_name` en `ingredient-repository.ts` y en `rememberNames` de `meal-repository.ts` hasta pasar T046; ajustar `buildDishSnapshot` y el desglose en `dish-panel.tsx` (con "Ver producto", FR-021) hasta pasar T047
-- [ ] T052 [US4] Verificar en el móvil el quickstart §2 (forma real de los subingredientes; si difiere, parar y actualizar research R1 y contracts/off-client.md antes del código) y los pasos 3-5 del §3
+- [x] T048 [US4] Añadir el parámetro `target` a `src/app/scanner.tsx` y el texto del botón en `src/screens/scanner/result-panel.tsx`, hasta pasar T043
+- [x] T049 [P] [US4] Crear `src/components/off-breakdown.tsx` hasta pasar T044
+- [x] T050 [US4] Mostrar "Escanear" en `src/components/ingredient-row.tsx` e integrar escáner, `ensureBreakdown`, desglose y "Volver a consultar" en `src/screens/recipes/form.tsx`, hasta pasar T045
+- [x] T051 [US4] Sincronizar ingrediente ↔ `barcode_name` en `ingredient-repository.ts` y en `rememberNames` de `meal-repository.ts` hasta pasar T046; ajustar `buildDishSnapshot` y el desglose en `dish-panel.tsx` (con "Ver producto", FR-021) hasta pasar T047
+- [x] T052 [US4] Verificar en el móvil el quickstart §2 (forma real de los subingredientes; si difiere, parar y actualizar research R1 y contracts/off-client.md antes del código) y los pasos 3-5 del §3
 
 **Checkpoint**: todas las historias P1 completas; `npm run check` en verde.
 

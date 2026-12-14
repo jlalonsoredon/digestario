@@ -13,17 +13,16 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
   compilación de desarrollo local (JDK 17, CMake 4.1.2).
 - [x] **Spec 1 (`specs/001-manual-diary`) terminada: 63/63 tareas, 242 pruebas.** Tomas,
   síntomas (en curso y cierre automático a 10 h), días sin molestias, edición y eliminación,
-  ir a una fecha, aviso inicial y borrado completo criptográfico; todo verificado en el
-  emulador.
+  ir a una fecha, aviso inicial y borrado completo criptográfico; verificado en el emulador.
 - [x] **Spec 2 (`specs/002-barcode-scanning`) terminada: 63/63 tareas, 448 pruebas**
   (entrevistas de 16 y 14 preguntas). Escáner propio (zxing-cpp 3.1.1 + CameraX 1.5.2, sin
   ML Kit) con lectura confirmada, pantalla completa, linterna y panel de resultado; aviso y
   ajuste de consultas, nombres propios, ficha y borrado; probado en un realme GT 6. Solo
   permiso `CAMERA`, sin ML Kit ni Play Services, solo Open Food Facts como red, logcat limpio.
-- [ ] **Spec 3 (`specs/003-recipes`) en curso: fases 1-5 hechas (T001-T042, 613 pruebas).**
-  Migración 3 probada en el realme sobre datos de la spec 2; recetas y platos en tomas probados.
+- [ ] **Spec 3 (`specs/003-recipes`) en curso: fases 1-6 hechas (T001-T052, 655 pruebas).**
+  Migración 3 probada en el realme; recetas, platos y productos escaneados con desglose probados.
 
-**Siguiente paso:** fase 6 de la spec 3 (US4, productos escaneados como ingredientes, T043…).
+**Siguiente paso:** fase 7 de la spec 3 (US3, ajustar el plato en una toma, T053…).
 
 ## Decisiones
 
@@ -57,6 +56,8 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 | 2026-12-14 | Productos escaneados con lista estructurada de ingredientes de Open Food Facts en tabla propia; se reconsulta una vez al usarlos sin ella | Ver dentro de los compuestos sin mezclar fuentes (amplía la spec 2) |
 | 2026-12-14 | Recetas e ingredientes se desactivan (borrado lógico); eliminar definitivamente solo lo no usado | Que las tomas no queden con enlaces rotos; "desactivar" para no engañar sobre lo que se guarda |
 | 2026-12-14 | Componentes (gluten, lactosa…) en una especificación propia, antes o junto al análisis | Acotar la spec 3; sus decisiones dependen unas de otras |
+| 2026-12-14 | Código sin datos de OFF: "Volver a consultar" también al reabrir; escribir sobre un producto conserva su código | Probado en el móvil: FR-027 no se cumplía y "Añadir sin nombre" perdía el código |
+| 2026-12-14 | Ingredientes de receta sin reordenar (quitadas las flechas; orden de alta) | Probado en el móvil: no aportaban (decisión del usuario) |
 | 2026-12-10 | No usar `supermemory`, `impeccable`, `web-design-guidelines` | Servicio externo de memoria; guías solo para web |
 
 ## Pendiente
@@ -65,9 +66,10 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 - Licencia y visibilidad del repositorio; dominios; Android mínimo; confirmar el paquete.
 - Antes de publicar, revisar permisos de la compilación de publicación: `SYSTEM_ALERT_WINDOW`
   y `VIBRATE` (plantilla de Expo), `USE_BIOMETRIC`/`USE_FINGERPRINT` (`expo-secure-store`).
-- Propuesta (2026-12-14): base de alimentos precargada para las sugerencias; spec propia con
-  entrevista, tras revisar las condiciones de uso de BEDCA / USDA FoodData Central. Open Food Facts no tiene todos los
-  productos; otra base de datos exigiría cambiar la regla 4 (una sola conexión).
+- Propuesta (2026-12-14): catálogo fijo de ingredientes con id y nombres en varios idiomas,
+  para sugerencias y para traducir el desglose de Open Food Facts (sale en el idioma del
+  producto, p. ej. inglés). Spec propia con entrevista; revisar antes la taxonomía de
+  ingredientes de OFF (ODbL, ids `en:onion`) y BEDCA / USDA. Incluida en la app, sin red (regla 4).
 - Revisar los comandos `npx … @latest` de la skill `expo-upgrade` (riesgo crítico según Snyk).
 
 ## Problemas conocidos y soluciones
@@ -87,7 +89,6 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 - adb: "unauthorized" si el emulador no ha terminado de arrancar (esperar a
   `sys.boot_completed=1`); si deja de responder, terminar los `adb.exe` y `adb start-server`, y si
   ni así, reiniciar el emulador en frío (`-no-snapshot-load`).
-- 2026-12-11: una vez el diario salió sin aceptar el aviso (emulador desde instantánea); no se reproduce.
 - En el cliente de desarrollo, la burbuja "Tools" tapa "Día siguiente" y pulsar cerca abre el
   menú de desarrollo: pulsar el botón por su descripción.
 - `grill-me` solo redirige a la skill `grilling`: hay que tener ambas instaladas.

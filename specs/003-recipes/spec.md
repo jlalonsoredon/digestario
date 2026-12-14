@@ -40,8 +40,9 @@ ellas, cerrar y reabrir la app y comprobar que la receta y sus ingredientes sigu
    la unidad (g, ml o unidades); la cantidad es opcional.
 5. **Given** el formulario de receta, **When** escribo el peso final cocinado en gramos o unas
    notas, **Then** se guardan con la receta; ambos son opcionales.
-6. **Given** el formulario de receta, **When** cambio el orden de los ingredientes o quito uno,
-   **Then** la receta se guarda con ese orden.
+6. **Given** el formulario de receta, **When** quito un ingrediente, **Then** la receta se guarda
+   con los demás en el orden en que se añadieron. No hay controles para reordenarlos (decisión
+   del usuario del 2026-12-14, tras probar las flechas en el móvil).
 7. **Given** el formulario de receta sin nombre o sin ningún ingrediente, **When** intento
    guardar, **Then** la app indica qué falta y no guarda.
 8. **Given** una receta activa "Lentejas de casa", **When** intento guardar otra receta llamada
@@ -245,6 +246,10 @@ hacer el borrado completo y comprobar que no queda nada.
   igualmente.
 - Se renombra un ingrediente con código de barras: el nombre nuevo pasa a ser mi nombre para ese
   código (función 2), y viceversa.
+- Escribo sobre el nombre de un producto escaneado en el formulario de receta (también tras
+  "Añadir sin nombre"): conserva su código y, al guardar, lo escrito pasa a ser mi nombre para
+  ese código y el del ingrediente, como en las tomas (función 2, FR-014). Elegir una sugerencia
+  sí lo sustituye por ese ingrediente (decisión del usuario del 2026-12-14).
 - La lista estructurada de Open Food Facts trae ingredientes sin identificar o porcentajes
   ausentes: se muestran tal como vienen, sin porcentaje.
 - La respuesta de "Volver a consultar" llega después de salir de la receta: se guarda en el
@@ -262,8 +267,8 @@ hacer el borrado completo y comprobar que no queda nada.
 
 - **FR-001**: El diario DEBE tener en su cabecera un acceso "Recetas" que abra la lista de
   recetas activas ordenadas por nombre, con "Nueva receta", "Desactivadas" e "Ingredientes".
-- **FR-002**: Una receta DEBE tener nombre (obligatorio), al menos un ingrediente en un orden que
-  el usuario decide, peso final cocinado en gramos (opcional) y notas (opcional). NO tiene foto,
+- **FR-002**: Una receta DEBE tener nombre (obligatorio), al menos un ingrediente (en el orden en que se
+  añaden; no se reordenan), peso final cocinado en gramos (opcional) y notas (opcional). NO tiene foto,
   pasos, categoría ni número de raciones.
 - **FR-003**: NO DEBE haber dos recetas activas con el mismo nombre normalizado (sin distinguir
   mayúsculas, tildes ni espacios repetidos, como las sugerencias de la función 1).
@@ -333,7 +338,9 @@ hacer el borrado completo y comprobar que no queda nada.
   su desglose: los ingredientes que da Open Food Facts en orden, con el porcentaje si lo da, los
   subingredientes debajo de su ingrediente y la atribución "Datos de Open Food Facts (ODbL)". Sin
   desglose, DEBE mostrarse "Desglose no disponible" y el texto de ingredientes si existe; nunca
-  "Sin ingredientes".
+  "Sin ingredientes". El porcentaje es aproximado ("≈ 6,5 %", con un decimal); si es mayor que 0 pero
+  redondea a 0 se muestra "< 0,1 %", y si es exactamente 0 no se muestra porcentaje, para no
+  dar a entender que no lo contiene (decisión del usuario del 2026-12-14).
 
 **Consultas a Open Food Facts (amplía la spec 2)**
 

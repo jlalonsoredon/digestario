@@ -42,8 +42,12 @@
   existentes a 0; toda consulta correcta posterior la pone a 1. Con 1 y sin filas en
   `off_product_ingredient` → Open Food Facts no da desglose ("Desglose no disponible").
 - **Uso**: al añadir un producto a una receta o a un plato, si su fila tiene 0 y las consultas
-  están permitidas, se consulta una vez (FR-026). Si no hay fila en `off_product` (no
-  encontrado, consultas rechazadas), no se consulta de nuevo: el escáner ya decidió.
+  están permitidas, se consulta una vez (FR-026). Si no hay fila en `off_product` (la
+  consulta del escáner falló, no lo encontró o las consultas estaban rechazadas), no se consulta
+  sola: "Desglose no disponible" y "Volver a consultar" (FR-027), también al reabrir la receta.
+  Al pulsarlo se consulta con permiso; si Open Food Facts no lo conoce, se dice y no se ofrece
+  más. Como no se guarda que un código no existe, al reabrir se vuelve a ofrecer (2026-12-14,
+  corregido tras probarlo en el móvil: antes no se ofrecía y FR-027 no se cumplía).
 - **Descartado**: deducirlo de `fetched_at_utc` (frágil) o volver a consultar toda la caché al
   migrar (FR-026 lo prohíbe).
 
@@ -99,9 +103,9 @@
 
 ## R9. Dependencias
 
-- **Decisión**: ninguna nueva. Reordenar ingredientes con botones "Subir"/"Bajar" (accesibles
-  con lector de pantalla) en lugar de arrastrar; listas con `FlatList`; desplegables con el
-  estado de React.
+- **Decisión**: ninguna nueva. Los ingredientes no se reordenan: quedan en el orden en que se
+  añaden (2026-12-14: el usuario quitó los botones "Subir"/"Bajar" tras probarlos); listas con
+  `FlatList`; desplegables con el estado de React.
 - **Descartado**: `react-native-draggable-flatlist` u otras (dependencia nueva, arrastre poco
   accesible).
 

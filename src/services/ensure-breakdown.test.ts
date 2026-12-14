@@ -65,9 +65,10 @@ async function setup(
 }
 
 describe('ensureBreakdown (FR-026, FR-027, contracts/storage.md)', () => {
-  it('does nothing for a code without saved product data', async () => {
+  it('a code without saved product data is "missing": it can be looked up again, but not by itself', async () => {
     const { ensure, lookup, allowNetwork } = await setup();
-    expect(await ensure(CODE)).toEqual({ status: 'none' });
+    expect(await ensure(CODE)).toEqual({ status: 'missing' });
+    expect(await ensure(CODE, { offline: true })).toEqual({ status: 'missing' });
     expect(lookup).not.toHaveBeenCalled();
     expect(allowNetwork).not.toHaveBeenCalled();
   });
@@ -146,5 +147,63 @@ describe('ensureBreakdown (FR-026, FR-027, contracts/storage.md)', () => {
     allowNetwork.mockResolvedValue(false);
     expect(await ensure(CODE, { force: true })).toMatchObject({ status: 'unavailable' });
     expect(lookup).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ensureBreakdown · offline (opening a saved recipe)', () => {
+  it('returns what is saved and never connects, not even for an old product', async () => {
+    const { ensure, offProducts, lookup, allowNetwork } = await setup();
+    await offProducts.save(PRODUCT); // spec 2 data: breakdown never requested
+    expect(await ensure(CODE, { offline: true })).toEqual({
+      status: 'unavailable',
+      product: { ...PRODUCT, fetchedAtUtc: T1 },
+    });
+    await offProducts.save({ ...PRODUCT, breakdown: PARTS });
+    expect(await ensure(CODE, { offline: true })).toEqual({
+      status: 'available',
+      product: { ...PRODUCT, fetchedAtUtc: T1 },
+      parts: PARTS,
+    });
+    expect(lookup).not.toHaveBeenCalled();
+    expect(allowNetwork).not.toHaveBeenCalled();
+  });
+});
+
+describe('ensureBreakdown · "Volver a consultar" for a code without saved data (FR-027, R3)', () => {
+  it('looks it up once, saves the product and returns its breakdown', async () => {
+    const { ensure, offProducts, lookup } = await setup();
+    expect(await ensure(CODE, { force: true })).toEqual({
+      status: 'available',
+      product: { ...PRODUCT, fetchedAtUtc: T1 },
+      parts: PARTS,
+    });
+    expect(lookup).toHaveBeenCalledTimes(1);
+    expect(await offProducts.getBreakdown(CODE)).toEqual({ requested: true, parts: PARTS });
+  });
+
+  it('a failed lookup saves nothing and can be tried again', async () => {
+    const { ensure, offProducts } = await setup({ kind: 'failed', reason: 'network' });
+    expect(await ensure(CODE, { force: true })).toEqual({
+      status: 'failed',
+      product: null,
+      reason: 'network',
+    });
+    expect(await offProducts.get(CODE)).toBeNull();
+  });
+
+  it('a code Open Food Facts does not know is "not_found"', async () => {
+    const { ensure } = await setup({ kind: 'not_found' });
+    expect(await ensure(CODE, { force: true })).toEqual({
+      status: 'failed',
+      product: null,
+      reason: 'not_found',
+    });
+  });
+
+  it('with lookups off it does not connect', async () => {
+    const { ensure, lookup, allowNetwork } = await setup();
+    allowNetwork.mockResolvedValue(false);
+    expect(await ensure(CODE, { force: true })).toEqual({ status: 'unavailable', product: null });
+    expect(lookup).not.toHaveBeenCalled();
   });
 });

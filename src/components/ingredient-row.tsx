@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { FOOD_NAME_MAX } from '@/domain/meal';
@@ -16,18 +16,18 @@ interface Props {
   onPick: (suggestion: IngredientSuggestion) => void;
   onChangeQuantity: (quantity: string) => void;
   onChangeUnit: (unit: Unit) => void;
-  /** Absent on the first row. */
-  onMoveUp?: () => void;
-  /** Absent on the last row. */
-  onMoveDown?: () => void;
   onRemove?: () => void;
   /** Catalog ingredients first, then history foods (FR-008). */
   searchSuggestions: (text: string) => Promise<IngredientSuggestion[]>;
+  /** Opens the scanner for this ingredient (US4.1); absent when scanning is not offered. */
+  onScan?: () => void;
+  /** Shown under the row: the breakdown of a scanned product (US4.2). */
+  children?: ReactNode;
 }
 
 const SUGGESTION_LIMIT = 5;
 
-/** One ingredient of a recipe: name with suggestions, optional amount, order and removal. */
+/** One ingredient of a recipe: name with suggestions, optional amount and removal; no reordering (US1.6). */
 export function IngredientRow(props: Props) {
   const number = props.index + 1;
   // Buttons name the ingredient; an unnamed row is named by its number (research R9).
@@ -66,6 +66,16 @@ export function IngredientRow(props: Props) {
           autoCapitalize="sentences"
           style={styles.name}
         />
+        {props.onScan && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('recipe.scan', { number })}
+            onPress={props.onScan}
+            style={styles.scan}
+          >
+            <Text style={styles.scanText}>{t('recipe.scanShort')}</Text>
+          </Pressable>
+        )}
         {props.onRemove && (
           <Pressable
             accessibilityRole="button"
@@ -129,28 +139,7 @@ export function IngredientRow(props: Props) {
         </View>
       </View>
 
-      <View style={styles.order}>
-        {props.onMoveUp && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('recipe.moveUp', { name: label })}
-            onPress={props.onMoveUp}
-            style={styles.icon}
-          >
-            <Text style={styles.iconText}>↑</Text>
-          </Pressable>
-        )}
-        {props.onMoveDown && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('recipe.moveDown', { name: label })}
-            onPress={props.onMoveDown}
-            style={styles.icon}
-          >
-            <Text style={styles.iconText}>↓</Text>
-          </Pressable>
-        )}
-      </View>
+      {props.children}
     </View>
   );
 }
@@ -175,7 +164,8 @@ const styles = StyleSheet.create({
   },
   chipSelected: { backgroundColor: '#1F5F8B', borderColor: '#1F5F8B' },
   chipTextSelected: { color: '#FFFFFF' },
-  order: { flexDirection: 'row', gap: 8 },
+  scan: { minHeight: 48, paddingHorizontal: 8, justifyContent: 'center' },
+  scanText: { color: '#1F5F8B', fontSize: 16, fontWeight: '600' },
   icon: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   iconText: { fontSize: 22, color: '#1F5F8B' },
   suggestions: { gap: 4 },

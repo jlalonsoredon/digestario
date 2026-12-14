@@ -14,7 +14,7 @@ import { PrimaryButton, SecondaryButton } from '@/components/buttons';
 import { type BarcodeFormat, normalizeScanned } from '@/domain/barcode';
 import { t } from '@/i18n';
 import type { ScanOutcome } from '@/services/scan-lookup';
-import type { ScanAnswer } from '@/services/scan-result';
+import type { ScanAnswer, ScanTarget } from '@/services/scan-result';
 
 import { type BarcodeEvent, BarcodeScannerView } from '../../../modules/barcode-scanner';
 import { ManualEntryScreen } from './manual-entry';
@@ -28,6 +28,8 @@ interface Props {
   onCancel: () => void;
   /** Safe-area insets of the full-screen camera; 0 in tests. */
   insets?: { top: number; bottom: number };
+  /** Where the product goes (spec 3, FR-022). */
+  target?: ScanTarget;
 }
 
 type Permission = 'checking' | 'ask' | 'granted' | 'denied';
@@ -42,7 +44,13 @@ const TYPE_CODE_AFTER_MS = 10_000;
  * Full-screen camera with the result in a panel (spec 2, US7): permission, on-device reading,
  * torch, lookup and the choice of adding the product to the meal (contracts/scanner.md).
  */
-export function ScannerScreen({ lookup, onAdd, onCancel, insets = { top: 0, bottom: 0 } }: Props) {
+export function ScannerScreen({
+  lookup,
+  onAdd,
+  onCancel,
+  insets = { top: 0, bottom: 0 },
+  target,
+}: Props) {
   const [permission, setPermission] = useState<Permission>('checking');
   const [cameraError, setCameraError] = useState(false);
   const [typing, setTyping] = useState(false);
@@ -248,6 +256,7 @@ export function ScannerScreen({ lookup, onAdd, onCancel, insets = { top: 0, bott
           onRetry={() => void show(panel.code)}
           onTypeCode={startTyping}
           insets={insets}
+          target={target}
         />
       )}
     </View>

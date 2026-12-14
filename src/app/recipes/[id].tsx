@@ -4,6 +4,7 @@ import { ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { RecipeFormScreen } from '@/screens/recipes/form';
+import { useBarcodeLookup } from '@/services/use-barcode-lookup';
 import { useRepositories } from '@/storage/repositories';
 import type { Recipe } from '@/storage/repositories/recipe-repository';
 
@@ -13,6 +14,7 @@ const SUGGESTION_LIMIT = 5;
 export default function EditRecipeRoute() {
   const { id, fromMeal } = useLocalSearchParams<{ id: string; fromMeal?: string }>();
   const { recipes, ingredients } = useRepositories();
+  const { scanBarcode, ensureBreakdown } = useBarcodeLookup();
   const [recipe, setRecipe] = useState<Recipe | null | undefined>(undefined);
 
   useEffect(() => {
@@ -37,6 +39,8 @@ export default function EditRecipeRoute() {
           initial={recipe}
           fromMeal={fromMeal === '1'}
           searchIngredients={(text) => ingredients.search(text, SUGGESTION_LIMIT)}
+          scanBarcode={() => scanBarcode('recipe')}
+          ensureBreakdown={ensureBreakdown}
           save={async (input) => {
             await recipes.update(recipe.id, input);
           }}

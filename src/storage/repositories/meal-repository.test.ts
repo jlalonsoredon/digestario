@@ -9,6 +9,7 @@ import {
   typedIngredient,
 } from '../../../test/recipe-builders';
 import { openTestDatabase, sequentialIds } from '../../../test/test-database';
+import { createLoadDish } from '../../services/load-dish';
 import { createBarcodeNameRepository } from './barcode-name-repository';
 import { createIngredientRepository } from './ingredient-repository';
 import { createMealRepository } from './meal-repository';
@@ -500,5 +501,100 @@ describe('MealRepository · recipe dishes (spec 3, FR-016, FR-017, SC-003, resea
       modified: false,
       active: false,
     });
+  });
+});
+
+describe('MealRepository · names of codes used as ingredients (spec 3, FR-009, research R6)', () => {
+  const TOMATO = '2000000000053';
+
+  it('saving a meal that changes my name for a code also renames its ingredient', async () => {
+    const db = await openTestDatabase();
+    const deps = { newId: sequentialIds(), now: () => NOW };
+    const ingredients = createIngredientRepository(db, deps);
+    const recipes = createRecipeRepository(db, { ...deps, ingredients });
+    const recipe = await recipes.create(
+      stewWithProductRecipe({ ingredients: [scannedIngredient('Tomate frito de prueba', TOMATO)] }),
+    );
+    const repo = createMealRepository(db, deps);
+    await repo.create(
+      meal('2026-12-10T13:00:00Z', [], {
+        items: [{ name: 'Mi tomate de bote', portion: null, barcode: TOMATO }],
+      }),
+    );
+    expect((await recipes.get(recipe.id))?.ingredients[0]?.name).toBe('Mi tomate de bote');
+  });
+
+  it('the same code in two recipes is one catalog ingredient (US4.7)', async () => {
+    const db = await openTestDatabase();
+    const deps = { newId: sequentialIds(), now: () => NOW };
+    const recipes = createRecipeRepository(db, {
+      ...deps,
+      ingredients: createIngredientRepository(db, deps),
+    });
+    const first = await recipes.create(
+      stewWithProductRecipe({ ingredients: [scannedIngredient('Tomate frito', TOMATO)] }),
+    );
+    const second = await recipes.create(
+      lentilsRecipe({ ingredients: [scannedIngredient('Otro nombre', TOMATO)] }),
+    );
+    expect(await count(db, 'ingredient')).toBe(1);
+    expect((await recipes.get(first.id))?.ingredients[0]?.ingredientId).toBe(
+      (await recipes.get(second.id))?.ingredients[0]?.ingredientId,
+    );
+  });
+});
+
+describe('MealRepository · breakdown obtained later (spec 3, US4.8, FR-028)', () => {
+  const TOMATO = '2000000000053';
+  const PRODUCT = {
+    barcode: TOMATO,
+    productName: 'Tomate frito de prueba',
+    productNameEs: null,
+    brands: null,
+    quantity: null,
+    ingredientsText: 'Tomate',
+    allergens: null,
+    traces: null,
+  };
+  const PARTS = [
+    {
+      position: 0,
+      parentPosition: null,
+      depth: 0,
+      offId: 'en:tomato',
+      text: 'Tomate',
+      percentEstimate: null,
+      inTaxonomy: true,
+    },
+  ];
+
+  it('a saved meal keeps "no breakdown"; the next meal copies the new one', async () => {
+    const db = await openTestDatabase();
+    const deps = { newId: sequentialIds(), now: () => NOW };
+    const recipes = createRecipeRepository(db, {
+      ...deps,
+      ingredients: createIngredientRepository(db, deps),
+    });
+    const offProducts = createOffProductRepository(db, deps);
+    const loadDish = createLoadDish({ recipes, offProducts });
+    const repo = createMealRepository(db, deps);
+    await offProducts.save(PRODUCT); // saved by spec 2: never asked for its breakdown
+    const recipe = await recipes.create(
+      stewWithProductRecipe({ ingredients: [scannedIngredient('Tomate frito', TOMATO)] }),
+    );
+    const noteDish = async (iso: string) =>
+      repo.create(
+        meal(iso, [], {
+          items: [{ name: 'Guiso de prueba', portion: null, dish: await loadDish(recipe.id) }],
+        }),
+      );
+
+    const before = await noteDish('2026-12-10T13:00:00Z');
+    await offProducts.save({ ...PRODUCT, breakdown: PARTS }); // "Volver a consultar" later
+    const after = await noteDish('2026-12-10T19:00:00Z');
+
+    const offOf = async (id: string) => (await repo.get(id))?.items[0]?.dish?.ingredients[0]?.off;
+    expect((await offOf(before.id))?.breakdown).toBeNull();
+    expect((await offOf(after.id))?.breakdown).toEqual(PARTS);
   });
 });

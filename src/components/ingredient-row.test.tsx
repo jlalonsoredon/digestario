@@ -16,8 +16,6 @@ function setup(overrides: Partial<Parameters<typeof IngredientRow>[0]> = {}) {
     onPick: jest.fn(),
     onChangeQuantity: jest.fn(),
     onChangeUnit: jest.fn(),
-    onMoveUp: jest.fn(),
-    onMoveDown: jest.fn(),
     onRemove: jest.fn(),
     searchSuggestions: jest.fn(async (): Promise<IngredientSuggestion[]> => []),
     ...overrides,
@@ -67,32 +65,19 @@ describe('IngredientRow · amount (US1.4, research R11)', () => {
   });
 });
 
-describe('IngredientRow · order and removal (US1.6, research R9)', () => {
-  it('moves up, moves down and removes with labels that name the ingredient', async () => {
+describe('IngredientRow · removal, no reordering (US1.6, research R9)', () => {
+  it('removes with a label that names the ingredient', async () => {
     const { props, rendering } = setup();
     await rendering;
     await fireEvent.press(
-      screen.getByRole('button', { name: t('recipe.moveUp', { name: 'Cebolla' }) }),
-    );
-    await fireEvent.press(
-      screen.getByRole('button', { name: t('recipe.moveDown', { name: 'Cebolla' }) }),
-    );
-    await fireEvent.press(
       screen.getByRole('button', { name: t('recipe.removeIngredient', { name: 'Cebolla' }) }),
     );
-    expect(props.onMoveUp).toHaveBeenCalledTimes(1);
-    expect(props.onMoveDown).toHaveBeenCalledTimes(1);
     expect(props.onRemove).toHaveBeenCalledTimes(1);
   });
 
-  it('hides moving up for the first row and moving down for the last', async () => {
-    await setup({ onMoveUp: undefined, onMoveDown: undefined }).rendering;
-    expect(
-      screen.queryByRole('button', { name: t('recipe.moveUp', { name: 'Cebolla' }) }),
-    ).toBeNull();
-    expect(
-      screen.queryByRole('button', { name: t('recipe.moveDown', { name: 'Cebolla' }) }),
-    ).toBeNull();
+  it('has no buttons to move the ingredient up or down', async () => {
+    await setup().rendering;
+    expect(screen.queryByRole('button', { name: /^(subir|bajar) /i })).toBeNull();
   });
 
   it('names an unnamed row by its number', async () => {
