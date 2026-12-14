@@ -1,4 +1,5 @@
 import { isNormalizedBarcode } from './barcode';
+import type { DishSnapshot } from './dish';
 import { DomainError } from './errors';
 import { cleanFoodName, normalizeFoodName } from './food-name';
 import {
@@ -29,8 +30,11 @@ export const MEAL_NOTES_MAX = 1000;
 export interface MealInput {
   eatenAt: RecordedTime;
   mealType: MealType | null;
-  /** `barcode`: normalized code the food was filled from (spec 2, FR-013); absent if typed. */
-  items: { name: string; portion: Portion | null; barcode?: string }[];
+  /**
+   * `barcode`: normalized code the food was filled from (spec 2, FR-013); absent if typed.
+   * `dish`: the recipe copy of a dish (spec 3, FR-016); absent for a loose food.
+   */
+  items: { name: string; portion: Portion | null; barcode?: string; dish?: DishSnapshot }[];
   notes: string;
 }
 
@@ -39,7 +43,13 @@ export interface ValidMeal {
   eatenAt: RecordedTime;
   localDate: LocalDate;
   mealType: MealType | null;
-  items: { name: string; nameNormalized: string; portion: Portion | null; barcode?: string }[];
+  items: {
+    name: string;
+    nameNormalized: string;
+    portion: Portion | null;
+    barcode?: string;
+    dish?: DishSnapshot;
+  }[];
   notes: string | null;
 }
 
@@ -68,9 +78,16 @@ export function validateMeal(input: MealInput, now: Instant): ValidMeal {
       name: cleanFoodName(item.name),
       portion: item.portion,
       barcode: item.barcode,
+      dish: item.dish,
     }))
     // fully empty rows are ignored
-    .filter((item) => item.name !== '' || item.portion !== null || item.barcode !== undefined);
+    .filter(
+      (item) =>
+        item.name !== '' ||
+        item.portion !== null ||
+        item.barcode !== undefined ||
+        item.dish !== undefined,
+    );
   if (items.length === 0) throw new DomainError('meal.noItems');
 
   const validItems = items.map((item) => {
@@ -79,12 +96,17 @@ export function validateMeal(input: MealInput, now: Instant): ValidMeal {
     if (item.barcode !== undefined && !isNormalizedBarcode(item.barcode)) {
       throw new DomainError('barcode.invalid');
     }
-    const valid = {
+    if (item.dish !== undefined && item.dish.ingredients.length === 0) {
+      throw new DomainError('meal.dishWithoutIngredients');
+    }
+    const valid: ValidMeal['items'][number] = {
       name: item.name,
       nameNormalized: normalizeFoodName(item.name),
       portion: item.portion,
     };
-    return item.barcode === undefined ? valid : { ...valid, barcode: item.barcode };
+    if (item.barcode !== undefined) valid.barcode = item.barcode;
+    if (item.dish !== undefined) valid.dish = item.dish;
+    return valid;
   });
 
   return {

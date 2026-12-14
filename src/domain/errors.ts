@@ -29,6 +29,7 @@ export const DOMAIN_ERROR_CODES = [
   'recipe.finalWeightInvalid',
   'recipe.notesTooLong',
   'recipe.nameTaken',
+  'meal.dishWithoutIngredients',
 ] as const;
 
 export type DomainErrorCode = (typeof DOMAIN_ERROR_CODES)[number];

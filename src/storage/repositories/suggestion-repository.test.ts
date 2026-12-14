@@ -1,5 +1,8 @@
+import { lentilsRecipe } from '../../../test/recipe-builders';
 import { openTestDatabase, sequentialIds } from '../../../test/test-database';
+import { createIngredientRepository } from './ingredient-repository';
 import { createMealRepository } from './meal-repository';
+import { createRecipeRepository } from './recipe-repository';
 import { createSuggestionRepository } from './suggestion-repository';
 
 const NOW = Date.parse('2026-12-10T20:00:00Z');
@@ -97,5 +100,58 @@ describe('SuggestionRepository.hide (FR-010)', () => {
     await suggestions.hide('yogurr');
     const row = await db.get<{ n: number }>('SELECT COUNT(*) AS n FROM hidden_food_suggestion');
     expect(row?.n).toBe(1);
+  });
+});
+
+describe('SuggestionRepository.searchForMeal (spec 3, FR-015, research R7)', () => {
+  async function withRecipes(history: [iso: string, name: string][], recipeNames: string[]) {
+    const { db, suggestions } = await setup(history);
+    const deps = { newId: sequentialIds('r'), now: () => NOW };
+    const recipes = createRecipeRepository(db, {
+      ...deps,
+      ingredients: createIngredientRepository(db, deps),
+    });
+    const created = [];
+    for (const name of recipeNames) created.push(await recipes.create(lentilsRecipe({ name })));
+    return { db, suggestions, created };
+  }
+
+  it('offers active recipes first, then foods from the history, within one limit', async () => {
+    const { suggestions, created } = await withRecipes(
+      [
+        ['2026-12-01T08:00:00Z', 'Lentejas sueltas'],
+        ['2026-12-02T08:00:00Z', 'Lenteja roja'],
+      ],
+      ['Lentejas de prueba', 'Crema de lentejas'],
+    );
+    const [lentils, cream] = created;
+    expect(await suggestions.searchForMeal('lentej', 10)).toEqual([
+      { kind: 'recipe', id: cream!.id, name: 'Crema de lentejas' },
+      { kind: 'recipe', id: lentils!.id, name: 'Lentejas de prueba' },
+      { kind: 'food', name: 'Lenteja roja' },
+      { kind: 'food', name: 'Lentejas sueltas' },
+    ]);
+    expect(await suggestions.searchForMeal('lentej', 3)).toHaveLength(3);
+  });
+
+  it('leaves out deactivated recipes', async () => {
+    const { db, suggestions, created } = await withRecipes([], ['Lentejas de prueba']);
+    await db.run('UPDATE recipe SET archived_at_utc = ? WHERE id = ?', [NOW, created[0]!.id]);
+    expect(await suggestions.searchForMeal('lentej', 10)).toEqual([]);
+  });
+
+  it('does not offer a history food that has the name of an active recipe twice', async () => {
+    const { suggestions, created } = await withRecipes(
+      [['2026-12-01T08:00:00Z', 'Lentejas de prueba']],
+      ['Lentejas de prueba'],
+    );
+    expect(await suggestions.searchForMeal('lentej', 10)).toEqual([
+      { kind: 'recipe', id: created[0]!.id, name: 'Lentejas de prueba' },
+    ]);
+  });
+
+  it('returns nothing for empty text', async () => {
+    const { suggestions } = await withRecipes([], ['Lentejas de prueba']);
+    expect(await suggestions.searchForMeal('  ', 10)).toEqual([]);
   });
 });

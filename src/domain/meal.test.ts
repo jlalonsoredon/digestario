@@ -149,3 +149,56 @@ describe('validateMeal', () => {
     ).toBe('time.inFuture');
   });
 });
+
+describe('validateMeal · recipe dishes (spec 3, data-model.md meal_item.recipe_id)', () => {
+  // Fictitious dish (CLAUDE.md rule 7).
+  const dish = {
+    recipeId: 'recipe-1',
+    finalWeightG: null,
+    modified: false,
+    ingredients: [
+      { ingredientId: 'ing-1', name: 'Lentejas', barcode: null, amount: null, off: null },
+    ],
+  };
+
+  it('accepts a food that is a dish and keeps its copy', () => {
+    const valid = validateMeal(
+      input({ items: [{ name: ' Lentejas de prueba ', portion: 'normal', dish }] }),
+      NOW,
+    );
+    expect(valid.items).toEqual([
+      {
+        name: 'Lentejas de prueba',
+        nameNormalized: 'lentejas de prueba',
+        portion: 'normal',
+        dish,
+      },
+    ]);
+  });
+
+  it('requires at least one ingredient in a dish', () => {
+    expect(
+      codeOf(() =>
+        validateMeal(
+          input({
+            items: [
+              { name: 'Lentejas de prueba', portion: null, dish: { ...dish, ingredients: [] } },
+            ],
+          }),
+          NOW,
+        ),
+      ),
+    ).toBe('meal.dishWithoutIngredients');
+  });
+
+  it('checks the name of a dish like any food', () => {
+    expect(
+      codeOf(() => validateMeal(input({ items: [{ name: ' ', portion: null, dish }] }), NOW)),
+    ).toBe('meal.itemNameEmpty');
+  });
+
+  it('leaves foods without a dish as in spec 1', () => {
+    const valid = validateMeal(input(), NOW);
+    expect(valid.items.every((item) => !('dish' in item))).toBe(true);
+  });
+});

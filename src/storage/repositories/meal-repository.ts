@@ -1,3 +1,4 @@
+import type { DishIngredient, DishSnapshot } from '@/domain/dish';
 import {
   type MealInput,
   type MealType,
@@ -6,9 +7,11 @@ import {
   type ValidMeal,
 } from '@/domain/meal';
 import { shouldRememberName } from '@/domain/product-name';
+import type { Unit } from '@/domain/recipe';
 import type { Instant, LocalDate, RecordedTime } from '@/domain/time';
 
 import type { SqlDriver, SqlExecutor } from '../sql-driver';
+import { PART_COLUMNS, partValues, toPart } from './off-product-repository';
 
 export interface MealItem {
   id: string;
@@ -16,6 +19,10 @@ export interface MealItem {
   portion: Portion | null;
   /** Code the food was filled from (spec 2, FR-013); absent when typed or suggested. */
   barcode?: string;
+  /** Present for a recipe dish (spec 3, FR-019): whether it was adjusted, whether the recipe is active. */
+  recipe?: { modified: boolean; active: boolean };
+  /** The dish copy (FR-016); only from `get`, not in the day list (research R10). */
+  dish?: DishSnapshot;
 }
 
 export interface Meal {
@@ -57,18 +64,147 @@ type ItemRow = {
   name: string;
   portion: string | null;
   barcode: string | null;
+  recipe_id: string | null;
+  recipe_final_weight_g: number | null;
+  modified: number;
+  recipe_active: number | null;
 };
+
+const ITEM_COLUMNS = `mi.id, mi.meal_id, mi.name, mi.portion, mi.barcode, mi.recipe_id,
+  mi.recipe_final_weight_g, mi.modified,
+  CASE WHEN r.id IS NULL THEN NULL WHEN r.archived_at_utc IS NULL THEN 1 ELSE 0 END AS recipe_active`;
+const ITEM_FROM = 'meal_item mi LEFT JOIN recipe r ON r.id = mi.recipe_id';
 
 function toItem(row: ItemRow): MealItem {
   const item: MealItem = { id: row.id, name: row.name, portion: row.portion as Portion | null };
-  return row.barcode === null ? item : { ...item, barcode: row.barcode };
+  if (row.barcode !== null) item.barcode = row.barcode;
+  if (row.recipe_id !== null) {
+    item.recipe = { modified: row.modified === 1, active: row.recipe_active === 1 };
+  }
+  return item;
 }
 
-function newItems(valid: ValidMeal, newId: () => string): MealItem[] {
-  return valid.items.map((item) => {
-    const stored: MealItem = { id: newId(), name: item.name, portion: item.portion };
-    return item.barcode === undefined ? stored : { ...stored, barcode: item.barcode };
-  });
+type CopyRow = {
+  id: string;
+  ingredient_id: string;
+  name: string;
+  barcode: string | null;
+  quantity: number | null;
+  unit: string | null;
+  off_ingredient: string | null;
+  ingredients_text: string | null;
+  allergens_tags: string | null;
+  traces_tags: string | null;
+  breakdown_available: number | null;
+  fetched_at_utc: number | null;
+};
+
+function tags(json: string | null): string[] | null {
+  if (json === null) return null;
+  const value: unknown = JSON.parse(json);
+  return Array.isArray(value)
+    ? value.filter((tag): tag is string => typeof tag === 'string')
+    : null;
+}
+
+/** Rebuilds the copy of a dish from its rows (FR-016). */
+async function readDish(tx: Pick<SqlExecutor, 'all'>, row: ItemRow): Promise<DishSnapshot> {
+  const copies = await tx.all<CopyRow>(
+    `SELECT c.id, c.ingredient_id, c.name, c.barcode, c.quantity, c.unit,
+       o.meal_item_ingredient_id AS off_ingredient, o.ingredients_text, o.allergens_tags,
+       o.traces_tags, o.breakdown_available, o.fetched_at_utc
+     FROM meal_item_ingredient c
+     LEFT JOIN meal_item_ingredient_off o ON o.meal_item_ingredient_id = c.id
+     WHERE c.meal_item_id = ? ORDER BY c.position`,
+    [row.id],
+  );
+  const ingredients: DishIngredient[] = [];
+  for (const copy of copies) {
+    let off: DishIngredient['off'] = null;
+    if (copy.off_ingredient !== null) {
+      const parts =
+        copy.breakdown_available === 1
+          ? (
+              await tx.all<Parameters<typeof toPart>[0]>(
+                `SELECT ${PART_COLUMNS} FROM meal_item_ingredient_off_part
+                 WHERE meal_item_ingredient_id = ? ORDER BY position`,
+                [copy.id],
+              )
+            ).map(toPart)
+          : null;
+      off = {
+        ingredientsText: copy.ingredients_text,
+        allergens: tags(copy.allergens_tags),
+        traces: tags(copy.traces_tags),
+        breakdown: parts,
+        fetchedAtUtc: copy.fetched_at_utc ?? 0,
+      };
+    }
+    ingredients.push({
+      ingredientId: copy.ingredient_id,
+      name: copy.name,
+      barcode: copy.barcode,
+      amount:
+        copy.quantity === null || copy.unit === null
+          ? null
+          : { quantity: copy.quantity, unit: copy.unit as Unit },
+      off,
+    });
+  }
+  return {
+    recipeId: row.recipe_id ?? '',
+    finalWeightG: row.recipe_final_weight_g,
+    modified: row.modified === 1,
+    ingredients,
+  };
+}
+
+/** Writes the copy rows of a dish (FR-016, research R4). */
+async function insertDish(
+  tx: SqlExecutor,
+  mealItemId: string,
+  dish: DishSnapshot,
+  newId: () => string,
+): Promise<void> {
+  for (const [position, line] of dish.ingredients.entries()) {
+    const id = newId();
+    await tx.run(
+      `INSERT INTO meal_item_ingredient
+         (id, meal_item_id, ingredient_id, position, name, barcode, quantity, unit)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        mealItemId,
+        line.ingredientId,
+        position,
+        line.name,
+        line.barcode,
+        line.amount?.quantity ?? null,
+        line.amount?.unit ?? null,
+      ],
+    );
+    if (line.off === null) continue;
+    await tx.run(
+      `INSERT INTO meal_item_ingredient_off (meal_item_ingredient_id, ingredients_text,
+         allergens_tags, traces_tags, breakdown_available, fetched_at_utc)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        line.off.ingredientsText,
+        line.off.allergens === null ? null : JSON.stringify(line.off.allergens),
+        line.off.traces === null ? null : JSON.stringify(line.off.traces),
+        line.off.breakdown === null ? 0 : 1,
+        line.off.fetchedAtUtc,
+      ],
+    );
+    for (const part of line.off.breakdown ?? []) {
+      await tx.run(
+        `INSERT INTO meal_item_ingredient_off_part (meal_item_ingredient_id, ${PART_COLUMNS})
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [id, ...partValues(part)],
+      );
+    }
+  }
 }
 
 const MEAL_COLUMNS =
@@ -89,23 +225,46 @@ async function insertItems(
   tx: SqlExecutor,
   mealId: string,
   items: ValidMeal['items'],
-  ids: string[],
+  newId: () => string,
 ): Promise<void> {
   for (const [position, item] of items.entries()) {
+    const id = newId();
     await tx.run(
-      `INSERT INTO meal_item (id, meal_id, position, name, name_normalized, portion, barcode)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO meal_item (id, meal_id, position, name, name_normalized, portion, barcode,
+         recipe_id, recipe_final_weight_g, modified)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
-        ids[position] ?? null,
+        id,
         mealId,
         position,
         item.name,
         item.nameNormalized,
         item.portion,
         item.barcode ?? null,
+        item.dish?.recipeId ?? null,
+        item.dish?.finalWeightG ?? null,
+        item.dish?.modified === true ? 1 : 0,
       ],
     );
+    if (item.dish !== undefined) await insertDish(tx, id, item.dish, newId);
   }
+}
+
+/** The meal with its foods; dishes come with their copy (FR-016). */
+async function readMeal(tx: Pick<SqlExecutor, 'get' | 'all'>, id: string): Promise<Meal | null> {
+  const row = await tx.get<MealRow>(`SELECT ${MEAL_COLUMNS} FROM meal WHERE id = ?`, [id]);
+  if (row === null) return null;
+  const rows = await tx.all<ItemRow>(
+    `SELECT ${ITEM_COLUMNS} FROM ${ITEM_FROM} WHERE mi.meal_id = ? ORDER BY mi.position`,
+    [id],
+  );
+  const items: MealItem[] = [];
+  for (const itemRow of rows) {
+    const item = toItem(itemRow);
+    if (itemRow.recipe_id !== null) item.dish = await readDish(tx, itemRow);
+    items.push(item);
+  }
+  return toMeal(row, items);
 }
 
 /**
@@ -145,16 +304,15 @@ export function createMealRepository(db: SqlDriver, deps: RepositoryDeps): MealR
     async create(input) {
       const now = deps.now();
       const valid = validateMeal(input, now);
-      const meal: Meal = {
+      const meal = {
         id: deps.newId(),
         eatenAt: valid.eatenAt,
         localDate: valid.localDate,
         mealType: valid.mealType,
         notes: valid.notes,
-        items: newItems(valid, deps.newId),
       };
 
-      await db.transaction(async (tx) => {
+      return db.transaction(async (tx) => {
         await tx.run(
           `INSERT INTO meal (id, eaten_at_utc, eaten_at_tz, eaten_at_offset_min, local_date,
              meal_type, notes, created_at_utc, updated_at_utc)
@@ -171,33 +329,18 @@ export function createMealRepository(db: SqlDriver, deps: RepositoryDeps): MealR
             now,
           ],
         );
-        await insertItems(
-          tx,
-          meal.id,
-          valid.items,
-          meal.items.map((item) => item.id),
-        );
+        await insertItems(tx, meal.id, valid.items, deps.newId);
         await rememberNames(tx, valid.items, now);
+        return (await readMeal(tx, meal.id)) as Meal;
       });
-      return meal;
     },
 
-    async get(id) {
-      const row = await db.get<MealRow>(`SELECT ${MEAL_COLUMNS} FROM meal WHERE id = ?`, [id]);
-      if (row === null) return null;
-      const items = await db.all<ItemRow>(
-        `SELECT id, meal_id, name, portion, barcode FROM meal_item
-         WHERE meal_id = ? ORDER BY position`,
-        [id],
-      );
-      return toMeal(row, items.map(toItem));
-    },
+    get: (id) => readMeal(db, id),
 
     async update(id, input) {
       const now = deps.now();
       const valid = validateMeal(input, now);
-      const items = newItems(valid, deps.newId);
-      await db.transaction(async (tx) => {
+      return db.transaction(async (tx) => {
         const existing = await tx.get<{ id: string }>('SELECT id FROM meal WHERE id = ?', [id]);
         if (existing === null) throw new Error('Meal not found');
         await tx.run(
@@ -216,23 +359,11 @@ export function createMealRepository(db: SqlDriver, deps: RepositoryDeps): MealR
           ],
         );
         await tx.run('DELETE FROM meal_item WHERE meal_id = ?', [id]);
-        await insertItems(
-          tx,
-          id,
-          valid.items,
-          items.map((item) => item.id),
-        );
+        await insertItems(tx, id, valid.items, deps.newId);
         await rememberNames(tx, valid.items, now);
         await forgetUnusedHiddenSuggestions(tx);
+        return (await readMeal(tx, id)) as Meal;
       });
-      return {
-        id,
-        eatenAt: valid.eatenAt,
-        localDate: valid.localDate,
-        mealType: valid.mealType,
-        notes: valid.notes,
-        items,
-      };
     },
 
     async delete(id) {
@@ -248,8 +379,7 @@ export function createMealRepository(db: SqlDriver, deps: RepositoryDeps): MealR
         [date],
       );
       const items = await db.all<ItemRow>(
-        `SELECT mi.id, mi.meal_id, mi.name, mi.portion, mi.barcode
-         FROM meal_item mi JOIN meal m ON m.id = mi.meal_id
+        `SELECT ${ITEM_COLUMNS} FROM ${ITEM_FROM} JOIN meal m ON m.id = mi.meal_id
          WHERE m.local_date = ? ORDER BY mi.meal_id, mi.position`,
         [date],
       );

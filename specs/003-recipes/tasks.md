@@ -105,23 +105,23 @@ conserva sus ingredientes (spec US2).
 
 ### Pruebas (escribir primero, deben fallar)
 
-- [ ] T027 [P] [US2] Pruebas en `src/domain/dish.test.ts`: `buildDishSnapshot` copia nombre, ingredientes en orden con `ingredientId`, cantidad, unidad y código, peso final, y para los ingredientes con código y datos guardados una `OffCopy` (texto, alérgenos, trazas, desglose o `null`, fecha); `modified: false` (contracts/storage.md `DishSnapshot`, FR-016, FR-017)
-- [ ] T028 [P] [US2] Pruebas en `src/domain/meal.test.ts`: `validateMeal` acepta un alimento con `dish` y exige ≥ 1 ingrediente en él; un alimento sin `dish` sigue igual que en la spec 1 (data-model.md `meal_item.recipe_id`)
-- [ ] T029 [P] [US2] Pruebas en `src/storage/repositories/meal-repository.test.ts` (platos): `create`/`update` guardan `meal_item.recipe_id`, `meal_item.recipe_final_weight_g`, `meal_item.modified` y las filas de `meal_item_ingredient`, `meal_item_ingredient_off` (con `breakdown_available`) y `meal_item_ingredient_off_part`; `get` reconstruye el `dish`; editar la receta después no cambia la toma; `update` con el mismo `dish` (otra hora o ración) conserva la copia; un alimento que pierde el `dish` se guarda suelto sin filas de copia; la misma receta dos veces en una toma tiene dos copias; `listByLocalDate` trae `recipe` y `modified` sin ingredientes (data-model.md; FR-016, FR-017, SC-003, research R4, R10)
-- [ ] T030 [P] [US2] Pruebas en `src/storage/repositories/suggestion-repository.test.ts`: `search` devuelve primero recetas activas (`{ kind: 'recipe' }`) y después el historial (`{ kind: 'food' }`), con el mismo límite total (FR-015, research R7)
-- [ ] T031 [P] [US2] Pruebas en `src/components/food-item-input.test.tsx` y `src/screens/meal-form/index.test.tsx`: la sugerencia de receta lleva "Receta"; elegirla carga la copia en el estado de la fila; cambiar el texto del nombre la descarta; guardar envía el `dish`; editar una toma con plato conserva su copia (US2.1-US2.3, Edge Cases)
-- [ ] T032 [P] [US2] Pruebas en `src/components/dish-panel.test.tsx`: el plato se despliega con sus ingredientes copiados y cantidades; "Ver receta" solo si la receta está activa y abre `recipes/[id]?fromMeal=1`, cuyo formulario muestra el aviso de que editarla no cambia la toma (US2.6, US2.7, FR-018, FR-020)
-- [ ] T033 [P] [US2] Pruebas en `src/screens/diary/index.test.tsx`: un plato ocupa una línea con nombre, ración y "Receta", sin ingredientes (US2.5, FR-019)
+- [x] T027 [P] [US2] Pruebas en `src/domain/dish.test.ts`: `buildDishSnapshot` copia nombre, ingredientes en orden con `ingredientId`, cantidad, unidad y código, peso final, y para los ingredientes con código y datos guardados una `OffCopy` (texto, alérgenos, trazas, desglose o `null`, fecha); `modified: false` (contracts/storage.md `DishSnapshot`, FR-016, FR-017)
+- [x] T028 [P] [US2] Pruebas en `src/domain/meal.test.ts`: `validateMeal` acepta un alimento con `dish` y exige ≥ 1 ingrediente en él; un alimento sin `dish` sigue igual que en la spec 1 (data-model.md `meal_item.recipe_id`)
+- [x] T029 [P] [US2] Pruebas en `src/storage/repositories/meal-repository.test.ts` (platos): `create`/`update` guardan `meal_item.recipe_id`, `meal_item.recipe_final_weight_g`, `meal_item.modified` y las filas de `meal_item_ingredient`, `meal_item_ingredient_off` (con `breakdown_available`) y `meal_item_ingredient_off_part`; `get` reconstruye el `dish`; editar la receta después no cambia la toma; `update` con el mismo `dish` (otra hora o ración) conserva la copia; un alimento que pierde el `dish` se guarda suelto sin filas de copia; la misma receta dos veces en una toma tiene dos copias; `listByLocalDate` trae `recipe` y `modified` sin ingredientes (data-model.md; FR-016, FR-017, SC-003, research R4, R10)
+- [x] T030 [P] [US2] Pruebas en `src/storage/repositories/suggestion-repository.test.ts`: `search` devuelve primero recetas activas (`{ kind: 'recipe' }`) y después el historial (`{ kind: 'food' }`), con el mismo límite total (FR-015, research R7)
+- [x] T031 [P] [US2] Pruebas en `src/components/food-item-input.test.tsx` y `src/screens/meal-form/index.test.tsx`: la sugerencia de receta lleva "Receta"; elegirla carga la copia en el estado de la fila; cambiar el texto del nombre la descarta; guardar envía el `dish`; editar una toma con plato conserva su copia (US2.1-US2.3, Edge Cases)
+- [x] T032 [P] [US2] Pruebas en `src/components/dish-panel.test.tsx`: el plato se despliega con sus ingredientes copiados y cantidades; "Ver receta" solo si la receta está activa y abre `recipes/[id]?fromMeal=1`, cuyo formulario muestra el aviso de que editarla no cambia la toma (US2.6, US2.7, FR-018, FR-020)
+- [x] T033 [P] [US2] Pruebas en `src/screens/diary/index.test.tsx`: un plato ocupa una línea con nombre, ración y "Receta", sin ingredientes (US2.5, FR-019)
 
 ### Implementación
 
-- [ ] T034 [US2] Crear `src/domain/dish.ts` (`DishSnapshot`, `DishIngredient`, `OffCopy`, `buildDishSnapshot`) y ampliar `src/domain/meal.ts` con `dish`, hasta pasar T027-T028
-- [ ] T035 [US2] Ampliar `src/storage/repositories/meal-repository.ts` (inserción y lectura de copias en la transacción existente, `recipe`/`modified` en el día) hasta pasar T029
-- [ ] T036 [US2] Ampliar `src/storage/repositories/suggestion-repository.ts` con sugerencias tipadas y adaptar sus usos, hasta pasar T030
-- [ ] T037 [US2] Ampliar `src/components/food-item-input.tsx` y `src/screens/meal-form/index.tsx` (sugerencias tipadas, copia en el estado de la fila) hasta pasar T031
-- [ ] T038 [US2] Crear `src/components/dish-panel.tsx` (solo lectura en esta fase) e integrarlo en el formulario de toma; aviso `fromMeal` en `src/screens/recipes/form.tsx`; hasta pasar T032
-- [ ] T039 [US2] Mostrar "Receta" en las líneas de `src/screens/diary/entries.ts` y `src/screens/diary/index.tsx` hasta pasar T033
-- [ ] T040 [US2] Verificar en el emulador los pasos 6-7 y 9 del quickstart §3
+- [x] T034 [US2] Crear `src/domain/dish.ts` (`DishSnapshot`, `DishIngredient`, `OffCopy`, `buildDishSnapshot`) y ampliar `src/domain/meal.ts` con `dish`, hasta pasar T027-T028
+- [x] T035 [US2] Ampliar `src/storage/repositories/meal-repository.ts` (inserción y lectura de copias en la transacción existente, `recipe`/`modified` en el día) hasta pasar T029
+- [x] T036 [US2] Ampliar `src/storage/repositories/suggestion-repository.ts` con sugerencias tipadas y adaptar sus usos, hasta pasar T030
+- [x] T037 [US2] Ampliar `src/components/food-item-input.tsx` y `src/screens/meal-form/index.tsx` (sugerencias tipadas, copia en el estado de la fila) hasta pasar T031
+- [x] T038 [US2] Crear `src/components/dish-panel.tsx` (solo lectura en esta fase) e integrarlo en el formulario de toma; aviso `fromMeal` en `src/screens/recipes/form.tsx`; hasta pasar T032
+- [x] T039 [US2] Mostrar "Receta" en las líneas de `src/screens/diary/entries.ts` y `src/screens/diary/index.tsx` hasta pasar T033
+- [x] T040 [US2] Verificar en el emulador los pasos 6-7 y 9 del quickstart §3
 
 **Checkpoint**: US1 + US2 forman el MVP; `npm run check` en verde.
 

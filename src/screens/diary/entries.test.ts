@@ -74,3 +74,37 @@ describe('symptomToTimelineEntry', () => {
     ).toBe('Pesadez · intensidad 6 · 2 h 30 min');
   });
 });
+
+describe('mealToTimelineEntry · recipe dishes (spec 3, US2.5, FR-019)', () => {
+  it('shows a dish on the meal line with its portion and the "Receta" mark, without ingredients', () => {
+    const entry = mealToTimelineEntry({
+      ...base,
+      items: [
+        {
+          id: 'i1',
+          name: 'Lentejas de prueba',
+          portion: 'normal',
+          recipe: { modified: false, active: true },
+        },
+        { id: 'i2', name: 'Pan', portion: null },
+      ],
+    });
+    expect(entry.title).toBe('Desayuno · Lentejas de prueba (normal, receta), Pan');
+  });
+
+  it('marks a dish without portion too', () => {
+    const entry = mealToTimelineEntry({
+      ...base,
+      mealType: null,
+      items: [
+        {
+          id: 'i1',
+          name: 'Lentejas de prueba',
+          portion: null,
+          recipe: { modified: false, active: false },
+        },
+      ],
+    });
+    expect(entry.title).toBe('Lentejas de prueba (receta)');
+  });
+});

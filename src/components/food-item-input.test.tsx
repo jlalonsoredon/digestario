@@ -49,3 +49,64 @@ describe('FoodItemInput · product sheet (spec 2, FR-027)', () => {
     ).toBeNull();
   });
 });
+
+describe('FoodItemInput · recipes (spec 3, US2.1, FR-015)', () => {
+  it('marks a recipe suggestion as "Receta" and hands it over when picked', async () => {
+    const onPickRecipe = jest.fn();
+    const onPickSuggestion = jest.fn();
+    const { rendering } = setup({
+      name: '',
+      onPickRecipe,
+      onPickSuggestion,
+      searchSuggestions: jest.fn(async () => [
+        { kind: 'recipe' as const, id: 'recipe-1', name: 'Lentejas de prueba' },
+        { kind: 'food' as const, name: 'Lentejas sueltas' },
+        'Lenteja roja',
+      ]),
+    });
+    await rendering;
+    await fireEvent.changeText(
+      screen.getByLabelText(t('mealForm.foodName', { number: 2 })),
+      'lent',
+    );
+
+    const recipe = await screen.findByRole('button', {
+      name: t('mealForm.recipeSuggestion', { name: 'Lentejas de prueba' }),
+    });
+    expect(screen.getByText(t('mealForm.recipeMark'))).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Lentejas sueltas' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Lenteja roja' })).toBeOnTheScreen();
+
+    await fireEvent.press(recipe);
+    expect(onPickRecipe).toHaveBeenCalledWith({ id: 'recipe-1', name: 'Lentejas de prueba' });
+    expect(onPickSuggestion).not.toHaveBeenCalled();
+  });
+
+  it('a recipe suggestion cannot be hidden like a food', async () => {
+    const hideSuggestion = jest.fn(async () => undefined);
+    const { rendering } = setup({
+      name: '',
+      hideSuggestion,
+      onPickRecipe: jest.fn(),
+      searchSuggestions: jest.fn(async () => [
+        { kind: 'recipe' as const, id: 'recipe-1', name: 'Lentejas de prueba' },
+      ]),
+    });
+    await rendering;
+    await fireEvent.changeText(
+      screen.getByLabelText(t('mealForm.foodName', { number: 2 })),
+      'lent',
+    );
+    await fireEvent(
+      await screen.findByRole('button', {
+        name: t('mealForm.recipeSuggestion', { name: 'Lentejas de prueba' }),
+      }),
+      'longPress',
+    );
+    expect(
+      screen.queryByRole('button', {
+        name: t('mealForm.hideSuggestion', { name: 'Lentejas de prueba' }),
+      }),
+    ).toBeNull();
+  });
+});

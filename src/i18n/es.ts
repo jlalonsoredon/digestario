@@ -55,6 +55,10 @@ export const es = {
   'mealForm.deleteConfirm': 'Eliminar la toma',
   'mealForm.deleteError': 'No se ha podido eliminar. Inténtalo de nuevo.',
   'mealForm.hideSuggestion': 'Dejar de sugerir «{name}»',
+  'mealForm.recipeSuggestion': '{name}, receta',
+  'mealForm.recipeMark': 'Receta',
+  'mealForm.dishLoadError':
+    'No se ha podido cargar la receta. El alimento se guardará suelto si no la eliges de nuevo.',
   'mealForm.when': 'Fecha y hora',
   'mealForm.date': 'Fecha',
   'mealForm.time': 'Hora',
@@ -163,6 +167,7 @@ export const es = {
 
   'diary.settings': 'Ajustes',
   'diary.recipes': 'Recetas',
+  'diary.recipeMark': 'receta',
   'diary.goToDate': 'Ir a una fecha',
 
   'confirm.cancel': 'Cancelar',
@@ -301,6 +306,12 @@ export const es = {
   'unit.g': 'g',
   'unit.ml': 'ml',
   'unit.unit': 'unidades',
+  'unit.unitOne': 'unidad',
+  'recipe.fromMealNotice':
+    'Editar esta receta no cambia la toma desde la que la has abierto: la toma guarda su propia copia.',
+  'dish.toggle': 'Ingredientes de {name}',
+  'dish.showRecipe': 'Ver receta',
+  'dish.finalWeight': 'Peso final: {grams} g',
 
   'error.time.inFuture': 'La hora no puede ser posterior a la actual.',
   'error.meal.noItems': 'Añade al menos un alimento.',
@@ -332,6 +343,7 @@ export const es = {
     'El peso final debe ser un número de gramos mayor que 0 y hasta 100 000.',
   'error.recipe.notesTooLong': 'Las notas admiten como máximo 1000 caracteres.',
   'error.recipe.nameTaken': 'Ya tienes una receta con ese nombre. Elige otro.',
+  'error.meal.dishWithoutIngredients': 'Un plato de receta necesita al menos un ingrediente.',
 } as const;
 
 export type TextKey = keyof typeof es;

@@ -20,6 +20,8 @@ import type { Recipe } from '@/storage/repositories/recipe-repository';
 interface Props {
   /** Present when editing a saved recipe. */
   initial?: Recipe;
+  /** Opened from a dish of a meal: editing does not change that meal (FR-020). */
+  fromMeal?: boolean;
   searchIngredients: (text: string) => Promise<IngredientSuggestion[]>;
   save: (input: RecipeInput) => Promise<void>;
   onSaved: () => void;
@@ -151,6 +153,7 @@ export function RecipeFormScreen(props: Props) {
       <Text accessibilityRole="header" style={styles.title}>
         {initial ? t('recipe.editTitle') : t('recipe.title')}
       </Text>
+      {props.fromMeal === true && <Text style={styles.notice}>{t('recipe.fromMealNotice')}</Text>}
 
       <View style={styles.field}>
         <Text style={styles.section}>{t('recipe.name')}</Text>
@@ -239,6 +242,7 @@ export function RecipeFormScreen(props: Props) {
 const styles = StyleSheet.create({
   content: { padding: 16, gap: 16 },
   title: { fontSize: 22, fontWeight: '600' },
+  notice: { fontSize: 16, padding: 12, borderRadius: 8, backgroundColor: '#E8F0F6' },
   section: { fontSize: 14, fontWeight: '600' },
   field: { gap: 4 },
   input: { minHeight: 48, fontSize: 16, borderBottomWidth: StyleSheet.hairlineWidth },

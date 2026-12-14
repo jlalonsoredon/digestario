@@ -1,10 +1,19 @@
+import { buildDishSnapshot } from '@/domain/dish';
 import type { MealInput } from '@/domain/meal';
 import type { SqlDriver } from '@/storage/sql-driver';
 
+import {
+  lentilsRecipe,
+  scannedIngredient,
+  stewWithProductRecipe,
+  typedIngredient,
+} from '../../../test/recipe-builders';
 import { openTestDatabase, sequentialIds } from '../../../test/test-database';
 import { createBarcodeNameRepository } from './barcode-name-repository';
+import { createIngredientRepository } from './ingredient-repository';
 import { createMealRepository } from './meal-repository';
 import { createOffProductRepository } from './off-product-repository';
+import { createRecipeRepository } from './recipe-repository';
 
 const NOW = Date.parse('2026-12-10T20:00:00Z');
 const MADRID = { tz: 'Europe/Madrid', offsetMin: 60 };
@@ -289,5 +298,207 @@ describe('MealRepository · barcodes (spec 2, FR-013, FR-014)', () => {
     await offProducts.save(offProduct(CODE, 'Otro nombre'));
     await db.run("UPDATE barcode_name SET name = 'Cambiado' WHERE barcode = ?", [CODE]);
     expect(await repo.get(created.id)).toEqual(created);
+  });
+});
+
+describe('MealRepository · recipe dishes (spec 3, FR-016, FR-017, SC-003, research R4, R10)', () => {
+  const TOMATO = '2000000000053';
+  const WHEN = '2026-12-10T13:00:00Z';
+
+  async function dishSetup() {
+    const db = await openTestDatabase();
+    const deps = { newId: sequentialIds(), now: () => NOW };
+    const ingredients = createIngredientRepository(db, deps);
+    const recipes = createRecipeRepository(db, { ...deps, ingredients });
+    const offProducts = createOffProductRepository(db, deps);
+    await offProducts.save({
+      barcode: TOMATO,
+      productName: 'Tomate frito de prueba',
+      productNameEs: null,
+      brands: null,
+      quantity: null,
+      ingredientsText: 'Tomate, aceite',
+      allergens: [],
+      traces: null,
+      breakdown: [
+        {
+          position: 0,
+          parentPosition: null,
+          depth: 0,
+          offId: 'en:tomato',
+          text: 'Tomate',
+          percentEstimate: 90,
+          inTaxonomy: true,
+        },
+        {
+          position: 1,
+          parentPosition: null,
+          depth: 0,
+          offId: null,
+          text: 'aceite',
+          percentEstimate: null,
+          inTaxonomy: null,
+        },
+      ],
+    });
+    const recipe = await recipes.create(
+      stewWithProductRecipe({
+        finalWeightG: 800,
+        ingredients: [
+          typedIngredient('Garbanzos', 250),
+          scannedIngredient('Tomate frito de prueba', TOMATO),
+        ],
+      }),
+    );
+    const saved = (await recipes.get(recipe.id))!;
+    const dish = buildDishSnapshot(saved, {
+      [TOMATO]: {
+        product: (await offProducts.get(TOMATO))!,
+        breakdown: (await offProducts.getBreakdown(TOMATO))!.parts,
+      },
+    });
+    const repo = createMealRepository(db, deps);
+    const dishMeal = (overrides: Partial<MealInput> = {}): MealInput =>
+      meal(WHEN, [], {
+        items: [
+          { name: 'Guiso de prueba', portion: 'normal', dish },
+          { name: 'Pan', portion: null },
+        ],
+        ...overrides,
+      });
+    return { db, repo, recipes, recipe, dish, dishMeal };
+  }
+
+  it('stores the dish copy and reads it back with get', async () => {
+    const { repo, dish, dishMeal } = await dishSetup();
+    const created = await repo.create(dishMeal());
+    expect(created.items[0]).toMatchObject({
+      name: 'Guiso de prueba',
+      dish,
+      recipe: { modified: false, active: true },
+    });
+    expect(created.items[1]).not.toHaveProperty('dish');
+    expect(await repo.get(created.id)).toEqual(created);
+  });
+
+  it('writes the link, the final weight and every copy row', async () => {
+    const { db, repo, recipe, dishMeal } = await dishSetup();
+    await repo.create(dishMeal());
+    expect(
+      await db.all(
+        'SELECT recipe_id, recipe_final_weight_g, modified FROM meal_item ORDER BY position',
+      ),
+    ).toEqual([
+      { recipe_id: recipe.id, recipe_final_weight_g: 800, modified: 0 },
+      { recipe_id: null, recipe_final_weight_g: null, modified: 0 },
+    ]);
+    expect(
+      await db.all(
+        'SELECT position, name, barcode, quantity, unit FROM meal_item_ingredient ORDER BY position',
+      ),
+    ).toEqual([
+      { position: 0, name: 'Garbanzos', barcode: null, quantity: 250, unit: 'g' },
+      { position: 1, name: 'Tomate frito de prueba', barcode: TOMATO, quantity: null, unit: null },
+    ]);
+    expect(
+      await db.all(
+        'SELECT ingredients_text, allergens_tags, traces_tags, breakdown_available FROM meal_item_ingredient_off',
+      ),
+    ).toEqual([
+      {
+        ingredients_text: 'Tomate, aceite',
+        allergens_tags: '[]',
+        traces_tags: null,
+        breakdown_available: 1,
+      },
+    ]);
+    expect(await count(db, 'meal_item_ingredient_off_part')).toBe(2);
+  });
+
+  it('keeps "no breakdown" apart from an empty breakdown', async () => {
+    const { db, repo, dish, dishMeal } = await dishSetup();
+    const without = {
+      ...dish,
+      ingredients: dish.ingredients.map((line) =>
+        line.off === null ? line : { ...line, off: { ...line.off, breakdown: null } },
+      ),
+    };
+    const created = await repo.create(
+      dishMeal({ items: [{ name: 'Guiso de prueba', portion: null, dish: without }] }),
+    );
+    expect(await db.get('SELECT breakdown_available FROM meal_item_ingredient_off')).toEqual({
+      breakdown_available: 0,
+    });
+    expect((await repo.get(created.id))?.items[0]?.dish).toEqual(without);
+  });
+
+  it('editing the recipe later does not change the meal (SC-003)', async () => {
+    const { repo, recipes, recipe, dish, dishMeal } = await dishSetup();
+    const created = await repo.create(dishMeal());
+    await recipes.update(recipe.id, lentilsRecipe({ name: 'Guiso cambiado' }));
+    expect((await repo.get(created.id))?.items[0]?.dish).toEqual(dish);
+  });
+
+  it('an update with the same dish (other time or portion) keeps the copy', async () => {
+    const { repo, recipes, recipe, dish, dishMeal } = await dishSetup();
+    const created = await repo.create(dishMeal());
+    await recipes.update(recipe.id, lentilsRecipe({ name: 'Guiso cambiado' }));
+    const updated = await repo.update(
+      created.id,
+      meal('2026-12-10T14:00:00Z', [], {
+        items: [{ name: 'Guiso de prueba', portion: 'large', dish }],
+      }),
+    );
+    expect(updated.items[0]).toMatchObject({ portion: 'large', dish });
+    expect(await repo.get(created.id)).toEqual(updated);
+  });
+
+  it('a food that loses its dish is stored loose, without copy rows', async () => {
+    const { db, repo, dishMeal } = await dishSetup();
+    const created = await repo.create(dishMeal());
+    await repo.update(
+      created.id,
+      meal(WHEN, [], { items: [{ name: 'Guiso de prueba', portion: 'normal' }] }),
+    );
+    expect((await repo.get(created.id))?.items[0]).not.toHaveProperty('dish');
+    expect(await count(db, 'meal_item_ingredient')).toBe(0);
+    expect(await count(db, 'meal_item_ingredient_off')).toBe(0);
+    expect(await count(db, 'meal_item_ingredient_off_part')).toBe(0);
+  });
+
+  it('the same recipe twice in one meal has two copies', async () => {
+    const { db, repo, dish } = await dishSetup();
+    await repo.create(
+      meal(WHEN, [], {
+        items: [
+          { name: 'Guiso de prueba', portion: 'small', dish },
+          { name: 'Guiso de prueba', portion: 'small', dish },
+        ],
+      }),
+    );
+    expect(await count(db, 'meal_item_ingredient')).toBe(4);
+  });
+
+  it('lists the day with the recipe mark and without the ingredients (R10)', async () => {
+    const { repo, dishMeal } = await dishSetup();
+    const created = await repo.create(dishMeal());
+    const [listed] = await repo.listByLocalDate('2026-12-10');
+    expect(listed?.items[0]).toEqual({
+      id: created.items[0]!.id,
+      name: 'Guiso de prueba',
+      portion: 'normal',
+      recipe: { modified: false, active: true },
+    });
+    expect(listed?.items[1]).toEqual({ id: created.items[1]!.id, name: 'Pan', portion: null });
+  });
+
+  it('marks a dish whose recipe was deactivated as not active', async () => {
+    const { db, repo, recipe, dishMeal } = await dishSetup();
+    const created = await repo.create(dishMeal());
+    await db.run('UPDATE recipe SET archived_at_utc = ? WHERE id = ?', [NOW, recipe.id]);
+    expect((await repo.get(created.id))?.items[0]?.recipe).toEqual({
+      modified: false,
+      active: false,
+    });
   });
 });

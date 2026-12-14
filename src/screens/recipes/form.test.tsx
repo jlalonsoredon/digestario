@@ -240,3 +240,26 @@ describe('RecipeFormScreen · editing', () => {
     );
   });
 });
+
+describe('RecipeFormScreen · opened from a meal (spec 3, FR-020)', () => {
+  const initial: Recipe = {
+    id: 'r1',
+    name: 'Lentejas de prueba',
+    finalWeightG: null,
+    notes: null,
+    archived: false,
+    ingredients: [
+      { ingredientId: 'ing-2', name: 'Ajo', barcode: null, amount: null, archived: false },
+    ],
+  };
+
+  it('warns that editing the recipe does not change that meal', async () => {
+    await setup({ initial, fromMeal: true }).rendering;
+    expect(screen.getByText(t('recipe.fromMealNotice'))).toBeOnTheScreen();
+  });
+
+  it('says nothing about meals when opened from the recipe list', async () => {
+    await setup({ initial }).rendering;
+    expect(screen.queryByText(t('recipe.fromMealNotice'))).toBeNull();
+  });
+});

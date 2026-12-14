@@ -6,11 +6,14 @@ import type { Symptom } from '@/storage/repositories/symptom-repository';
 /** "Desayuno · Café con leche (normal), Tostada con aceite (grande)". */
 export function mealToTimelineEntry(meal: Meal): TimelineEntry {
   const foods = meal.items
-    .map((item) =>
-      item.portion === null
-        ? item.name
-        : `${item.name} (${t(`portion.${item.portion}`).toLowerCase()})`,
-    )
+    .map((item) => {
+      // FR-019: a dish shows its portion and the "receta" mark, never its ingredients.
+      const marks = [
+        ...(item.portion === null ? [] : [t(`portion.${item.portion}`).toLowerCase()]),
+        ...(item.recipe ? [t('diary.recipeMark')] : []),
+      ];
+      return marks.length === 0 ? item.name : `${item.name} (${marks.join(', ')})`;
+    })
     .join(', ');
   const title = meal.mealType === null ? foods : `${t(`mealType.${meal.mealType}`)} · ${foods}`;
   return {

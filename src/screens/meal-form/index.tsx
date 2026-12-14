@@ -4,9 +4,11 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { SecondaryButton } from '@/components/buttons';
 import { ConfirmPanel } from '@/components/confirm-panel';
 import { DateTimeField } from '@/components/date-time-field';
+import { DishPanel } from '@/components/dish-panel';
 import { FoodItemInput } from '@/components/food-item-input';
 import { LengthCounter } from '@/components/length-counter';
 import { Select, type SelectOption } from '@/components/select';
+import type { DishSnapshot } from '@/domain/dish';
 import { DomainError } from '@/domain/errors';
 import {
   MEAL_NOTES_MAX,
@@ -21,6 +23,7 @@ import { type Instant, localDateOf, localTimeOf, type RecordedTime } from '@/dom
 import { errorText, formatHourMinute, formatLocalDate, t } from '@/i18n';
 import type { ScanAnswer } from '@/services/scan-result';
 import type { Meal } from '@/storage/repositories/meal-repository';
+import type { MealSuggestion } from '@/storage/repositories/suggestion-repository';
 
 interface Props {
   /** Present when editing a saved meal (FR-024). */
@@ -29,7 +32,11 @@ interface Props {
   now: () => Instant;
   /** Device zone and offset for a picked instant. */
   toRecordedTime: (utc: Instant) => RecordedTime;
-  searchSuggestions: (text: string) => Promise<string[]>;
+  searchSuggestions: (text: string) => Promise<(string | MealSuggestion)[]>;
+  /** Builds the copy of a recipe picked for a food (spec 3, research R4). */
+  loadDish?: (recipeId: string) => Promise<DishSnapshot>;
+  /** Opens an active recipe from its dish (FR-020). */
+  showRecipe?: (recipeId: string) => void;
   hideSuggestion?: (name: string) => Promise<void>;
   save: (input: MealInput) => Promise<void>;
   onSaved: () => void;
@@ -49,6 +56,10 @@ interface FoodRow {
   portion: Portion | null;
   /** Code the food was filled from (FR-013). */
   barcode?: string;
+  /** The recipe copy of a dish (spec 3); dropped when the name is typed over. */
+  dish?: DishSnapshot;
+  /** Whether the dish's recipe is still active (FR-020). */
+  recipeActive?: boolean;
 }
 
 const TYPE_OPTIONS: readonly SelectOption<MealType>[] = [
@@ -63,6 +74,8 @@ function initialRows(meal: Meal | undefined): FoodRow[] {
     name: item.name,
     portion: item.portion,
     barcode: item.barcode,
+    dish: item.dish,
+    recipeActive: item.recipe?.active,
   }));
 }
 
@@ -135,7 +148,11 @@ export function MealFormScreen(props: Props) {
     const answer = await scanBarcode();
     if (answer === null || !mounted.current) return;
     const { code, name } = answer;
-    updateRow(key, name === null ? { barcode: code } : { barcode: code, name });
+    // A scanned product replaces a dish: the food is no longer the recipe (spec 3).
+    updateRow(
+      key,
+      name === null ? { barcode: code, dish: undefined } : { barcode: code, name, dish: undefined },
+    );
   }
 
   function showProductFor(row: FoodRow): (() => void) | undefined {
@@ -145,15 +162,34 @@ export function MealFormScreen(props: Props) {
     return () => showProduct(code);
   }
 
+  /** Spec 3, US2.2: a picked recipe brings its copy; if it cannot be built the food stays loose. */
+  async function pickRecipe(key: number, recipe: { id: string; name: string }) {
+    updateRow(key, { name: recipe.name, barcode: undefined, dish: undefined });
+    if (!props.loadDish) return;
+    try {
+      const dish = await props.loadDish(recipe.id);
+      if (!mounted.current) return;
+      setRows((current) =>
+        current.map((row) =>
+          // Only if the name was not typed over meanwhile.
+          row.key === key && row.name === recipe.name ? { ...row, dish, recipeActive: true } : row,
+        ),
+      );
+    } catch {
+      if (mounted.current) setError(t('mealForm.dishLoadError'));
+    }
+  }
+
   async function submit() {
     const input: MealInput = {
       eatenAt,
       mealType,
-      items: rows.map((row) =>
-        row.barcode === undefined
-          ? { name: row.name, portion: row.portion }
-          : { name: row.name, portion: row.portion, barcode: row.barcode },
-      ),
+      items: rows.map((row) => {
+        const item: MealInput['items'][number] = { name: row.name, portion: row.portion };
+        if (row.barcode !== undefined) item.barcode = row.barcode;
+        if (row.dish !== undefined) item.dish = row.dish;
+        return item;
+      }),
       notes,
     };
     try {
@@ -210,23 +246,40 @@ export function MealFormScreen(props: Props) {
 
       <Text style={styles.section}>{t('mealForm.foods')}</Text>
       {rows.map((row, index) => (
-        <FoodItemInput
-          key={row.key}
-          index={index}
-          name={row.name}
-          portion={row.portion}
-          onChangeName={(name) => updateRow(row.key, { name })}
-          onPickSuggestion={(name) =>
-            // A suggestion is a food from the history, not this product (FR-015).
-            updateRow(row.key, { name, barcode: undefined })
-          }
-          onChangePortion={(portion) => updateRow(row.key, { portion })}
-          onRemove={rows.length > 1 || canDelete ? () => removeRow(row.key) : undefined}
-          searchSuggestions={props.searchSuggestions}
-          hideSuggestion={props.hideSuggestion}
-          onScan={scanBarcode ? () => void scan(row.key) : undefined}
-          onShowProduct={showProductFor(row)}
-        />
+        <View key={row.key}>
+          <FoodItemInput
+            index={index}
+            name={row.name}
+            portion={row.portion}
+            // Typing over a dish's name makes it a loose food (spec 3, Edge Cases).
+            onChangeName={(name) => updateRow(row.key, { name, dish: undefined })}
+            onPickSuggestion={(name) =>
+              // A suggestion is a food from the history, not this product (FR-015).
+              updateRow(row.key, { name, barcode: undefined, dish: undefined })
+            }
+            onPickRecipe={props.loadDish ? (recipe) => void pickRecipe(row.key, recipe) : undefined}
+            onChangePortion={(portion) => updateRow(row.key, { portion })}
+            onRemove={rows.length > 1 || canDelete ? () => removeRow(row.key) : undefined}
+            searchSuggestions={props.searchSuggestions}
+            hideSuggestion={props.hideSuggestion}
+            onScan={scanBarcode ? () => void scan(row.key) : undefined}
+            onShowProduct={showProductFor(row)}
+          />
+          {row.dish !== undefined && (
+            <DishPanel
+              name={row.name}
+              dish={row.dish}
+              onShowRecipe={
+                row.recipeActive === true && props.showRecipe
+                  ? () => {
+                      const recipeId = row.dish?.recipeId;
+                      if (recipeId !== undefined) props.showRecipe?.(recipeId);
+                    }
+                  : undefined
+              }
+            />
+          )}
+        </View>
       ))}
       <Pressable
         accessibilityRole="button"

@@ -11,7 +11,7 @@ const SUGGESTION_LIMIT = 5;
 
 /** Edits a saved recipe; meals keep their own copy (spec 3, FR-005). */
 export default function EditRecipeRoute() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, fromMeal } = useLocalSearchParams<{ id: string; fromMeal?: string }>();
   const { recipes, ingredients } = useRepositories();
   const [recipe, setRecipe] = useState<Recipe | null | undefined>(undefined);
 
@@ -35,6 +35,7 @@ export default function EditRecipeRoute() {
       {recipe ? (
         <RecipeFormScreen
           initial={recipe}
+          fromMeal={fromMeal === '1'}
           searchIngredients={(text) => ingredients.search(text, SUGGESTION_LIMIT)}
           save={async (input) => {
             await recipes.update(recipe.id, input);

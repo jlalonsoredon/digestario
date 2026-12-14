@@ -28,12 +28,11 @@ interface DishSnapshot {
   ingredients: DishIngredient[]; // ≥ 1
 }
 interface DishIngredient {
-  ingredientId: string | null;   // null solo para uno nuevo añadido en la toma, hasta guardar
-  newIngredient?: { name: string; barcode?: string };
+  ingredientId: string;          // US3 decidirá cómo llega uno nuevo añadido en la toma
   name: string;
-  barcode?: string;
+  barcode: string | null;
   amount: Amount | null;
-  off?: OffCopy;                  // solo si tiene código y había datos guardados
+  off: OffCopy | null;           // solo si tiene código y había datos guardados
 }
 interface OffCopy {
   ingredientsText: string | null;
@@ -81,9 +80,11 @@ interface OffIngredientPart {
 - `create` / `update`: insertan `meal_item` con `recipe_id`, `recipe_final_weight_g` y
   `modified`, y las filas de copia; dan de alta los `newIngredient` en el catálogo (FR-007,
   Assumptions). Todo en la transacción existente.
-- `get(id)`: los alimentos que son plato traen `dish` reconstruido desde las copias.
-- `listByLocalDate`: cada alimento trae `recipe: boolean` y `modified: boolean`, sin
-  ingredientes (R10).
+- `create`, `update` y `get(id)` devuelven la toma leída de la base: los alimentos que son
+  plato traen `dish` reconstruido desde las copias y `recipe: { modified, active }`
+  (`active` = la receta sigue activa, para "Ver receta").
+- `listByLocalDate`: los platos traen solo `recipe: { modified, active }`, sin `dish` (R10).
+  Los alimentos sueltos no llevan ninguno de los dos campos.
 - `rememberNames` (spec 2, FR-014) también actualiza el `name` del ingrediente con ese código
   (R6).
 
@@ -99,8 +100,15 @@ interface OffIngredientPart {
 
 ## `SuggestionRepository` (cambios)
 
-- `search(text, limit)` devuelve `{ kind: 'recipe', id, name } | { kind: 'food', name }`:
-  recetas activas primero (R7).
+- `search(text, limit)` no cambia (`string[]`, spec 1).
+- `searchForMeal(text, limit)` devuelve `{ kind: 'recipe', id, name } | { kind: 'food', name }`:
+  recetas activas primero y después el historial sin los nombres de recetas activas, con un
+  límite total (R7). Es la que usa el formulario de toma.
+
+## Servicio `createLoadDish({ recipes, offProducts })` (`src/services/load-dish.ts`)
+
+`loadDish(recipeId)` construye la copia (`buildDishSnapshot`) con la receta y los datos de
+Open Food Facts guardados en ese momento, sin consultar la red. Receta inexistente → error.
 
 ## Servicio `ensureBreakdown(barcode, { force? })` (`src/services/ensure-breakdown.ts`)
 

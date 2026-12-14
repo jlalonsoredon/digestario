@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { FOOD_NAME_MAX, PORTIONS, type Portion } from '@/domain/meal';
 import { t } from '@/i18n';
+import type { MealSuggestion } from '@/storage/repositories/suggestion-repository';
 
 import { LengthCounter } from './length-counter';
 
@@ -13,7 +14,8 @@ interface Props {
   onChangeName: (name: string) => void;
   onChangePortion: (portion: Portion | null) => void;
   onRemove?: () => void;
-  searchSuggestions: (text: string) => Promise<string[]>;
+  /** History foods as text, or typed suggestions that may include recipes (spec 3, FR-015). */
+  searchSuggestions: (text: string) => Promise<(string | MealSuggestion)[]>;
   /** Long-pressing a suggestion offers to stop suggesting it (FR-010). */
   hideSuggestion?: (name: string) => Promise<void>;
   /** Opens the scanner for this food (spec 2, FR-001); absent when scanning is not offered. */
@@ -22,6 +24,16 @@ interface Props {
   onShowProduct?: () => void;
   /** A suggestion was picked (it carries no code, FR-015). */
   onPickSuggestion?: (name: string) => void;
+  /** A recipe suggestion was picked (spec 3, US2.2). */
+  onPickRecipe?: (recipe: { id: string; name: string }) => void;
+}
+
+function toSuggestion(found: string | MealSuggestion): MealSuggestion {
+  return typeof found === 'string' ? { kind: 'food', name: found } : found;
+}
+
+function keyOf(suggestion: MealSuggestion): string {
+  return suggestion.kind === 'recipe' ? `recipe:${suggestion.id}` : `food:${suggestion.name}`;
 }
 
 const SUGGESTION_LIMIT = 5;
@@ -29,7 +41,7 @@ const SUGGESTION_LIMIT = 5;
 /** One food of a meal: name with suggestions from the history, and an optional portion. */
 export function FoodItemInput(props: Props) {
   const number = props.index + 1;
-  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [suggestions, setSuggestions] = useState<MealSuggestion[]>([]);
   const lastSearch = useRef(0);
   const [offeringHide, setOfferingHide] = useState<string | null>(null);
 
@@ -38,7 +50,9 @@ export function FoodItemInput(props: Props) {
     const search = ++lastSearch.current;
     props.searchSuggestions(text).then(
       (found) => {
-        if (search === lastSearch.current) setSuggestions(found.slice(0, SUGGESTION_LIMIT));
+        if (search === lastSearch.current) {
+          setSuggestions(found.slice(0, SUGGESTION_LIMIT).map(toSuggestion));
+        }
       },
       () => {
         if (search === lastSearch.current) setSuggestions([]);
@@ -46,19 +60,23 @@ export function FoodItemInput(props: Props) {
     );
   }
 
-  function pick(name: string) {
+  function pick(suggestion: MealSuggestion) {
     lastSearch.current += 1; // drop answers still on their way
     setSuggestions([]);
     setOfferingHide(null);
-    if (props.onPickSuggestion) props.onPickSuggestion(name);
-    else props.onChangeName(name);
+    if (suggestion.kind === 'recipe' && props.onPickRecipe) {
+      props.onPickRecipe({ id: suggestion.id, name: suggestion.name });
+    } else if (props.onPickSuggestion) props.onPickSuggestion(suggestion.name);
+    else props.onChangeName(suggestion.name);
   }
 
   async function hide(name: string) {
     setOfferingHide(null);
     try {
       await props.hideSuggestion?.(name);
-      setSuggestions((current) => current.filter((suggestion) => suggestion !== name));
+      setSuggestions((current) =>
+        current.filter((suggestion) => suggestion.kind !== 'food' || suggestion.name !== name),
+      );
     } catch {
       // Nothing changes: the suggestion stays and can be hidden again.
     }
@@ -111,18 +129,33 @@ export function FoodItemInput(props: Props) {
 
       {suggestions.length > 0 && (
         <View accessibilityLabel={t('mealForm.suggestions')} style={styles.suggestions}>
-          {suggestions.map((name) => (
-            <Pressable
-              key={name}
-              accessibilityRole="button"
-              accessibilityLabel={name}
-              onPress={() => pick(name)}
-              onLongPress={props.hideSuggestion ? () => setOfferingHide(name) : undefined}
-              style={styles.suggestion}
-            >
-              <Text>{name}</Text>
-            </Pressable>
-          ))}
+          {suggestions.map((suggestion) =>
+            suggestion.kind === 'recipe' ? (
+              <Pressable
+                key={keyOf(suggestion)}
+                accessibilityRole="button"
+                accessibilityLabel={t('mealForm.recipeSuggestion', { name: suggestion.name })}
+                onPress={() => pick(suggestion)}
+                style={[styles.suggestion, styles.recipeSuggestion]}
+              >
+                <Text style={styles.recipeName}>{suggestion.name}</Text>
+                <Text style={styles.recipeMark}>{t('mealForm.recipeMark')}</Text>
+              </Pressable>
+            ) : (
+              <Pressable
+                key={keyOf(suggestion)}
+                accessibilityRole="button"
+                accessibilityLabel={suggestion.name}
+                onPress={() => pick(suggestion)}
+                onLongPress={
+                  props.hideSuggestion ? () => setOfferingHide(suggestion.name) : undefined
+                }
+                style={styles.suggestion}
+              >
+                <Text>{suggestion.name}</Text>
+              </Pressable>
+            ),
+          )}
           {offeringHide !== null && (
             <Pressable
               accessibilityRole="button"
@@ -181,6 +214,18 @@ const styles = StyleSheet.create({
   removeText: { fontSize: 24 },
   suggestions: { gap: 4 },
   suggestion: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
+  recipeSuggestion: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  recipeName: { flex: 1 },
+  recipeMark: {
+    color: '#1F5F8B',
+    fontSize: 13,
+    fontWeight: '600',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: '#1F5F8B',
+    borderRadius: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
   hide: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
   hideText: { color: '#B3261E', fontWeight: '600' },
   portions: { flexDirection: 'row', gap: 8 },
