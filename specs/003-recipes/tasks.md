@@ -205,10 +205,10 @@ US5).
 **Independent Test**: renombrar un ingrediente usado en recetas y tomas y comprobar que cambia
 solo en las recetas (spec US6).
 
-- [ ] T061 [P] [US6] Pruebas en `src/storage/repositories/ingredient-repository.test.ts` (gestión): `listActive` con número de recetas activas; `rename` cambia el nombre en las recetas y no en `meal_item_ingredient.name`; nombre ocupado → `ingredient.nameTaken`; `archive` lo quita de las sugerencias y las recetas lo marcan "desactivado"; `reactivate` con nombre nuevo si choca; `usage` con recetas y tomas; `deletePermanently` solo desactivado y sin usos (FR-010 a FR-013, US6)
-- [ ] T062 [P] [US6] Pruebas en `src/screens/ingredients/list.test.tsx` y `archived.test.tsx`: lista con número de recetas, renombrar, desactivar, reactivar, eliminar o explicación de dónde se usa; marca "desactivado" en el formulario de receta (US6.1-US6.6)
-- [ ] T063 [US6] Implementar la gestión en `ingredient-repository.ts`, `src/screens/ingredients/list.tsx` y `archived.tsx`, las rutas `src/app/ingredients/index.tsx` y `archived.tsx`, y la marca en `ingredient-row.tsx`, hasta pasar T061-T062
-- [ ] T064 [US6] Verificar en el emulador el paso 10 del quickstart §3
+- [x] T061 [P] [US6] Pruebas en `src/storage/repositories/ingredient-repository.test.ts` (gestión): `listActive` con número de recetas activas; `rename` cambia el nombre en las recetas y no en `meal_item_ingredient.name`; nombre ocupado → `ingredient.nameTaken`; `archive` lo quita de las sugerencias y las recetas lo marcan "desactivado"; `reactivate` con nombre nuevo si choca; `usage` con recetas y tomas; `deletePermanently` solo desactivado y sin usos (FR-010 a FR-013, US6)
+- [x] T062 [P] [US6] Pruebas en `src/screens/ingredients/list.test.tsx` y `archived.test.tsx`: lista con número de recetas, renombrar, desactivar, reactivar, eliminar o explicación de dónde se usa; marca "desactivado" en el formulario de receta (US6.1-US6.6)
+- [x] T063 [US6] Implementar la gestión en `ingredient-repository.ts`, `src/screens/ingredients/list.tsx` y `archived.tsx`, las rutas `src/app/ingredients/index.tsx` y `archived.tsx`, y la marca en `ingredient-row.tsx`, hasta pasar T061-T062
+- [x] T064 [US6] Verificar en el emulador el paso 10 del quickstart §3
 
 ---
 

@@ -581,3 +581,22 @@ describe('RecipeFormScreen · "Desactivar" (US5.1)', () => {
     expect(screen.queryByRole('button', { name: /^desactivar/i })).toBeNull();
   });
 });
+
+describe('RecipeFormScreen · deactivated ingredients (US6.4)', () => {
+  it('marks a deactivated ingredient of the recipe; typing over it drops the mark', async () => {
+    const initial: Recipe = {
+      id: 'r1',
+      name: 'Guiso de prueba',
+      finalWeightG: null,
+      notes: null,
+      archived: false,
+      ingredients: [
+        { ingredientId: 'ing-1', name: 'Cebolla', barcode: null, amount: null, archived: true },
+      ],
+    };
+    await setup({ initial }).rendering;
+    expect(screen.getByText(t('recipe.ingredientArchived'))).toBeOnTheScreen();
+    await fireEvent.changeText(ingredientField(1), 'Cebolla morada');
+    expect(screen.queryByText(t('recipe.ingredientArchived'))).toBeNull();
+  });
+});

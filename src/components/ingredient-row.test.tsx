@@ -87,3 +87,15 @@ describe('IngredientRow · removal, no reordering (US1.6, research R9)', () => {
     ).toBeOnTheScreen();
   });
 });
+
+describe('IngredientRow · deactivated ingredient (US6.4)', () => {
+  it('shows the "desactivado" mark', async () => {
+    await setup({ archived: true }).rendering;
+    expect(screen.getByText(t('recipe.ingredientArchived'))).toBeOnTheScreen();
+  });
+
+  it('an active one has no mark', async () => {
+    await setup().rendering;
+    expect(screen.queryByText(t('recipe.ingredientArchived'))).toBeNull();
+  });
+});

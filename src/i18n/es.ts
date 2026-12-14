@@ -294,6 +294,30 @@ export const es = {
     'No se puede eliminar definitivamente: la usa 1 toma guardada. Puedes dejarla desactivada.',
   'recipes.inUseMany':
     'No se puede eliminar definitivamente: la usan {count} tomas guardadas. Puedes dejarla desactivada.',
+  'recipe.ingredientArchived': 'Ingrediente desactivado',
+  'ingredients.title': 'Ingredientes',
+  'ingredients.empty': 'Todavía no hay ingredientes. Se añaden al usarlos en una receta.',
+  'ingredients.loadError':
+    'No se han podido cargar los ingredientes. Vuelve atrás e inténtalo de nuevo.',
+  'ingredients.recipesNone': 'En ninguna receta activa',
+  'ingredients.recipesOne': 'En 1 receta',
+  'ingredients.recipesMany': 'En {count} recetas',
+  'ingredients.rename': 'Renombrar {name}',
+  'ingredients.renameShort': 'Renombrar',
+  'ingredients.newName': 'Nombre nuevo para {name}',
+  'ingredients.saveName': 'Guardar nombre',
+  'ingredients.renameNotice':
+    'El nombre cambia en todas tus recetas; las tomas guardadas conservan el que tenían.',
+  'ingredients.archived': 'Desactivados',
+  'ingredients.archivedTitle': 'Ingredientes desactivados',
+  'ingredients.archivedEmpty': 'No tienes ingredientes desactivados.',
+  'ingredients.deactivateQuestion':
+    'Se quitará «{name}» de las sugerencias. Las recetas que lo usan lo conservan con la marca «desactivado» y las tomas no cambian. Podrás reactivarlo en «Desactivados».',
+  'ingredients.inUse': 'No se puede eliminar definitivamente: {where}. Puedes dejarlo desactivado.',
+  'ingredients.usedByRecipeOne': 'lo usa la receta {names}',
+  'ingredients.usedByRecipesMany': 'lo usan las recetas {names}',
+  'ingredients.usedByMealOne': 'lo usa 1 toma guardada',
+  'ingredients.usedByMealsMany': 'lo usan {count} tomas guardadas',
   'archive.deactivate': 'Desactivar {name}',
   'archive.deactivateShort': 'Desactivar',
   'archive.confirmDeactivate': 'Desactivar',
@@ -387,6 +411,9 @@ export const es = {
   'error.recipe.archived': 'Esta receta está desactivada. Reactívala para editarla.',
   'error.recipe.inUse': 'No se puede eliminar definitivamente: la usan tomas guardadas.',
   'error.recipe.notArchived': 'Desactiva la receta antes de eliminarla definitivamente.',
+  'error.ingredient.inUse':
+    'No se puede eliminar definitivamente: lo usan recetas o tomas guardadas.',
+  'error.ingredient.notArchived': 'Desactiva el ingrediente antes de eliminarlo definitivamente.',
 } as const;
 
 export type TextKey = keyof typeof es;

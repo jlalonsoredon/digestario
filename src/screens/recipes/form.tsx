@@ -60,6 +60,8 @@ interface Row {
   ingredientId?: string;
   /** Code of a scanned product (US4). */
   barcode?: string;
+  /** The catalog ingredient is deactivated (US6.4); dropped when the row changes ingredient. */
+  archived?: boolean;
   breakdown?: BreakdownView;
   quantity: string;
   unit: Unit;
@@ -91,6 +93,7 @@ function initialRows(recipe: Recipe | undefined): Row[] {
       key,
       name: line.name,
       ingredientId: line.ingredientId,
+      archived: line.archived,
       quantity: showNumber(line.amount?.quantity ?? null),
       unit: line.amount?.unit ?? 'g',
     };
@@ -215,13 +218,14 @@ export function RecipeFormScreen(props: Props) {
   function changeName(key: number, text: string) {
     // Typing over a catalog ingredient makes a new one; a product keeps its code and the text
     // becomes my name for it (spec 3 Edge Cases).
-    updateRow(key, { name: text, ingredientId: undefined });
+    updateRow(key, { name: text, ingredientId: undefined, archived: undefined });
   }
 
   function pick(key: number, suggestion: IngredientSuggestion) {
     if (suggestion.kind === 'food') {
       updateRow(key, {
         name: suggestion.name,
+        archived: undefined,
         ingredientId: undefined,
         barcode: undefined,
         breakdown: undefined,
@@ -231,6 +235,7 @@ export function RecipeFormScreen(props: Props) {
     if (suggestion.barcode === undefined) {
       updateRow(key, {
         name: suggestion.name,
+        archived: undefined,
         ingredientId: suggestion.id,
         barcode: undefined,
         breakdown: undefined,
@@ -241,6 +246,7 @@ export function RecipeFormScreen(props: Props) {
     const code = suggestion.barcode;
     updateRow(key, {
       name: suggestion.name,
+      archived: undefined,
       ingredientId: suggestion.id,
       barcode: code,
       breakdown: { status: 'loading' },
@@ -302,6 +308,7 @@ export function RecipeFormScreen(props: Props) {
           name={row.name}
           quantity={row.quantity}
           unit={row.unit}
+          archived={row.archived}
           onChangeName={(text) => changeName(row.key, text)}
           onPick={(suggestion) => pick(row.key, suggestion)}
           onChangeQuantity={(quantity) => updateRow(row.key, { quantity })}

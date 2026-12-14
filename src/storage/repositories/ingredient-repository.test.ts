@@ -2,8 +2,12 @@ import { normalizeFoodName } from '@/domain/food-name';
 
 import { openTestDatabase, sequentialIds } from '../../../test/test-database';
 import type { SqlDriver } from '../sql-driver';
+import { buildDishSnapshot } from '@/domain/dish';
+
+import { lentilsRecipe, typedIngredient } from '../../../test/recipe-builders';
 import { createIngredientRepository } from './ingredient-repository';
 import { createMealRepository } from './meal-repository';
+import { createRecipeRepository } from './recipe-repository';
 import { createSuggestionRepository } from './suggestion-repository';
 
 const NOW = Date.parse('2026-12-14T12:00:00Z');
@@ -208,6 +212,141 @@ describe('IngredientRepository.rename (FR-009, research R6)', () => {
     const id = await create('Ajo');
     await expect(ingredients.rename(id, '  ')).rejects.toMatchObject({
       code: 'recipe.ingredientNameEmpty',
+    });
+  });
+});
+
+describe('IngredientRepository · catalog management (FR-010 to FR-013, US6)', () => {
+  async function withUses() {
+    const db = await openTestDatabase();
+    const deps = { newId: sequentialIds('x'), now: () => NOW };
+    const ingredients = createIngredientRepository(db, deps);
+    const recipes = createRecipeRepository(db, { ...deps, ingredients });
+    const lentils = await recipes.create(lentilsRecipe());
+    const soup = await recipes.create(
+      lentilsRecipe({ name: 'Sopa de prueba', ingredients: [typedIngredient('Cebolla')] }),
+    );
+    await recipes.create(
+      lentilsRecipe({ name: 'Crema de prueba', ingredients: [typedIngredient('Calabaza')] }),
+    );
+    const meals = createMealRepository(db, { newId: sequentialIds('m'), now: () => NOW });
+    await meals.create({
+      eatenAt: { utc: NOW - 3_600_000, ...MADRID },
+      mealType: 'lunch',
+      items: [{ name: lentils.name, portion: null, dish: buildDishSnapshot(lentils, {}) }],
+      notes: '',
+    });
+    const id = async (name: string) =>
+      (await db.get<{ id: string }>('SELECT id FROM ingredient WHERE name = ?', [name]))!.id;
+    const createTyped = (name: string) =>
+      db.transaction((tx) =>
+        ingredients.findOrCreate(tx, {
+          kind: 'new',
+          name,
+          nameNormalized: normalizeFoodName(name),
+        }),
+      );
+    return { db, ingredients, recipes, lentils, soup, id, createTyped };
+  }
+
+  it('lists the active ingredients by name with how many active recipes use them (US6.1)', async () => {
+    const { ingredients, recipes, soup } = await withUses();
+    await recipes.archive(soup.id);
+    expect(await ingredients.listActive()).toEqual([
+      { id: expect.any(String), name: 'Ajo', recipes: 1 },
+      { id: expect.any(String), name: 'Calabaza', recipes: 1 },
+      { id: expect.any(String), name: 'Cebolla', recipes: 1 },
+      { id: expect.any(String), name: 'Lentejas', recipes: 1 },
+    ]);
+  });
+
+  it('renaming changes it in every recipe and in no saved meal (US6.2, FR-010)', async () => {
+    const { db, ingredients, recipes, lentils, soup, id } = await withUses();
+    await ingredients.rename(await id('Cebolla'), 'Cebolla morada');
+    expect((await recipes.get(lentils.id))?.ingredients.map((line) => line.name)).toContain(
+      'Cebolla morada',
+    );
+    expect((await recipes.get(soup.id))?.ingredients[0]?.name).toBe('Cebolla morada');
+    expect(
+      await db.all("SELECT name FROM meal_item_ingredient WHERE name LIKE 'Cebolla%'"),
+    ).toEqual([{ name: 'Cebolla' }]);
+  });
+
+  it('a name another active ingredient has is refused (US6.3)', async () => {
+    const { ingredients, id } = await withUses();
+    await expect(ingredients.rename(await id('Ajo'), 'cebolla')).rejects.toMatchObject({
+      code: 'ingredient.nameTaken',
+    });
+  });
+
+  it('deactivating takes it out of the suggestions; recipes keep it marked (US6.4)', async () => {
+    const { ingredients, recipes, soup, id } = await withUses();
+    const onion = await id('Cebolla');
+    await ingredients.archive(onion);
+    expect(await ingredients.search('ceboll', 5)).toEqual([]);
+    expect((await recipes.get(soup.id))?.ingredients[0]).toMatchObject({
+      ingredientId: onion,
+      archived: true,
+    });
+    expect(await ingredients.listArchived()).toEqual([{ id: onion, name: 'Cebolla', recipes: 2 }]);
+    expect((await ingredients.listActive()).map((line) => line.name)).not.toContain('Cebolla');
+  });
+
+  it('reactivating brings it back, with a new name if its own is taken (US6.5, FR-012)', async () => {
+    const { ingredients, id, createTyped } = await withUses();
+    const onion = await id('Cebolla');
+    await ingredients.archive(onion);
+    await ingredients.reactivate(onion);
+    expect((await ingredients.search('ceboll', 5))[0]).toMatchObject({ id: onion });
+
+    await ingredients.archive(onion);
+    const fresh = await createTyped('CEBOLLA');
+    expect(fresh).not.toBe(onion);
+    await expect(ingredients.reactivate(onion)).rejects.toMatchObject({
+      code: 'ingredient.nameTaken',
+    });
+    await ingredients.reactivate(onion, 'Cebolla de antes');
+    expect((await ingredients.search('cebolla de', 5))[0]).toMatchObject({
+      id: onion,
+      name: 'Cebolla de antes',
+    });
+  });
+
+  it('says where it is used (FR-013)', async () => {
+    const { ingredients, id } = await withUses();
+    expect(await ingredients.usage(await id('Cebolla'))).toEqual({
+      recipes: ['Lentejas de prueba', 'Sopa de prueba'],
+      meals: 1,
+    });
+    expect(await ingredients.usage(await id('Calabaza'))).toEqual({
+      recipes: ['Crema de prueba'],
+      meals: 0,
+    });
+  });
+
+  it('deletes for good only a deactivated ingredient no recipe and no meal uses (US6.6)', async () => {
+    const { db, ingredients, recipes, id, createTyped } = await withUses();
+    const spare = await createTyped('Perejil');
+    await expect(ingredients.deletePermanently(spare)).rejects.toMatchObject({
+      code: 'ingredient.notArchived',
+    });
+    await ingredients.archive(spare);
+    await ingredients.deletePermanently(spare);
+    expect(await db.get('SELECT id FROM ingredient WHERE id = ?', [spare])).toBeNull();
+
+    const pumpkin = await id('Calabaza');
+    await ingredients.archive(pumpkin);
+    await expect(ingredients.deletePermanently(pumpkin)).rejects.toMatchObject({
+      code: 'ingredient.inUse',
+    });
+    // Only meals left: still in use.
+    const garlic = await id('Ajo');
+    await ingredients.archive(garlic);
+    const lentils = (await recipes.listActive()).find((r) => r.name === 'Lentejas de prueba')!;
+    await recipes.archive(lentils.id);
+    await recipes.deletePermanently(lentils.id).catch(() => undefined); // a meal uses it
+    await expect(ingredients.deletePermanently(garlic)).rejects.toMatchObject({
+      code: 'ingredient.inUse',
     });
   });
 });

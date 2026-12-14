@@ -19,6 +19,8 @@ interface Props {
   onRemove?: () => void;
   /** Catalog ingredients first, then history foods (FR-008). */
   searchSuggestions: (text: string) => Promise<IngredientSuggestion[]>;
+  /** A deactivated catalog ingredient the recipe still uses (US6.4). */
+  archived?: boolean;
   /** Opens the scanner for this ingredient (US4.1); absent when scanning is not offered. */
   onScan?: () => void;
   /** Shown under the row: the breakdown of a scanned product (US4.2). */
@@ -139,6 +141,10 @@ export function IngredientRow(props: Props) {
         </View>
       </View>
 
+      {props.archived === true && (
+        <Text style={styles.archived}>{t('recipe.ingredientArchived')}</Text>
+      )}
+
       {props.children}
     </View>
   );
@@ -164,6 +170,7 @@ const styles = StyleSheet.create({
   },
   chipSelected: { backgroundColor: '#1F5F8B', borderColor: '#1F5F8B' },
   chipTextSelected: { color: '#FFFFFF' },
+  archived: { fontSize: 14, fontStyle: 'italic', color: '#555555' },
   scan: { minHeight: 48, paddingHorizontal: 8, justifyContent: 'center' },
   scanText: { color: '#1F5F8B', fontSize: 16, fontWeight: '600' },
   icon: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
