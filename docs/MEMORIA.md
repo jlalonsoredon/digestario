@@ -20,10 +20,10 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
   ML Kit) con lectura confirmada, pantalla completa, linterna y panel de resultado; aviso y
   ajuste de consultas, nombres propios, ficha y borrado; probado en un realme GT 6. Solo
   permiso `CAMERA`, sin ML Kit ni Play Services, solo Open Food Facts como red, logcat limpio.
-- [ ] **Spec 3 (`specs/003-recipes`) en curso: fases 1-4 hechas (T001-T040, 607 pruebas).**
+- [ ] **Spec 3 (`specs/003-recipes`) en curso: fases 1-5 hechas (T001-T042, 613 pruebas).**
   Migración 3 probada en el realme sobre datos de la spec 2; recetas y platos en tomas probados.
 
-**Siguiente paso:** fase 5 de la spec 3 (US7, borrado completo con recetas, T041…).
+**Siguiente paso:** fase 6 de la spec 3 (US4, productos escaneados como ingredientes, T043…).
 
 ## Decisiones
 

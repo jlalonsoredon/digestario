@@ -19,6 +19,15 @@ describe('DeleteAllScreen (FR-028)', () => {
     expect(screen.getByText(t('deleteAll.explanation'))).toBeOnTheScreen();
   });
 
+  it('names the recipes, the ingredients and the saved products among what is deleted (spec 3, FR-031)', async () => {
+    await setup().rendering;
+    const text = t('deleteAll.explanation');
+    expect(text).toMatch(/recetas/);
+    expect(text).toMatch(/ingredientes/);
+    expect(text).toMatch(/productos/);
+    expect(screen.getByText(text)).toBeOnTheScreen();
+  });
+
   it('enables the button only with the exact word "BORRAR"', async () => {
     const { props, rendering } = setup();
     await rendering;

@@ -225,7 +225,7 @@ export const es = {
 
   'deleteAll.title': 'Borrar todos mis datos',
   'deleteAll.explanation':
-    'Se borrarán para siempre todas tus tomas, síntomas, días sin molestias y sugerencias de alimentos. No se puede deshacer ni recuperar.',
+    'Se borrarán para siempre todas tus tomas, síntomas, días sin molestias, sugerencias de alimentos, recetas, ingredientes y productos guardados. No se puede deshacer ni recuperar.',
   'deleteAll.instruction': 'Para confirmar, escribe BORRAR en mayúsculas.',
   'deleteAll.inputLabel': 'Palabra de confirmación',
   'deleteAll.confirm': 'Borrar todo',

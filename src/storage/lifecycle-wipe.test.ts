@@ -5,8 +5,16 @@ import { join } from 'node:path';
 
 import { createMemoryKeyStore } from '../../test/memory-key-store';
 import { openNodeSqlite } from '../../test/node-sqlite-driver';
+import {
+  lentilsRecipe,
+  scannedIngredient,
+  stewWithProductRecipe,
+  typedIngredient,
+} from '../../test/recipe-builders';
+import { createLoadDish } from '../services/load-dish';
 import { DATABASE_KEY_NAME, type KeyStore, WIPE_PENDING_NAME } from './key-store';
 import { createDatabaseLifecycle, type LifecycleDeps } from './lifecycle';
+import { MIGRATIONS } from './migrations';
 import { createRepositories } from './repositories';
 import type { RawSqlConnection, SqlDriver } from './sql-driver';
 
@@ -274,6 +282,108 @@ describe('DatabaseLifecycle.wipeAll · product data (spec 2, FR-033, SC-006)', (
 
       const reopened = await createDatabaseLifecycle(current.deps).open();
       expect(await productCounts(reopened)).toEqual(NONE);
+      await reopened.close();
+    },
+  );
+});
+
+describe('DatabaseLifecycle.wipeAll · recipes (spec 3, FR-031, SC-006)', () => {
+  // Fictitious recipe data; the code is in the GS1 internal range 200-299.
+  const CODE = '2000000000053';
+  const TABLES = [
+    'recipe',
+    'ingredient',
+    'recipe_ingredient',
+    'meal_item_ingredient',
+    'meal_item_ingredient_off',
+    'meal_item_ingredient_off_part',
+    'off_product_ingredient',
+  ];
+  let current: ReturnType<typeof device>;
+  beforeEach(() => {
+    current = device();
+  });
+  afterEach(() => current.cleanup());
+
+  async function fillWithRecipes(db: SqlDriver) {
+    let n = 0;
+    const repos = createRepositories(db, { newId: () => `r-${++n}`, now: () => NOW });
+    await repos.offProducts.save({
+      barcode: CODE,
+      productName: 'Tomate frito de prueba',
+      productNameEs: null,
+      brands: null,
+      quantity: null,
+      ingredientsText: 'Tomate, aceite',
+      allergens: [],
+      traces: null,
+      breakdown: [
+        {
+          position: 0,
+          parentPosition: null,
+          depth: 0,
+          offId: 'en:tomato',
+          text: 'Tomate',
+          percentEstimate: 90,
+          inTaxonomy: true,
+        },
+      ],
+    });
+    const stew = await repos.recipes.create(
+      stewWithProductRecipe({
+        ingredients: [
+          typedIngredient('Garbanzos', 250),
+          scannedIngredient('Tomate frito de prueba', CODE),
+        ],
+      }),
+    );
+    const archived = await repos.recipes.create(lentilsRecipe());
+    await db.run('UPDATE recipe SET archived_at_utc = ? WHERE id = ?', [NOW, archived.id]);
+    await db.run("UPDATE ingredient SET archived_at_utc = ? WHERE name = 'Ajo'", [NOW]);
+    const dish = await createLoadDish(repos)(stew.id);
+    await repos.meals.create({
+      eatenAt: { utc: NOW - 3_600_000, tz: 'Europe/Madrid', offsetMin: 60 },
+      mealType: null,
+      items: [{ name: 'Guiso de prueba', portion: 'normal', dish }],
+      notes: '',
+    });
+  }
+
+  async function recipeCounts(db: SqlDriver) {
+    const counts: Record<string, number | undefined> = {};
+    for (const table of TABLES) {
+      counts[table] = (await db.get<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table}`))?.n;
+    }
+    return counts;
+  }
+
+  const NONE = Object.fromEntries(TABLES.map((table) => [table, 0]));
+
+  it('leaves the seven recipe tables empty and the database at the latest version', async () => {
+    const lifecycle = createDatabaseLifecycle(current.deps);
+    const db = await lifecycle.open();
+    await fillWithRecipes(db);
+    const before = await recipeCounts(db);
+    for (const table of TABLES) expect(before[table]).toBeGreaterThan(0);
+
+    await lifecycle.wipeAll(db);
+
+    const reopened = await lifecycle.open();
+    expect(await recipeCounts(reopened)).toEqual(NONE);
+    expect(await reopened.get('PRAGMA user_version')).toEqual({ user_version: MIGRATIONS.length });
+    await reopened.close();
+  });
+
+  it.each(['close', 'deleteKey', 'deleteFile', 'unmark'])(
+    'also removes them when an interrupted wipe (at "%s") is finished on reopening',
+    async (step) => {
+      const db = await createDatabaseLifecycle(current.deps).open();
+      await fillWithRecipes(db);
+      current.crashAt(step);
+      await expect(createDatabaseLifecycle(current.deps).wipeAll(db)).rejects.toBeInstanceOf(Crash);
+
+      const reopened = await createDatabaseLifecycle(current.deps).open();
+      expect(await recipeCounts(reopened)).toEqual(NONE);
       await reopened.close();
     },
   );

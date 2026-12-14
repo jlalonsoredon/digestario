@@ -134,8 +134,8 @@ conserva sus ingredientes (spec US2).
 **Independent Test**: crear datos de esta función, hacer el borrado completo y comprobar que no
 queda nada (spec US7).
 
-- [ ] T041 [US7] Pruebas en `src/storage/lifecycle-wipe.test.ts` (`describe('... recipes (spec 3, FR-031, SC-006)')`): con recetas activas y desactivadas, ingredientes, tomas con platos y productos con desglose, tras `wipeAll` y reabrir, las siete tablas de data-model.md están vacías y la base está en la versión 3
-- [ ] T042 [US7] Si T041 falla, corregir solo lo necesario en `src/storage/lifecycle.ts` (el borrado criptográfico de la spec 1 debería cubrirlo sin cambios) y actualizar el texto de lo que se borra en `src/screens/delete-all/index.tsx` y `src/i18n/es.ts` para mencionar recetas e ingredientes, con su prueba en `src/screens/delete-all/index.test.tsx`
+- [x] T041 [US7] Pruebas en `src/storage/lifecycle-wipe.test.ts` (`describe('... recipes (spec 3, FR-031, SC-006)')`): con recetas activas y desactivadas, ingredientes, tomas con platos y productos con desglose, tras `wipeAll` y reabrir, las siete tablas de data-model.md están vacías y la base está en la versión 3
+- [x] T042 [US7] Si T041 falla, corregir solo lo necesario en `src/storage/lifecycle.ts` (el borrado criptográfico de la spec 1 debería cubrirlo sin cambios) y actualizar el texto de lo que se borra en `src/screens/delete-all/index.tsx` y `src/i18n/es.ts` para mencionar recetas e ingredientes, con su prueba en `src/screens/delete-all/index.test.tsx`
 
 **Checkpoint**: borrado completo verificado; `npm run check` en verde.
 
