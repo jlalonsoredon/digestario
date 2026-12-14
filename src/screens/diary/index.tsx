@@ -16,6 +16,8 @@ interface Props {
   onAddSymptom?: () => void;
   onOpenEntry?: (entry: TimelineEntry) => void;
   onOpenSettings?: () => void;
+  /** Spec 3, FR-001: the recipes, next to the settings. */
+  onOpenRecipes?: () => void;
   loadStatus?: (date: LocalDate) => Promise<DayStatus>;
   onMarkSymptomFree?: (date: LocalDate) => Promise<void>;
   onUnmarkSymptomFree?: (date: LocalDate) => Promise<void>;
@@ -35,6 +37,7 @@ export function DiaryScreen({
   onAddSymptom,
   onOpenEntry,
   onOpenSettings,
+  onOpenRecipes,
   loadStatus,
   onMarkSymptomFree,
   onUnmarkSymptomFree,
@@ -156,9 +159,12 @@ export function DiaryScreen({
         {onAddMeal && <PrimaryButton label={t('diary.addMeal')} onPress={onAddMeal} />}
         {onAddSymptom && <PrimaryButton label={t('diary.addSymptom')} onPress={onAddSymptom} />}
       </View>
-      {onOpenSettings && (
+      {(onOpenSettings || onOpenRecipes) && (
         <View style={styles.footer}>
-          <SecondaryButton label={t('diary.settings')} onPress={onOpenSettings} />
+          {onOpenRecipes && <SecondaryButton label={t('diary.recipes')} onPress={onOpenRecipes} />}
+          {onOpenSettings && (
+            <SecondaryButton label={t('diary.settings')} onPress={onOpenSettings} />
+          )}
         </View>
       )}
     </View>
@@ -182,6 +188,6 @@ const styles = StyleSheet.create({
   message: { fontSize: 16, textAlign: 'center', marginTop: 32 },
   statusError: { color: '#B3261E', fontSize: 15, marginHorizontal: 16, marginTop: 4 },
   goTo: { alignItems: 'center' },
-  footer: { alignItems: 'center', paddingBottom: 8 },
+  footer: { flexDirection: 'row', justifyContent: 'center', gap: 8, paddingBottom: 8 },
   actions: { flexDirection: 'row', justifyContent: 'center', padding: 16, gap: 12 },
 });

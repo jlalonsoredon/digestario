@@ -1,0 +1,50 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { RecipeFormScreen } from '@/screens/recipes/form';
+import { useRepositories } from '@/storage/repositories';
+import type { Recipe } from '@/storage/repositories/recipe-repository';
+
+const SUGGESTION_LIMIT = 5;
+
+/** Edits a saved recipe; meals keep their own copy (spec 3, FR-005). */
+export default function EditRecipeRoute() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { recipes, ingredients } = useRepositories();
+  const [recipe, setRecipe] = useState<Recipe | null | undefined>(undefined);
+
+  useEffect(() => {
+    let current = true;
+    recipes.get(id).then(
+      (found) => current && setRecipe(found),
+      () => current && setRecipe(null),
+    );
+    return () => {
+      current = false;
+    };
+  }, [id, recipes]);
+
+  useEffect(() => {
+    if (recipe === null) router.back();
+  }, [recipe]);
+
+  return (
+    <SafeAreaView style={{ flex: 1 }}>
+      {recipe ? (
+        <RecipeFormScreen
+          initial={recipe}
+          searchIngredients={(text) => ingredients.search(text, SUGGESTION_LIMIT)}
+          save={async (input) => {
+            await recipes.update(recipe.id, input);
+          }}
+          onSaved={() => router.back()}
+          onCancel={() => router.back()}
+        />
+      ) : (
+        <ActivityIndicator style={{ flex: 1 }} />
+      )}
+    </SafeAreaView>
+  );
+}

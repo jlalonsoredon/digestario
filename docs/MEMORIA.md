@@ -15,15 +15,15 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
   síntomas (en curso y cierre automático a 10 h), días sin molestias, edición y eliminación,
   ir a una fecha, aviso inicial y borrado completo criptográfico; todo verificado en el
   emulador.
-- [x] Cierre spec 1: rendimiento, textos, cifrado, copias excluidas, sin tráfico ni logs.
 - [x] **Spec 2 (`specs/002-barcode-scanning`) terminada: 63/63 tareas, 448 pruebas**
   (entrevistas de 16 y 14 preguntas). Escáner propio (zxing-cpp 3.1.1 + CameraX 1.5.2, sin
   ML Kit) con lectura confirmada, pantalla completa, linterna y panel de resultado; aviso y
   ajuste de consultas, nombres propios, ficha y borrado; probado en un realme GT 6. Solo
   permiso `CAMERA`, sin ML Kit ni Play Services, solo Open Food Facts como red, logcat limpio.
-- [ ] **Spec 3 (`specs/003-recipes`) aprobada** (entrevista de 15 preguntas), plan y tareas hechos.
+- [ ] **Spec 3 (`specs/003-recipes`) en curso: fases 1-3 hechas (T001-T026, 567 pruebas).**
+  Migración 3 probada en el realme sobre datos creados con la spec 2; crear recetas probado.
 
-**Siguiente paso:** implementar la spec 3 (`/speckit-implement`, 69 tareas).
+**Siguiente paso:** fase 4 de la spec 3 (US2, plato de receta en una toma, T027…).
 
 ## Decisiones
 
@@ -62,11 +62,11 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 ## Pendiente
 
 - `User-Agent` de Open Food Facts con la URL del repositorio: revisarlo si no es público.
-- Licencia y visibilidad del repositorio; registrar dominios.
-- Versión mínima de Android; confirmar el identificador del paquete antes de publicar.
+- Licencia y visibilidad del repositorio; dominios; Android mínimo; confirmar el paquete.
 - Antes de publicar, revisar permisos de la compilación de publicación: `SYSTEM_ALERT_WINDOW`
   y `VIBRATE` (plantilla de Expo), `USE_BIOMETRIC`/`USE_FINGERPRINT` (`expo-secure-store`).
-- Condiciones de uso de BEDCA / USDA FoodData Central. Open Food Facts no tiene todos los
+- Propuesta (2026-12-14): base de alimentos precargada para las sugerencias; spec propia con
+  entrevista, tras revisar las condiciones de uso de BEDCA / USDA FoodData Central. Open Food Facts no tiene todos los
   productos; otra base de datos exigiría cambiar la regla 4 (una sola conexión).
 - Revisar los comandos `npx … @latest` de la skill `expo-upgrade` (riesgo crítico según Snyk).
 
@@ -87,8 +87,7 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 - adb: "unauthorized" si el emulador no ha terminado de arrancar (esperar a
   `sys.boot_completed=1`); si deja de responder, terminar los `adb.exe` y `adb start-server`, y si
   ni así, reiniciar el emulador en frío (`-no-snapshot-load`).
-- Una vez (2026-12-11), con el emulador arrancado desde una instantánea, el diario apareció sin
-  aceptar el aviso tras pulsar Atrás y reabrir; no se ha reproducido (5 intentos).
+- 2026-12-11: una vez el diario salió sin aceptar el aviso (emulador desde instantánea); no se reproduce.
 - En el cliente de desarrollo, la burbuja "Tools" tapa "Día siguiente" y pulsar cerca abre el
   menú de desarrollo: pulsar el botón por su descripción.
 - `grill-me` solo redirige a la skill `grilling`: hay que tener ambas instaladas.

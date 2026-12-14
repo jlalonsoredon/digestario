@@ -79,18 +79,18 @@ app, y comprobar que sigue igual (spec US1).
 
 ### Pruebas (escribir primero, deben fallar)
 
-- [ ] T018 [P] [US1] Pruebas en `src/storage/repositories/recipe-repository.test.ts` (crear y leer): `create` valida, da de alta ingredientes nuevos y guarda `recipe_ingredient.position` en orden sin huecos con cantidad y unidad; el mismo ingrediente dos veces se permite; nombre activo ocupado (sin distinguir mayúsculas, tildes ni espacios) → `recipe.nameTaken`; `get` devuelve ingredientes en orden con el nombre actual del catálogo; `update` reemplaza ingredientes y orden; `listActive` ordena por `recipe.name_normalized` (contracts/storage.md; FR-002 a FR-007)
-- [ ] T019 [P] [US1] Pruebas en `src/screens/recipes/list.test.tsx`: lista vacía con su texto; recetas por nombre; "Nueva receta", "Desactivadas" e "Ingredientes" navegan a sus rutas (US1.1, FR-001, contracts/ui.md)
-- [ ] T020 [P] [US1] Pruebas en `src/screens/recipes/form.test.tsx` y `src/components/ingredient-row.test.tsx`: nombre, añadir ingrediente con sugerencias (catálogo antes que historial), cantidad con unidad g/ml/unidades, peso final y notas; subir/bajar y quitar con etiquetas accesibles; guardar sin nombre o sin ingredientes muestra qué falta; nombre ocupado muestra el aviso; cantidad no válida se rechaza (US1.2-US1.8, research R9, R11)
-- [ ] T021 [P] [US1] Pruebas en `src/screens/diary/index.test.tsx`: la cabecera tiene "Recetas" junto a "Ajustes" y abre `recipes/index` (FR-001)
+- [x] T018 [P] [US1] Pruebas en `src/storage/repositories/recipe-repository.test.ts` (crear y leer): `create` valida, da de alta ingredientes nuevos y guarda `recipe_ingredient.position` en orden sin huecos con cantidad y unidad; el mismo ingrediente dos veces se permite; nombre activo ocupado (sin distinguir mayúsculas, tildes ni espacios) → `recipe.nameTaken`; `get` devuelve ingredientes en orden con el nombre actual del catálogo; `update` reemplaza ingredientes y orden; `listActive` ordena por `recipe.name_normalized` (contracts/storage.md; FR-002 a FR-007)
+- [x] T019 [P] [US1] Pruebas en `src/screens/recipes/list.test.tsx`: lista vacía con su texto; recetas por nombre; "Nueva receta", "Desactivadas" e "Ingredientes" navegan a sus rutas (US1.1, FR-001, contracts/ui.md)
+- [x] T020 [P] [US1] Pruebas en `src/screens/recipes/form.test.tsx` y `src/components/ingredient-row.test.tsx`: nombre, añadir ingrediente con sugerencias (catálogo antes que historial), cantidad con unidad g/ml/unidades, peso final y notas; subir/bajar y quitar con etiquetas accesibles; guardar sin nombre o sin ingredientes muestra qué falta; nombre ocupado muestra el aviso; cantidad no válida se rechaza (US1.2-US1.8, research R9, R11)
+- [x] T021 [P] [US1] Pruebas en `src/screens/diary/index.test.tsx`: la cabecera tiene "Recetas" junto a "Ajustes" y abre `recipes/index` (FR-001)
 
 ### Implementación
 
-- [ ] T022 [US1] Crear `src/storage/repositories/recipe-repository.ts` (`create`, `update`, `get`, `listActive`) usando `findOrCreate` de T017 en la misma transacción, y exponerlo en `index.ts`, hasta pasar T018
-- [ ] T023 [P] [US1] Crear `src/components/ingredient-row.tsx` (nombre con sugerencias de `IngredientRepository.search`, cantidad, unidad, subir/bajar, quitar; "Escanear" queda oculto hasta US4)
-- [ ] T024 [US1] Crear `src/screens/recipes/list.tsx` y `src/screens/recipes/form.tsx` y las rutas `src/app/recipes/index.tsx`, `new.tsx` y `[id].tsx`, con los textos `recipes.*` / `recipe.*` en `src/i18n/es.ts`, hasta pasar T019-T020
-- [ ] T025 [US1] Añadir el botón "Recetas" a la cabecera en `src/screens/diary/index.tsx` hasta pasar T021
-- [ ] T026 [US1] Verificar en el emulador el recorrido 1-2 del quickstart §3 (sin el escáner) con datos ficticios
+- [x] T022 [US1] Crear `src/storage/repositories/recipe-repository.ts` (`create`, `update`, `get`, `listActive`) usando `findOrCreate` de T017 en la misma transacción, y exponerlo en `index.ts`, hasta pasar T018
+- [x] T023 [P] [US1] Crear `src/components/ingredient-row.tsx` (nombre con sugerencias de `IngredientRepository.search`, cantidad, unidad, subir/bajar, quitar; "Escanear" queda oculto hasta US4)
+- [x] T024 [US1] Crear `src/screens/recipes/list.tsx` y `src/screens/recipes/form.tsx` y las rutas `src/app/recipes/index.tsx`, `new.tsx` y `[id].tsx`, con los textos `recipes.*` / `recipe.*` en `src/i18n/es.ts`, hasta pasar T019-T020
+- [x] T025 [US1] Añadir el botón "Recetas" a la cabecera en `src/screens/diary/index.tsx` hasta pasar T021
+- [x] T026 [US1] Verificar en el emulador el recorrido 1-2 del quickstart §3 (sin el escáner) con datos ficticios
 
 **Checkpoint**: US1 funciona sola; `npm run check` en verde.
 

@@ -61,6 +61,7 @@ export default function DiaryRoute() {
         onAddSymptom={() => router.push('/symptom/new')}
         onOpenEntry={openEntry}
         onOpenSettings={() => router.push('/settings')}
+        onOpenRecipes={() => router.push('/recipes')}
         loadStatus={loadStatus}
         onMarkSymptomFree={(date) => days.markSymptomFree(date, today)}
         onUnmarkSymptomFree={(date) => days.unmarkSymptomFree(date)}

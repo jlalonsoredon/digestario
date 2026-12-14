@@ -162,6 +162,7 @@ export const es = {
   'diary.symptom.autoClosed': 'cerrado automáticamente',
 
   'diary.settings': 'Ajustes',
+  'diary.recipes': 'Recetas',
   'diary.goToDate': 'Ir a una fecha',
 
   'confirm.cancel': 'Cancelar',
@@ -270,6 +271,37 @@ export const es = {
   'portion.normal': 'Normal',
   'portion.large': 'Grande',
 
+  // Recipes (spec 3).
+  'recipes.title': 'Recetas',
+  'recipes.empty': 'Todavía no tienes recetas. Crea una con «Nueva receta».',
+  'recipes.loadError': 'No se han podido cargar las recetas. Vuelve atrás e inténtalo de nuevo.',
+  'recipes.new': 'Nueva receta',
+  'recipes.archived': 'Desactivadas',
+  'recipes.ingredients': 'Ingredientes',
+  'recipe.title': 'Nueva receta',
+  'recipe.editTitle': 'Editar receta',
+  'recipe.name': 'Nombre de la receta',
+  'recipe.ingredientsSection': 'Ingredientes',
+  'recipe.ingredientName': 'Ingrediente {number}',
+  'recipe.ingredientPlaceholder': 'Escribe un ingrediente',
+  'recipe.suggestions': 'Sugerencias',
+  'recipe.quantity': 'Cantidad de {name} (opcional)',
+  'recipe.quantityPlaceholder': 'Cantidad',
+  'recipe.unit': 'Unidad de {name}',
+  'recipe.moveUp': 'Subir {name}',
+  'recipe.moveDown': 'Bajar {name}',
+  'recipe.removeIngredient': 'Quitar {name}',
+  'recipe.addIngredient': 'Añadir ingrediente',
+  'recipe.finalWeight': 'Peso final cocinado en gramos (opcional)',
+  'recipe.notes': 'Notas (opcional)',
+  'recipe.save': 'Guardar',
+  'recipe.cancel': 'Cancelar',
+  'recipe.saveError': 'No se ha podido guardar. Lo escrito se conserva; inténtalo de nuevo.',
+  'recipe.loadError': 'No se ha podido cargar la receta.',
+  'unit.g': 'g',
+  'unit.ml': 'ml',
+  'unit.unit': 'unidades',
+
   'error.time.inFuture': 'La hora no puede ser posterior a la actual.',
   'error.meal.noItems': 'Añade al menos un alimento.',
   'error.meal.itemNameEmpty': 'Escribe el nombre del alimento o quita su ración.',
@@ -299,6 +331,7 @@ export const es = {
   'error.recipe.finalWeightInvalid':
     'El peso final debe ser un número de gramos mayor que 0 y hasta 100 000.',
   'error.recipe.notesTooLong': 'Las notas admiten como máximo 1000 caracteres.',
+  'error.recipe.nameTaken': 'Ya tienes una receta con ese nombre. Elige otro.',
 } as const;
 
 export type TextKey = keyof typeof es;
