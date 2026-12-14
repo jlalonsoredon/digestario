@@ -21,9 +21,9 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
   ML Kit) con lectura confirmada, pantalla completa, linterna y panel de resultado; aviso y
   ajuste de consultas, nombres propios, ficha y borrado; probado en un realme GT 6. Solo
   permiso `CAMERA`, sin ML Kit ni Play Services, solo Open Food Facts como red, logcat limpio.
-- [ ] **Spec 3 (`specs/003-recipes`) aprobada** (entrevista de 15 preguntas) y plan hecho.
+- [ ] **Spec 3 (`specs/003-recipes`) aprobada** (entrevista de 15 preguntas), plan y tareas hechos.
 
-**Siguiente paso:** `/speckit-tasks` de la spec 3.
+**Siguiente paso:** implementar la spec 3 (`/speckit-implement`, 69 tareas).
 
 ## Decisiones
 
