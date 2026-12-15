@@ -214,11 +214,11 @@ solo en las recetas (spec US6).
 
 ## Phase 10: Polish & Cross-Cutting Concerns
 
-- [ ] T065 [P] Ampliar la prueba de rendimiento en Node `src/storage/repositories/performance.test.ts`: receta de 20 ingredientes con desgloses de 30 elementos se lee en < 1 s (SC-004); un día con un año de datos que incluye platos carga dentro del límite de la spec 1 (SC-007)
-- [ ] T066 [P] Comprobar en `src/i18n/es.test.ts` que la prueba de palabras prohibidas cubre las claves nuevas de `src/i18n/es.ts` (FR-029)
-- [ ] T067 [P] Revisar que ningún `console`/log recibe nombres, cantidades, notas ni códigos en los ficheros nuevos (FR-030; ESLint `no-console` ya es error)
-- [ ] T068 Recorrido completo del quickstart §3 en el móvil y comprobaciones de red y logcat del §4 (SC-005, FR-030); `npm run check` y `npm run check:android-deps` en verde
-- [ ] T069 Actualizar `docs/MEMORIA.md` con el cierre de la spec 3 y las decisiones tomadas durante la implementación
+- [x] T065 [P] Ampliar la prueba de rendimiento en Node `src/storage/repositories/performance.test.ts`: receta de 20 ingredientes con desgloses de 30 elementos se lee en < 1 s (SC-004); un día con un año de datos que incluye platos carga dentro del límite de la spec 1 (SC-007)
+- [x] T066 [P] Comprobar en `src/i18n/es.test.ts` que la prueba de palabras prohibidas cubre las claves nuevas de `src/i18n/es.ts` (FR-029)
+- [x] T067 [P] Revisar que ningún `console`/log recibe nombres, cantidades, notas ni códigos en los ficheros nuevos (FR-030; ESLint `no-console` ya es error)
+- [x] T068 Recorrido completo del quickstart §3 en el móvil y comprobaciones de red y logcat del §4 (SC-005, FR-030); `npm run check` y `npm run check:android-deps` en verde
+- [x] T069 Actualizar `docs/MEMORIA.md` con el cierre de la spec 3 y las decisiones tomadas durante la implementación
 
 ---
 

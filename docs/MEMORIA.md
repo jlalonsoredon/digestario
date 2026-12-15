@@ -19,10 +19,12 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
   ML Kit) con lectura confirmada, pantalla completa, linterna y panel de resultado; aviso y
   ajuste de consultas, nombres propios, ficha y borrado; probado en un realme GT 6. Solo
   permiso `CAMERA`, sin ML Kit ni Play Services, solo Open Food Facts como red, logcat limpio.
-- [ ] **Spec 3 (`specs/003-recipes`) en curso: fases 1-9 hechas (T001-T064, 717 pruebas).**
-  Migración 3 probada en el realme; recetas, platos ajustados, productos escaneados, desactivar recetas y catálogo de ingredientes probados.
+- [x] **Spec 3 (`specs/003-recipes`) terminada: 69/69 tareas, 719 pruebas** (entrevista de
+  15 preguntas). Recetas, platos ajustados por toma, productos con desglose de Open Food Facts,
+  desactivar/reactivar/eliminar y catálogo de ingredientes; recorrido completo en el realme
+  con borrado completo, solo Open Food Facts y Metro como red y logcat limpio.
 
-**Siguiente paso:** fase 10 de la spec 3 (pulido, T065…) y cierre de la spec.
+**Siguiente paso:** entrevista (`grill-me`) para la spec 4: componentes (gluten, lactosa…) y análisis de posibles asociaciones, o el catálogo multilingüe.
 
 ## Decisiones
 
@@ -66,10 +68,8 @@ Reglas: ver `CLAUDE.md`. Principios: ver `.specify/memory/constitution.md`. No r
 - Licencia y visibilidad del repositorio; dominios; Android mínimo; confirmar el paquete.
 - Antes de publicar, revisar permisos de la compilación de publicación: `SYSTEM_ALERT_WINDOW`
   y `VIBRATE` (plantilla de Expo), `USE_BIOMETRIC`/`USE_FINGERPRINT` (`expo-secure-store`).
-- Propuesta (2026-12-14): catálogo fijo de ingredientes con id y nombres en varios idiomas,
-  para sugerencias y para traducir el desglose de Open Food Facts (sale en el idioma del
-  producto, p. ej. inglés). Spec propia con entrevista; revisar antes la taxonomía de
-  ingredientes de OFF (ODbL, ids `en:onion`) y BEDCA / USDA. Incluida en la app, sin red (regla 4).
+- Propuesta (2026-12-14): catálogo fijo multilingüe de ingredientes (sugerencias y traducir el
+  desglose de OFF); spec propia; revisar taxonomía OFF (ODbL) y BEDCA / USDA; sin red.
 - Revisar los comandos `npx … @latest` de la skill `expo-upgrade` (riesgo crítico según Snyk).
 
 ## Problemas conocidos y soluciones

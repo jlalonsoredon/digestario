@@ -50,9 +50,13 @@ export function IngredientRow(props: Props) {
     );
   }
 
-  function pick(suggestion: IngredientSuggestion) {
+  function closeSuggestions() {
     lastSearch.current += 1; // drop answers still on their way
     setSuggestions([]);
+  }
+
+  function pick(suggestion: IngredientSuggestion) {
+    closeSuggestions();
     props.onPick(suggestion);
   }
 
@@ -64,6 +68,8 @@ export function IngredientRow(props: Props) {
           placeholder={t('recipe.ingredientPlaceholder')}
           value={props.name}
           onChangeText={changeName}
+          // Tapping a suggestion keeps the focus (keyboardShouldPersistTaps="handled" in the form).
+          onBlur={closeSuggestions}
           maxLength={FOOD_NAME_MAX}
           autoCapitalize="sentences"
           style={styles.name}

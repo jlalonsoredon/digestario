@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { t } from '@/i18n';
 import type { IngredientSuggestion } from '@/storage/repositories/ingredient-repository';
@@ -45,6 +45,30 @@ describe('IngredientRow · name and suggestions (US1.3, FR-008)', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Cebolla' }));
     expect(props.onPick).toHaveBeenCalledWith(found[0]);
     expect(screen.queryByRole('button', { name: 'Cebolleta' })).toBeNull();
+  });
+
+  it('closes the suggestions when leaving the field without picking one', async () => {
+    const found: IngredientSuggestion[] = [{ kind: 'ingredient', id: 'i1', name: 'Cebolla frita' }];
+    await setup({ name: '', searchSuggestions: jest.fn(async () => found) }).rendering;
+    const field = screen.getByLabelText(t('recipe.ingredientName', { number: 1 }));
+    await fireEvent.changeText(field, 'Cebolla');
+    expect(await screen.findByRole('button', { name: 'Cebolla frita' })).toBeOnTheScreen();
+
+    await fireEvent(field, 'blur');
+    expect(screen.queryByRole('button', { name: 'Cebolla frita' })).toBeNull();
+  });
+
+  it('a search answered after leaving the field shows nothing', async () => {
+    let answer: (found: IngredientSuggestion[]) => void = () => undefined;
+    const searchSuggestions = jest.fn(
+      () => new Promise<IngredientSuggestion[]>((resolve) => (answer = resolve)),
+    );
+    await setup({ name: '', searchSuggestions }).rendering;
+    const field = screen.getByLabelText(t('recipe.ingredientName', { number: 1 }));
+    await fireEvent.changeText(field, 'Cebolla');
+    await fireEvent(field, 'blur');
+    await act(async () => answer([{ kind: 'ingredient', id: 'i1', name: 'Cebolla frita' }]));
+    expect(screen.queryByRole('button', { name: 'Cebolla frita' })).toBeNull();
   });
 });
 
