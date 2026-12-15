@@ -60,10 +60,14 @@ export function FoodItemInput(props: Props) {
     );
   }
 
-  function pick(suggestion: MealSuggestion) {
+  function closeSuggestions() {
     lastSearch.current += 1; // drop answers still on their way
     setSuggestions([]);
     setOfferingHide(null);
+  }
+
+  function pick(suggestion: MealSuggestion) {
+    closeSuggestions();
     if (suggestion.kind === 'recipe' && props.onPickRecipe) {
       props.onPickRecipe({ id: suggestion.id, name: suggestion.name });
     } else if (props.onPickSuggestion) props.onPickSuggestion(suggestion.name);
@@ -90,6 +94,8 @@ export function FoodItemInput(props: Props) {
           placeholder={t('mealForm.foodPlaceholder')}
           value={props.name}
           onChangeText={changeName}
+          // Tapping a suggestion keeps the focus (keyboardShouldPersistTaps="handled" in the form).
+          onBlur={closeSuggestions}
           maxLength={FOOD_NAME_MAX}
           autoCapitalize="sentences"
           style={styles.input}

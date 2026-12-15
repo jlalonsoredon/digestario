@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { t } from '@/i18n';
 
@@ -108,5 +108,29 @@ describe('FoodItemInput · recipes (spec 3, US2.1, FR-015)', () => {
         name: t('mealForm.hideSuggestion', { name: 'Lentejas de prueba' }),
       }),
     ).toBeNull();
+  });
+});
+
+describe('FoodItemInput · suggestions when leaving the field', () => {
+  // Fictitious foods (CLAUDE.md rule 7).
+  it('closes the suggestions when leaving the field without picking one', async () => {
+    await setup({ searchSuggestions: jest.fn(async () => ['Yogur natural']) }).rendering;
+    const field = screen.getByLabelText(t('mealForm.foodName', { number: 2 }));
+    await fireEvent.changeText(field, 'Yog');
+    expect(await screen.findByRole('button', { name: 'Yogur natural' })).toBeOnTheScreen();
+
+    await fireEvent(field, 'blur');
+    expect(screen.queryByRole('button', { name: 'Yogur natural' })).toBeNull();
+  });
+
+  it('a search answered after leaving the field shows nothing', async () => {
+    let answer: (found: string[]) => void = () => undefined;
+    const searchSuggestions = jest.fn(() => new Promise<string[]>((resolve) => (answer = resolve)));
+    await setup({ searchSuggestions }).rendering;
+    const field = screen.getByLabelText(t('mealForm.foodName', { number: 2 }));
+    await fireEvent.changeText(field, 'Yog');
+    await fireEvent(field, 'blur');
+    await act(async () => answer(['Yogur natural']));
+    expect(screen.queryByRole('button', { name: 'Yogur natural' })).toBeNull();
   });
 });

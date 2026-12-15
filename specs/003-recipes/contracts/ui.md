@@ -19,7 +19,7 @@ Textos en `src/i18n/es.ts` (claves nuevas `recipes.*`, `recipe.*`, `ingredients.
 - **Diario** (`screens/diary`): botón "Recetas" en la cabecera junto a "Ajustes" (FR-001). Las
   líneas de alimento muestran "Receta" y "modificado" (FR-019).
 - **Formulario de toma** (`screens/meal-form`, `components/food-item-input.tsx`): sugerencias
-  tipadas; una receta lleva la marca "Receta". Elegirla carga la receta, construye la copia
+  tipadas, que se cierran al salir del campo; una receta lleva la marca "Receta". Elegirla carga la receta, construye la copia
   (`buildDishSnapshot`) y la guarda en el estado de la fila. Cambiar el texto del nombre
   descarta la copia (Edge Cases). Un plato se despliega (`DishPanel`): ingredientes copiados con
   cantidad, quitar (no el último), añadir (escribir/sugerencia/"Escanear" con `target=dish`),
